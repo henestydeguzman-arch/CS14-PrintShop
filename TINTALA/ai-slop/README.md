@@ -1,0 +1,1 @@
+Keep the unreviewed first-draft version of one selected feature here for the required AI Slop comparison. Do not deploy this version. Capture matching desktop/mobile screenshots and run tests against both versions.

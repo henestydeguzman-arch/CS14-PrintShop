@@ -1,0 +1,1 @@
+Run `npm test > docs/test-results.txt` after installing dependencies to save the actual test output.
