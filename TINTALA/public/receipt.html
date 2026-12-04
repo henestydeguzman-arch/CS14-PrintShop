@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Receipt | TINTALA</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px 16px;
+      background: #f3f4f6;
+      color: #222;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .receipt-container {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .toolbar a,
+    .toolbar button {
+      display: inline-block;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 6px;
+      background: #333;
+      color: white;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .toolbar button {
+      background: #176b45;
+    }
+
+    .receipt {
+      padding: 42px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .receipt-header {
+      padding-bottom: 25px;
+      text-align: center;
+      border-bottom: 2px dashed #ccc;
+    }
+
+    .receipt-header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      letter-spacing: 2px;
+    }
+
+    .receipt-header p {
+      margin: 5px 0;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .paid-label {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 7px 18px;
+      border-radius: 20px;
+      background: #e6f5ec;
+      color: #176b45;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .receipt-number {
+      margin-top: 25px;
+      text-align: center;
+    }
+
+    .receipt-number small,
+    .receipt-number strong {
+      display: block;
+    }
+
+    .receipt-number small {
+      margin-bottom: 5px;
+      color: #777;
+    }
+
+    .receipt-number strong {
+      font-size: 18px;
+    }
+
+    .section {
+      margin-top: 30px;
+    }
+
+    .section h2 {
+      margin: 0 0 15px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+
+    .detail-row span:first-child {
+      color: #666;
+    }
+
+    .detail-row strong {
+      max-width: 60%;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .amount-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 8px;
+      background: #f5f7f6;
+    }
+
+    .amount-box span {
+      font-weight: bold;
+    }
+
+    .amount-box strong {
+      color: #176b45;
+      font-size: 25px;
+    }
+
+    .receipt-footer {
+      margin-top: 35px;
+      padding-top: 20px;
+      border-top: 2px dashed #ccc;
+      text-align: center;
+      color: #777;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .message {
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 25px;
+      border-radius: 8px;
+      background: white;
+      text-align: center;
+    }
+
+    .message.error {
+      color: #a12626;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 520px) {
+      .receipt {
+        padding: 25px 18px;
+      }
+
+      .detail-row {
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .detail-row strong {
+        max-width: 100%;
+        text-align: left;
+      }
+
+      .amount-box {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: white;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .receipt {
+        max-width: 100%;
+        padding: 25px;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .receipt-container {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="receipt-container">
+    <div class="toolbar">
+      <a href="/dashboard.html">Back to Dashboard</a>
+      <button id="printButton" type="button">Print Receipt</button>
+    </div>
+
+    <div id="loadingMessage" class="message">
+      Loading payment receipt...
+    </div>
+
+    <div id="errorMessage" class="message error hidden"></div>
+
+    <article id="receipt" class="receipt hidden">
+      <header class="receipt-header">
+        <h1>TINTALA</h1>
+        <p>Print Shop</p>
+        <p>Payment Receipt</p>
+        <div class="paid-label">PAYMENT COMPLETED</div>
+      </header>
+
+      <div class="receipt-number">
+        <small>RECEIPT NUMBER</small>
+        <strong id="receiptNumber">-</strong>
+      </div>
+
+      <section class="section">
+        <h2>Customer Information</h2>
+
+        <div class="detail-row">
+          <span>Customer Name</span>
+          <strong id="customerName">-</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Email Address</span>
+          <strong id="customerEmail">-</strong>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Job Order Information</h2>
+
+        <div class="detail-row">
+          <span>Job Order Code</span>
+          <strong id="jobCode">-</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Job Order Status</span>
+          <strong id="jobStatus">-</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Job Order Date</span>
+          <strong id="jobDate">-</strong>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Payment Information</h2>
+
+        <div class="detail-row">
+          <span>Payment Date</span>
+          <strong id="paymentDate">-</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Payment Method</span>
+          <strong>Xendit</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Payment Reference</span>
+          <strong id="referenceId">-</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Payment Session ID</span>
+          <strong id="sessionId">-</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Payment ID</span>
+          <strong id="paymentId">-</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Payment Status</span>
+          <strong id="paymentStatus">-</strong>
+        </div>
+      </section>
+
+      <div class="amount-box">
+        <span>TOTAL AMOUNT PAID</span>
+        <strong id="amountPaid">-</strong>
+      </div>
+
+      <footer class="receipt-footer">
+        <p>Thank you for choosing TINTALA Print Shop!</p>
+        <p>This receipt confirms a completed payment recorded by TINTALA.</p>
+        <p>Keep this receipt for your reference.</p>
+      </footer>
+    </article>
+  </main>
+
+  <script src="/js/receipt.js"></script>
+</body>
+</html>
