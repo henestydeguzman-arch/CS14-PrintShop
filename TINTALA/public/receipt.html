@@ -1,339 +1,1321 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Payment Receipt | TINTALA</title>
+    <meta charset="UTF-8">
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-    body {
-      margin: 0;
-      padding: 30px 16px;
-      background: #f3f4f6;
-      color: #222;
-      font-family: Arial, Helvetica, sans-serif;
-    }
+    <meta name="theme-color" content="#18181B">
 
-    .receipt-container {
-      max-width: 700px;
-      margin: 0 auto;
-    }
+    <title>Payment Receipt | TINTALA</title>
 
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
+    <!-- CMYK Theme -->
+    <link rel="stylesheet" href="/css/cmyk-theme.css">
 
-    .toolbar a,
-    .toolbar button {
-      display: inline-block;
-      padding: 11px 18px;
-      border: 0;
-      border-radius: 6px;
-      background: #333;
-      color: white;
-      font-size: 14px;
-      text-decoration: none;
-      cursor: pointer;
-    }
+    <style>
 
-    .toolbar button {
-      background: #176b45;
-    }
+        /* =========================================
+           TINTALA — CMYK PAYMENT RECEIPT
+        ========================================= */
 
-    .receipt {
-      padding: 42px;
-      background: white;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-    }
+        :root {
+            --cyan: #00A9D6;
+            --magenta: #E83E8C;
+            --yellow: #FFD43B;
+            --black: #18181B;
 
-    .receipt-header {
-      padding-bottom: 25px;
-      text-align: center;
-      border-bottom: 2px dashed #ccc;
-    }
+            --paper: #F5F3EE;
+            --white: #FFFFFF;
+            --muted: #62626B;
+            --border: #E4E4E7;
 
-    .receipt-header h1 {
-      margin: 0 0 8px;
-      font-size: 30px;
-      letter-spacing: 2px;
-    }
+            --success: #166534;
+            --success-bg: #DCFCE7;
+        }
 
-    .receipt-header p {
-      margin: 5px 0;
-      color: #666;
-      font-size: 14px;
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    .paid-label {
-      display: inline-block;
-      margin-top: 15px;
-      padding: 7px 18px;
-      border-radius: 20px;
-      background: #e6f5ec;
-      color: #176b45;
-      font-size: 13px;
-      font-weight: bold;
-    }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 35px 20px;
 
-    .receipt-number {
-      margin-top: 25px;
-      text-align: center;
-    }
+            background: var(--paper);
+            color: var(--black);
 
-    .receipt-number small,
-    .receipt-number strong {
-      display: block;
-    }
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 14px;
 
-    .receipt-number small {
-      margin-bottom: 5px;
-      color: #777;
-    }
+            -webkit-font-smoothing: antialiased;
+        }
 
-    .receipt-number strong {
-      font-size: 18px;
-    }
+        h1, h2, h3, strong, b {
+            font-family: 'Space Grotesk', Arial, sans-serif;
+        }
 
-    .section {
-      margin-top: 30px;
-    }
+        button, a {
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    .section h2 {
-      margin: 0 0 15px;
-      padding-bottom: 9px;
-      border-bottom: 1px solid #e5e7eb;
-      font-size: 15px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
+        .receipt-container {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+        }
 
-    .detail-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 20px;
-      margin: 12px 0;
-      font-size: 14px;
-    }
+        /* =========================================
+           TOOLBAR
+        ========================================= */
 
-    .detail-row span:first-child {
-      color: #666;
-    }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
 
-    .detail-row strong {
-      max-width: 60%;
-      text-align: right;
-      overflow-wrap: anywhere;
-    }
+            gap: 14px;
+            margin-bottom: 24px;
+        }
 
-    .amount-box {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      margin-top: 30px;
-      padding: 20px;
-      border-radius: 8px;
-      background: #f5f7f6;
-    }
+        .toolbar a,
+        .toolbar button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
 
-    .amount-box span {
-      font-weight: bold;
-    }
+            min-height: 44px;
+            gap: 9px;
+            padding: 12px 18px;
 
-    .amount-box strong {
-      color: #176b45;
-      font-size: 25px;
-    }
+            border: 1px solid var(--border);
+            border-radius: 6px;
 
-    .receipt-footer {
-      margin-top: 35px;
-      padding-top: 20px;
-      border-top: 2px dashed #ccc;
-      text-align: center;
-      color: #777;
-      font-size: 13px;
-      line-height: 1.7;
-    }
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
 
-    .message {
-      max-width: 700px;
-      margin: 40px auto;
-      padding: 25px;
-      border-radius: 8px;
-      background: white;
-      text-align: center;
-    }
+            text-decoration: none;
+            cursor: pointer;
 
-    .message.error {
-      color: #a12626;
-    }
+            transition: .2s ease;
+        }
 
-    .hidden {
-      display: none;
-    }
+        .toolbar a {
+            background: var(--white);
+            color: var(--black);
+        }
 
-    @media (max-width: 520px) {
-      .receipt {
-        padding: 25px 18px;
-      }
+        .toolbar a:hover {
+            border-color: var(--black);
+            transform: translateX(-2px);
+        }
 
-      .detail-row {
-        flex-direction: column;
-        gap: 5px;
-      }
+        .toolbar button {
+            background: var(--black);
+            color: var(--white);
+            border-color: var(--black);
 
-      .detail-row strong {
-        max-width: 100%;
-        text-align: left;
-      }
+            box-shadow: 3px 3px 0 var(--cyan);
+        }
 
-      .amount-box {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-    }
+        .toolbar button:hover {
+            background: #333338;
+            transform: translateY(-2px);
+        }
 
-    @media print {
-      body {
-        padding: 0;
-        background: white;
-      }
+        .toolbar svg {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+        }
 
-      .toolbar {
-        display: none !important;
-      }
+        /* =========================================
+           RECEIPT PAPER
+        ========================================= */
 
-      .receipt {
-        max-width: 100%;
-        padding: 25px;
-        border: none;
-        border-radius: 0;
-        box-shadow: none;
-      }
+        .receipt {
+            overflow: hidden;
 
-      .receipt-container {
-        max-width: 100%;
-      }
-    }
-  </style>
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-radius: 10px;
+
+            box-shadow: 0 12px 40px #18181B08;
+
+            animation: receiptEnter .35s ease;
+        }
+
+        @keyframes receiptEnter {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .receipt-content {
+            padding: 38px;
+        }
+
+        /* CMYK INK STRIP */
+
+        .ink-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+
+            height: 7px;
+        }
+
+        .ink-strip span:nth-child(1),
+        .footer-swatches span:nth-child(1),
+        .loading-ink span:nth-child(1) {
+            background: var(--cyan);
+        }
+
+        .ink-strip span:nth-child(2),
+        .footer-swatches span:nth-child(2),
+        .loading-ink span:nth-child(2) {
+            background: var(--magenta);
+        }
+
+        .ink-strip span:nth-child(3),
+        .footer-swatches span:nth-child(3),
+        .loading-ink span:nth-child(3) {
+            background: var(--yellow);
+        }
+
+        .ink-strip span:nth-child(4),
+        .footer-swatches span:nth-child(4),
+        .loading-ink span:nth-child(4) {
+            background: var(--black);
+        }
+
+        /* =========================================
+           RECEIPT BRANDING
+        ========================================= */
+
+        .receipt-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 20px;
+            padding-bottom: 25px;
+
+            border-bottom: 1px solid var(--border);
+        }
+
+        .receipt-brand {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .receipt-logo {
+            width: 46px;
+            height: 46px;
+
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+
+            background: var(--yellow);
+            color: var(--black);
+            border-radius: 4px;
+
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+
+            box-shadow:
+                3px 3px 0 var(--magenta),
+                6px 6px 0 var(--cyan);
+        }
+
+        .receipt-brand h1 {
+            margin: 0 0 5px;
+
+            font-size: 27px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .receipt-brand p {
+            margin: 0;
+
+            color: var(--muted);
+
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 1.6px;
+        }
+
+        .document-type {
+            text-align: right;
+        }
+
+        .document-type strong {
+            display: block;
+            font-size: 15px;
+        }
+
+        .document-type small {
+            display: block;
+            margin-top: 5px;
+
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        /* =========================================
+           PAYMENT SUCCESS SECTION
+        ========================================= */
+
+        .payment-success {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            padding: 30px 15px;
+
+            text-align: center;
+        }
+
+        .success-icon {
+            display: grid;
+            place-items: center;
+
+            width: 60px;
+            height: 60px;
+
+            background: var(--success-bg);
+            color: var(--success);
+
+            border: 1px solid #BBF7D0;
+            border-radius: 50%;
+        }
+
+        .success-icon svg {
+            width: 30px;
+            height: 30px;
+        }
+
+        .payment-success h2 {
+            margin: 16px 0 6px;
+
+            font-size: 26px;
+            letter-spacing: -1px;
+        }
+
+        .payment-success p {
+            max-width: 400px;
+            margin: 0;
+
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .test-mode-label {
+            display: inline-block;
+
+            padding: 6px 10px;
+            margin-top: 15px;
+
+            background: #FFF2B5;
+            color: #795000;
+
+            border: 1px solid #F0D875;
+            border-radius: 4px;
+
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* =========================================
+           RECEIPT IDENTIFICATION
+        ========================================= */
+
+        .receipt-number {
+            position: relative;
+            overflow: hidden;
+
+            padding: 20px;
+
+            background: var(--paper);
+
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--cyan);
+            border-radius: 6px;
+        }
+
+        .receipt-number small {
+            display: block;
+
+            margin-bottom: 8px;
+
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+        }
+
+        .receipt-number strong {
+            display: block;
+
+            font-size: 21px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        /* Halftone print pattern */
+
+        .receipt-number::after {
+            content: '';
+
+            position: absolute;
+            top: 0;
+            right: 0;
+
+            width: 100px;
+            height: 100%;
+
+            background-image: radial-gradient(
+                circle,
+                #18181B15 1px,
+                transparent 1px
+            );
+
+            background-size: 8px 8px;
+
+            pointer-events: none;
+        }
+
+        /* =========================================
+           INFORMATION SECTIONS
+        ========================================= */
+
+        .section {
+            margin-top: 30px;
+        }
+
+        .section h2 {
+            display: flex;
+            align-items: center;
+
+            gap: 10px;
+
+            margin: 0 0 14px;
+            padding-bottom: 13px;
+
+            border-bottom: 1px solid var(--border);
+
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -.2px;
+        }
+
+        .section-index {
+            display: grid;
+            place-items: center;
+
+            width: 27px;
+            height: 27px;
+            flex-shrink: 0;
+
+            color: var(--black);
+
+            border-radius: 3px;
+
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .index-cyan {
+            background: var(--cyan);
+        }
+
+        .index-magenta {
+            background: var(--magenta);
+        }
+
+        .index-yellow {
+            background: var(--yellow);
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+
+            gap: 20px;
+
+            margin: 14px 0;
+
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .detail-row > span:first-child {
+            flex-shrink: 0;
+            color: var(--muted);
+        }
+
+        .detail-row strong {
+            max-width: 65%;
+
+            color: var(--black);
+            font-size: 13px;
+            font-weight: 600;
+
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .reference-value {
+            font-family: Consolas, monospace !important;
+            font-size: 11px !important;
+        }
+
+        /* PAYMENT STATUS */
+
+        #paymentStatus {
+            display: inline-flex;
+
+            background: var(--success-bg);
+            color: var(--success);
+
+            border-radius: 4px;
+            padding: 5px 10px;
+
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* =========================================
+           TOTAL PAYMENT AMOUNT
+        ========================================= */
+
+        .amount-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 18px;
+
+            margin-top: 30px;
+            padding: 25px;
+
+            background: var(--black);
+            color: var(--white);
+
+            border-left: 5px solid var(--yellow);
+            border-radius: 6px;
+        }
+
+        .amount-description {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .amount-description span {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .amount-description small {
+            color: #D4D4D8;
+            font-size: 10px;
+        }
+
+        .amount-box strong {
+            color: var(--yellow);
+
+            font-size: clamp(25px, 5vw, 35px);
+            letter-spacing: -1px;
+            font-weight: 700;
+
+            overflow-wrap: anywhere;
+        }
+
+        /* =========================================
+           RECEIPT FOOTER
+        ========================================= */
+
+        .receipt-footer {
+            margin-top: 32px;
+            padding-top: 24px;
+
+            border-top: 2px dashed var(--border);
+
+            text-align: center;
+        }
+
+        .receipt-footer h3 {
+            margin: 0 0 10px;
+
+            font-size: 18px;
+            letter-spacing: -.5px;
+        }
+
+        .receipt-footer p {
+            max-width: 450px;
+            margin: 7px auto;
+
+            color: var(--muted);
+
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .footer-swatches {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+
+            margin-top: 20px;
+        }
+
+        .footer-swatches span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .page-footer {
+            margin: 22px 0 0;
+
+            color: var(--muted);
+            text-align: center;
+            font-size: 11px;
+        }
+
+        /* =========================================
+           LOADING & ERROR STATES
+        ========================================= */
+
+        .message {
+            width: 100%;
+
+            margin: 30px auto;
+            padding: 35px 25px;
+
+            background: var(--white);
+            color: var(--black);
+
+            border: 1px solid var(--border);
+            border-radius: 8px;
+
+            text-align: center;
+            line-height: 1.7;
+        }
+
+        .message h2 {
+            margin: 20px 0 8px;
+            font-size: 22px;
+        }
+
+        .message p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .message.error {
+            padding: 25px;
+
+            background: #FEF2F2;
+            color: #991B1B;
+
+            border: 1px solid #FECACA;
+            border-left: 4px solid #DC2626;
+        }
+
+        .loading-ink {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            gap: 6px;
+            height: 42px;
+        }
+
+        .loading-ink span {
+            width: 12px;
+            height: 35px;
+
+            border-radius: 3px;
+
+            animation: inkPulse 1s infinite ease-in-out;
+        }
+
+        .loading-ink span:nth-child(2) {
+            animation-delay: .1s;
+        }
+
+        .loading-ink span:nth-child(3) {
+            animation-delay: .2s;
+        }
+
+        .loading-ink span:nth-child(4) {
+            animation-delay: .3s;
+        }
+
+        @keyframes inkPulse {
+            0%, 100% {
+                transform: scaleY(.5);
+                opacity: .6;
+            }
+
+            50% {
+                transform: scaleY(1);
+                opacity: 1;
+            }
+        }
+
+        /* Required by existing receipt.js */
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Hide Print button until receipt is loaded */
+
+        .receipt-container:has(#receipt.hidden) #printButton {
+            display: none;
+        }
+
+        /* =========================================
+           ACCESSIBILITY
+        ========================================= */
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid #0085AD;
+            outline-offset: 4px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        /* =========================================
+           MOBILE RESPONSIVENESS
+        ========================================= */
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 20px 12px;
+            }
+
+            .receipt-content {
+                padding: 23px 18px;
+            }
+
+            .receipt-header {
+                flex-wrap: wrap;
+                align-items: flex-start;
+                gap: 18px;
+            }
+
+            .receipt-brand h1 {
+                font-size: 23px;
+            }
+
+            .document-type {
+                width: 100%;
+                text-align: left;
+            }
+
+            .payment-success {
+                padding: 25px 8px;
+            }
+
+            .payment-success h2 {
+                font-size: 23px;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                gap: 4px;
+                margin: 15px 0;
+            }
+
+            .detail-row strong {
+                max-width: 100%;
+                text-align: left;
+            }
+
+            .amount-box {
+                flex-direction: column;
+                align-items: flex-start;
+
+                gap: 14px;
+                padding: 20px;
+            }
+
+            .toolbar {
+                gap: 10px;
+            }
+
+            .toolbar a,
+            .toolbar button {
+                flex: 1;
+
+                padding: 10px;
+                font-size: 11px;
+            }
+
+            .receipt-number strong {
+                font-size: 18px;
+            }
+
+            .section h2 {
+                font-size: 14px;
+            }
+        }
+
+        /* =========================================
+           PRINT-READY RECEIPT
+        ========================================= */
+
+        @page {
+            size: A4;
+            margin: 12mm;
+        }
+
+        @media print {
+
+            body {
+                padding: 0;
+                margin: 0;
+                background: white;
+
+                font-size: 11px;
+                color: black;
+            }
+
+            .toolbar,
+            .page-footer,
+            .loading-ink,
+            .message {
+                display: none !important;
+            }
+
+            .receipt-container {
+                width: 100%;
+                max-width: 100%;
+                margin: 0;
+            }
+
+            .receipt {
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                overflow: visible;
+            }
+
+            .receipt-content {
+                padding: 10px;
+            }
+
+            .receipt-header {
+                padding-bottom: 14px;
+            }
+
+            .payment-success {
+                padding: 15px;
+            }
+
+            .payment-success h2 {
+                font-size: 20px;
+            }
+
+            .success-icon {
+                width: 40px;
+                height: 40px;
+            }
+
+            .section {
+                margin-top: 17px;
+                break-inside: avoid;
+            }
+
+            .section h2 {
+                padding-bottom: 7px;
+                margin-bottom: 8px;
+            }
+
+            .detail-row {
+                margin: 7px 0;
+                flex-direction: row;
+            }
+
+            .detail-row strong {
+                max-width: 65%;
+                text-align: right;
+            }
+
+            .receipt-number {
+                padding: 12px;
+            }
+
+            .amount-box {
+                margin-top: 18px;
+                padding: 16px;
+
+                flex-direction: row;
+
+                background: white;
+                color: black;
+
+                border: 2px solid black;
+
+                break-inside: avoid;
+            }
+
+            .amount-box strong,
+            .amount-description small {
+                color: black;
+            }
+
+            .receipt-footer {
+                margin-top: 20px;
+                padding-top: 12px;
+
+                break-inside: avoid;
+            }
+
+            .ink-strip,
+            .receipt-logo,
+            .section-index,
+            .test-mode-label,
+            .footer-swatches,
+            .success-icon {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .receipt-logo {
+                box-shadow: none;
+            }
+
+            .receipt-number::after {
+                display: none;
+            }
+        }
+
+    </style>
+
 </head>
 
 <body>
-  <main class="receipt-container">
-    <div class="toolbar">
-      <a href="/dashboard.html">Back to Dashboard</a>
-      <button id="printButton" type="button">Print Receipt</button>
-    </div>
 
-    <div id="loadingMessage" class="message">
-      Loading payment receipt...
-    </div>
+    <main class="receipt-container">
 
-    <div id="errorMessage" class="message error hidden"></div>
+        <!-- =====================================
+             RECEIPT TOOLBAR
+        ====================================== -->
 
-    <article id="receipt" class="receipt hidden">
-      <header class="receipt-header">
-        <h1>TINTALA</h1>
-        <p>Print Shop</p>
-        <p>Payment Receipt</p>
-        <div class="paid-label">PAYMENT COMPLETED</div>
-      </header>
+        <div class="toolbar">
 
-      <div class="receipt-number">
-        <small>RECEIPT NUMBER</small>
-        <strong id="receiptNumber">-</strong>
-      </div>
+            <a href="/dashboard.html">
 
-      <section class="section">
-        <h2>Customer Information</h2>
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
 
-        <div class="detail-row">
-          <span>Customer Name</span>
-          <strong id="customerName">-</strong>
+                    <path d="M19 12H5"/>
+                    <path d="m12 19-7-7 7-7"/>
+
+                </svg>
+
+                Back to Dashboard
+
+            </a>
+
+            <button id="printButton" type="button">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M6 9V3h12v6"/>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                    <path d="M6 14h12v7H6z"/>
+
+                </svg>
+
+                Print Receipt
+
+            </button>
+
         </div>
 
-        <div class="detail-row">
-          <span>Email Address</span>
-          <strong id="customerEmail">-</strong>
-        </div>
-      </section>
+        <!-- =====================================
+             LOADING STATE
+        ====================================== -->
 
-      <section class="section">
-        <h2>Job Order Information</h2>
+        <div id="loadingMessage"
+             class="message"
+             role="status"
+             aria-live="polite">
 
-        <div class="detail-row">
-          <span>Job Order Code</span>
-          <strong id="jobCode">-</strong>
-        </div>
+            <div class="loading-ink"
+                 aria-hidden="true">
 
-        <div class="detail-row">
-          <span>Job Order Status</span>
-          <strong id="jobStatus">-</strong>
-        </div>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
 
-        <div class="detail-row">
-          <span>Job Order Date</span>
-          <strong id="jobDate">-</strong>
-        </div>
-      </section>
+            </div>
 
-      <section class="section">
-        <h2>Payment Information</h2>
+            <h2>Preparing your receipt</h2>
 
-        <div class="detail-row">
-          <span>Payment Date</span>
-          <strong id="paymentDate">-</strong>
+            <p>
+                Retrieving your payment information...
+            </p>
+
         </div>
 
-        <div class="detail-row">
-          <span>Payment Method</span>
-          <strong>Xendit</strong>
+        <!-- ERROR STATE -->
+
+        <div id="errorMessage"
+             class="message error hidden"
+             role="alert">
         </div>
 
-        <div class="detail-row">
-          <span>Payment Reference</span>
-          <strong id="referenceId">-</strong>
-        </div>
+        <!-- =====================================
+             PAYMENT RECEIPT
+        ====================================== -->
 
-        <div class="detail-row">
-          <span>Payment Session ID</span>
-          <strong id="sessionId">-</strong>
-        </div>
+        <article id="receipt"
+                 class="receipt hidden">
 
-        <div class="detail-row">
-          <span>Payment ID</span>
-          <strong id="paymentId">-</strong>
-        </div>
+            <!-- CMYK Printing Colors -->
 
-        <div class="detail-row">
-          <span>Payment Status</span>
-          <strong id="paymentStatus">-</strong>
-        </div>
-      </section>
+            <div class="ink-strip"
+                 aria-hidden="true">
 
-      <div class="amount-box">
-        <span>TOTAL AMOUNT PAID</span>
-        <strong id="amountPaid">-</strong>
-      </div>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
 
-      <footer class="receipt-footer">
-        <p>Thank you for choosing TINTALA Print Shop!</p>
-        <p>This receipt confirms a completed payment recorded by TINTALA.</p>
-        <p>Keep this receipt for your reference.</p>
-      </footer>
-    </article>
-  </main>
+            </div>
 
-  <script src="/js/receipt.js"></script>
+            <div class="receipt-content">
+
+                <!-- Receipt Branding -->
+
+                <header class="receipt-header">
+
+                    <div class="receipt-brand">
+
+                        <div class="receipt-logo"
+                             aria-hidden="true">
+                            T
+                        </div>
+
+                        <div>
+
+                            <h1>TINTALA.</h1>
+
+                            <p>ORDER. PRINT. COLLECT.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="document-type">
+
+                        <strong>Payment Receipt</strong>
+
+                        <small>Digital transaction record</small>
+
+                    </div>
+
+                </header>
+
+                <!-- Successful Payment -->
+
+                <div class="payment-success">
+
+                    <div class="success-icon"
+                         aria-hidden="true">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2.5"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <path d="m5 12 4 4L19 6"/>
+
+                        </svg>
+
+                    </div>
+
+                    <h2>Payment successful</h2>
+
+                    <p>
+                        Your completed payment has been
+                        recorded by TINTALA.
+                    </p>
+
+                    <span class="test-mode-label">
+                        DEMO / TEST PAYMENT
+                    </span>
+
+                </div>
+
+                <!-- Receipt Number -->
+
+                <div class="receipt-number">
+
+                    <small>RECEIPT NUMBER</small>
+
+                    <strong id="receiptNumber">-</strong>
+
+                </div>
+
+                <!-- =================================
+                     CUSTOMER INFORMATION
+                ================================== -->
+
+                <section class="section">
+
+                    <h2>
+
+                        <span class="section-index index-cyan">
+                            01
+                        </span>
+
+                        Customer Information
+
+                    </h2>
+
+                    <div class="detail-row">
+
+                        <span>Customer Name</span>
+
+                        <strong id="customerName">-</strong>
+
+                    </div>
+
+                    <div class="detail-row">
+
+                        <span>Email Address</span>
+
+                        <strong id="customerEmail">-</strong>
+
+                    </div>
+
+                </section>
+
+                <!-- =================================
+                     JOB ORDER INFORMATION
+                ================================== -->
+
+                <section class="section">
+
+                    <h2>
+
+                        <span class="section-index index-magenta">
+                            02
+                        </span>
+
+                        Job Order Information
+
+                    </h2>
+
+                    <div class="detail-row">
+
+                        <span>Job Order Code</span>
+
+                        <strong id="jobCode">-</strong>
+
+                    </div>
+
+                    <div class="detail-row">
+
+                        <span>Job Order Status</span>
+
+                        <strong id="jobStatus">-</strong>
+
+                    </div>
+
+                    <div class="detail-row">
+
+                        <span>Job Order Date</span>
+
+                        <strong id="jobDate">-</strong>
+
+                    </div>
+
+                </section>
+
+                <!-- =================================
+                     PAYMENT INFORMATION
+                ================================== -->
+
+                <section class="section">
+
+                    <h2>
+
+                        <span class="section-index index-yellow">
+                            03
+                        </span>
+
+                        Payment Information
+
+                    </h2>
+
+                    <div class="detail-row">
+
+                        <span>Payment Date</span>
+
+                        <strong id="paymentDate">-</strong>
+
+                    </div>
+
+                    <div class="detail-row">
+
+                        <span>Payment Provider</span>
+
+                        <strong>Xendit</strong>
+
+                    </div>
+
+                    <div class="detail-row">
+
+                        <span>Payment Reference</span>
+
+                        <strong id="referenceId"
+                                class="reference-value">-</strong>
+
+                    </div>
+
+                    <div class="detail-row">
+
+                        <span>Payment Session ID</span>
+
+                        <strong id="sessionId"
+                                class="reference-value">-</strong>
+
+                    </div>
+
+                    <div class="detail-row">
+
+                        <span>Payment ID</span>
+
+                        <strong id="paymentId"
+                                class="reference-value">-</strong>
+
+                    </div>
+
+                    <div class="detail-row">
+
+                        <span>Payment Status</span>
+
+                        <strong id="paymentStatus">-</strong>
+
+                    </div>
+
+                </section>
+
+                <!-- =================================
+                     TOTAL AMOUNT PAID
+                ================================== -->
+
+                <div class="amount-box">
+
+                    <div class="amount-description">
+
+                        <span>TOTAL AMOUNT PAID</span>
+
+                        <small>Recorded test payment</small>
+
+                    </div>
+
+                    <strong id="amountPaid">-</strong>
+
+                </div>
+
+                <!-- =================================
+                     RECEIPT FOOTER
+                ================================== -->
+
+                <footer class="receipt-footer">
+
+                    <h3>Thank you for printing with us.</h3>
+
+                    <p>
+                        This document records a completed
+                        demonstration payment in TINTALA.
+                        No real money is collected in test mode.
+                    </p>
+
+                    <p>
+                        Keep this receipt for your reference.
+                    </p>
+
+                    <div class="footer-swatches"
+                         aria-hidden="true">
+
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+
+                    </div>
+
+                </footer>
+
+            </div>
+
+        </article>
+
+        <p class="page-footer">
+
+            &copy; 2026 TINTALA Print Shop System.
+
+        </p>
+
+    </main>
+
+    <!-- Existing Receipt JavaScript -->
+
+    <script src="/js/receipt.js"></script>
+
 </body>
+
 </html>

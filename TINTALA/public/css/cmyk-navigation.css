@@ -1,0 +1,894 @@
+
+/* =========================================
+   TINTALA — CMYK WORKSPACE NAVIGATION
+========================================= */
+
+.workspace-theme {
+    --sidebar-width: 250px;
+    --sidebar-bg: #18181B;
+    --sidebar-muted: #A1A1AA;
+    --sidebar-border: #FFFFFF15;
+
+    margin: 0;
+    min-height: 100vh;
+    background: #F5F3EE;
+}
+
+.workspace-shell,
+.workspace-shell * {
+    box-sizing: border-box;
+}
+
+.workspace-shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.workspace-sidebar {
+    position: sticky;
+    top: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    height: 100vh;
+    padding: 28px 18px;
+
+    background: var(--sidebar-bg);
+    color: #FFFFFF;
+
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #52525B transparent;
+
+    z-index: 1000;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+
+    padding: 8px 7px 24px;
+
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.sidebar-brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sidebar-brand-text strong {
+    color: #FFFFFF;
+
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.sidebar-brand-text small {
+    color: #A1A1AA;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+/* CMYK BRAND STRIP */
+
+.sidebar-ink-strip {
+    display: flex;
+    gap: 4px;
+
+    margin: 0 7px 32px;
+}
+
+.sidebar-ink-strip span {
+    flex: 1;
+    height: 4px;
+    border-radius: 1px;
+}
+
+.sidebar-ink-strip span:nth-child(1) {
+    background: #00A9D6;
+}
+
+.sidebar-ink-strip span:nth-child(2) {
+    background: #E83E8C;
+}
+
+.sidebar-ink-strip span:nth-child(3) {
+    background: #FFD43B;
+}
+
+.sidebar-ink-strip span:nth-child(4) {
+    background: #FFFFFF;
+}
+
+/* =========================================
+   NAVIGATION GROUPS
+========================================= */
+
+.sidebar-section {
+    margin-bottom: 30px;
+}
+
+.sidebar-label {
+    margin: 0 12px 13px;
+
+    color: #A1A1AA;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+}
+
+.workspace-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sidebar-link {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+
+    background: transparent;
+    color: #D4D4D8;
+
+    border: 1px solid transparent;
+    border-radius: 5px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+        background .18s ease,
+        color .18s ease,
+        border-color .18s ease;
+}
+
+.sidebar-link svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sidebar-link:hover {
+    background: #27272A;
+    color: #FFFFFF;
+}
+
+.sidebar-link.active {
+    background: #333338;
+    color: #FFFFFF;
+
+    border-color: #FFFFFF0D;
+    font-weight: 600;
+}
+
+.sidebar-link.active::before {
+    content: '';
+
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+
+    background: #FFD43B;
+}
+
+.sidebar-link.active svg {
+    color: #FFD43B;
+}
+
+.sidebar-link.new-print-job {
+    margin-top: 4px;
+
+    background: #FFD43B;
+    color: #18181B;
+
+    font-weight: 700;
+}
+
+.sidebar-link.new-print-job:hover {
+    background: #F2C92D;
+    color: #18181B;
+}
+
+.sidebar-link.new-print-job.active svg {
+    color: #18181B;
+}
+
+.sidebar-loading {
+    padding: 12px;
+    color: #A1A1AA;
+    font-size: 11px;
+}
+
+/* =========================================
+   USER ACCOUNT
+========================================= */
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 20px;
+
+    border-top: 1px solid #FFFFFF15;
+}
+
+.sidebar-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 8px 8px 20px;
+}
+
+.account-avatar {
+    display: grid;
+    place-items: center;
+
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+
+    background: #FFD43B;
+    color: #18181B;
+
+    border-radius: 6px;
+
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.account-details {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.account-details strong {
+    color: #FFFFFF;
+    font-size: 12px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-details span {
+    color: #A1A1AA;
+    font-size: 11px;
+    text-transform: capitalize;
+}
+
+.sidebar-logout {
+    border: 1px solid #FFFFFF20;
+}
+
+.sidebar-logout:hover {
+    background: #422326;
+    border-color: #754249;
+    color: #FECACA;
+}
+
+.sidebar-logout:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.sidebar-version {
+    margin: 22px 0 0;
+    color: #A1A1AA;
+    font-size: 9px;
+    text-align: center;
+    letter-spacing: .3px;
+}
+
+/* =========================================
+   MAIN WORKSPACE
+========================================= */
+
+.workspace-main {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    min-height: 100vh;
+}
+
+.workspace-topbar {
+    position: sticky;
+    top: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 70px;
+    gap: 18px;
+    padding: 16px 28px;
+
+    background: #FFFFFF;
+    border-bottom: 1px solid #E4E4E7;
+
+    z-index: 100;
+}
+
+.workspace-topbar-left,
+.workspace-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+}
+
+.workspace-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    color: #62626B;
+    font-size: 12px;
+}
+
+.workspace-breadcrumb strong {
+    color: #18181B;
+    font-weight: 600;
+}
+
+.workspace-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    font-size: 11px;
+    color: #62626B;
+}
+
+.workspace-indicator > span {
+    width: 8px;
+    height: 8px;
+
+    background: #00A9D6;
+    border-radius: 50%;
+}
+
+/*
+   Original navigation remains in the DOM.
+   Hide only when the replacement navigation
+   has initialized successfully.
+*/
+
+.workspace-theme.navigation-ready .original-nav {
+    display: none;
+}
+
+.workspace-theme .original-nav a {
+    color: #18181B;
+}
+
+.workspace-theme .original-nav .logout-btn {
+    background: #18181B;
+    color: #FFFFFF;
+}
+
+/* MAIN CONTENT */
+
+.workspace-theme .app-wrap {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 30px clamp(18px, 3vw, 40px);
+}
+
+.workspace-theme #app {
+    min-width: 0;
+}
+
+.workspace-theme .panel,
+.workspace-theme .table-wrap {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.workspace-theme #app > section,
+.workspace-theme #app > .page-heading {
+    scroll-margin-top: 100px;
+}
+
+.workspace-theme #app > .panel {
+    margin-bottom: 25px;
+}
+
+.workspace-theme #app .table-wrap {
+    overflow-x: auto;
+}
+
+/* =========================================
+   MOBILE NAVIGATION BUTTON
+========================================= */
+
+.sidebar-toggle {
+    display: none;
+
+    width: 42px;
+    height: 42px;
+
+    align-items: center;
+    justify-content: center;
+
+    background: #F5F3EE;
+    color: #18181B;
+
+    border: 1px solid #E4E4E7;
+    border-radius: 5px;
+
+    cursor: pointer;
+}
+
+.sidebar-toggle svg {
+    width: 22px;
+    height: 22px;
+}
+
+.sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: #18181B80;
+
+    border: 0;
+
+    z-index: 999;
+}
+
+.sidebar-backdrop[hidden] {
+    display: none !important;
+}
+
+/* =========================================
+   TABLET AND MOBILE
+========================================= */
+
+@media (max-width: 1100px) {
+
+    .workspace-theme .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .workspace-theme {
+        --sidebar-width: 225px;
+    }
+
+    .workspace-theme .app-wrap {
+        padding: 25px 20px;
+    }
+}
+
+@media (max-width: 900px) {
+
+    .workspace-shell {
+        display: block;
+    }
+
+    .workspace-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+
+        width: min(280px, 85vw);
+        height: 100%;
+
+        transform: translateX(-100%);
+        visibility: hidden;
+
+        transition:
+            transform .25s ease,
+            visibility .25s ease;
+    }
+
+    .workspace-sidebar.is-open {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    .sidebar-toggle {
+        display: inline-flex;
+        flex-shrink: 0;
+    }
+
+    .workspace-topbar {
+        padding: 13px 18px;
+    }
+
+    .workspace-main {
+        width: 100%;
+    }
+
+    body.sidebar-open {
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .workspace-topbar {
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .workspace-topbar-left {
+        gap: 10px;
+    }
+
+    .workspace-breadcrumb {
+        font-size: 11px;
+        gap: 6px;
+    }
+
+    .workspace-indicator {
+        display: none;
+    }
+
+    .workspace-theme .app-wrap {
+        padding: 20px 12px;
+    }
+
+    .workspace-theme .panel {
+        padding: 15px;
+    }
+
+    .workspace-theme .stats {
+        gap: 10px;
+    }
+
+    .workspace-theme .dashboard-footer {
+        padding: 22px 14px;
+    }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+.workspace-sidebar a:focus-visible,
+.workspace-sidebar button:focus-visible {
+    outline: 3px solid #FFD43B;
+    outline-offset: 3px;
+}
+
+.sidebar-toggle:focus-visible {
+    outline: 3px solid #0085AD;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .workspace-theme *,
+    .workspace-theme *::before,
+    .workspace-theme *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+
+/* ==========================================
+   TINTALA — SEPARATE MODULE VIEWS
+========================================== */
+
+/* Ensure hidden dashboard modules stay hidden. */
+
+.module-navigation-ready #app [hidden] {
+    display: none !important;
+}
+
+/* Workspace content */
+
+.module-navigation-ready .app-wrap {
+    width: 100%;
+    min-height: calc(100vh - 155px);
+}
+
+.module-navigation-ready #app > .panel {
+    margin-top: 0;
+}
+
+.module-navigation-ready #app > .panel:not([hidden]) {
+    animation: moduleEnter .22s ease;
+}
+
+@keyframes moduleEnter {
+
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   CUSTOMER OVERVIEW
+========================================== */
+
+.customer-overview {
+    display: grid;
+    gap: 24px;
+}
+
+.workspace-theme .customer-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+}
+
+.customer-welcome {
+    position: relative;
+    overflow: hidden;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) 200px;
+    align-items: center;
+    gap: 30px;
+
+    min-height: 280px;
+}
+
+.welcome-content {
+    position: relative;
+    z-index: 2;
+}
+
+.welcome-kicker {
+    display: block;
+
+    color: #62626B;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+
+    margin-bottom: 16px;
+}
+
+.workspace-theme .customer-welcome h2 {
+    max-width: 500px;
+
+    margin: 0 0 14px;
+
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(26px, 4vw, 42px);
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+    color: #18181B;
+}
+
+.customer-welcome p {
+    max-width: 460px;
+
+    margin: 0 0 24px;
+
+    color: #62626B;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.customer-welcome .btn {
+    min-height: 45px;
+
+    box-shadow: 3px 3px 0 #00A9D6;
+}
+
+/* ==========================================
+   CMYK PAPER ART
+========================================== */
+
+.welcome-paper-art {
+    position: relative;
+
+    width: 180px;
+    height: 210px;
+
+    margin: 0 auto;
+}
+
+.welcome-paper-art > span,
+.welcome-paper {
+    position: absolute;
+
+    width: 125px;
+    height: 170px;
+
+    border-radius: 3px;
+}
+
+.welcome-paper-art > span:nth-child(1) {
+    top: 16px;
+    left: 10px;
+
+    background: #00A9D6;
+
+    transform: rotate(-15deg);
+}
+
+.welcome-paper-art > span:nth-child(2) {
+    top: 18px;
+    left: 32px;
+
+    background: #E83E8C;
+
+    transform: rotate(12deg);
+}
+
+.welcome-paper-art > span:nth-child(3) {
+    top: 30px;
+    left: 20px;
+
+    background: #FFD43B;
+
+    transform: rotate(-5deg);
+}
+
+.welcome-paper {
+    top: 38px;
+    left: 36px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 18px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #18181B;
+
+    transform: rotate(4deg);
+
+    box-shadow: 5px 6px 0 #18181B15;
+}
+
+.welcome-paper b {
+    color: #18181B;
+
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 45px;
+    line-height: 1;
+    letter-spacing: -3px;
+}
+
+.welcome-paper i {
+    display: block;
+
+    width: 100%;
+    height: 4px;
+
+    background: #18181B;
+}
+
+.welcome-paper i:last-child {
+    width: 65%;
+}
+
+/* ==========================================
+   ACTIVE SIDEBAR ITEM
+========================================== */
+
+.workspace-theme .sidebar-link.active {
+    background: #333338;
+    color: #FFFFFF;
+}
+
+.workspace-theme .sidebar-link.new-print-job {
+    background: #FFD43B;
+    color: #18181B;
+}
+
+.workspace-theme .sidebar-link.new-print-job.active {
+    background: #FFD43B;
+    color: #18181B;
+    outline: 2px solid #FFD43B;
+    outline-offset: 3px;
+}
+
+.workspace-theme .sidebar-link.new-print-job.active::before {
+    display: none;
+}
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 650px) {
+
+    .customer-welcome {
+        grid-template-columns: minmax(0, 1fr);
+
+        min-height: auto;
+        gap: 15px;
+
+        padding: 24px !important;
+    }
+
+    .welcome-paper-art {
+        display: none;
+    }
+
+    .customer-welcome h2 {
+        font-size: 28px;
+    }
+
+    .customer-welcome .btn {
+        width: 100%;
+    }
+
+    .workspace-theme .customer-stats {
+        gap: 10px;
+    }
+
+    .customer-overview {
+        gap: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .module-navigation-ready #app > .panel {
+        animation: none !important;
+    }
+}
+
+
+/* ROLE-BASED SIDEBAR VISIBILITY */
+
+#systemSection[hidden] {
+    display: none !important;
+}
+
+/* Hide only the technical documentation section */
+
+.workspace-sidebar .sidebar-section[hidden] {
+    display: none !important;
+}

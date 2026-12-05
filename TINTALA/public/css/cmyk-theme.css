@@ -1,0 +1,499 @@
+
+/* =========================================
+   TINTALA — CMYK EDITORIAL PRINT STUDIO
+   Phase 1: Landing Page & Login
+========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --cmyk-cyan: #00A9D6;
+    --cmyk-magenta: #E83E8C;
+    --cmyk-yellow: #FFD43B;
+    --cmyk-black: #18181B;
+
+    --cmyk-paper: #F5F3EE;
+    --cmyk-white: #FFFFFF;
+    --cmyk-gray: #62626B;
+    --cmyk-border: #DDDDE2;
+
+    --cmyk-heading: 'Space Grotesk', sans-serif;
+    --cmyk-body: 'Inter', sans-serif;
+}
+
+/* BASE */
+
+.cmyk-theme {
+    background: var(--cmyk-paper);
+    color: var(--cmyk-black);
+    font-family: var(--cmyk-body);
+}
+
+.cmyk-theme h1,
+.cmyk-theme h2,
+.cmyk-theme h3,
+.cmyk-theme b,
+.cmyk-theme strong {
+    font-family: var(--cmyk-heading);
+}
+
+/* MAIN LAYOUT */
+
+.cmyk-theme .landing-shell {
+    min-height: 100vh;
+    grid-template-columns: 1.08fr .92fr;
+    background: var(--cmyk-paper);
+}
+
+/* LEFT BRAND SECTION */
+
+.cmyk-theme .brand-side {
+    background: var(--cmyk-black);
+    color: var(--cmyk-white);
+    padding: 40px clamp(30px, 5vw, 80px);
+    border-bottom: 6px solid transparent;
+    border-image: linear-gradient(
+        to right,
+        #00A9D6 0% 25%,
+        #E83E8C 25% 50%,
+        #FFD43B 50% 75%,
+        #FFFFFF 75% 100%
+    ) 1;
+}
+
+/* Printing halftone texture */
+
+.cmyk-theme .brand-side::after {
+    width: 350px;
+    height: 350px;
+    right: -80px;
+    bottom: -100px;
+    border: none;
+    border-radius: 50%;
+    box-shadow: none;
+    background-image: radial-gradient(
+        circle,
+        rgba(255,255,255,.14) 1.5px,
+        transparent 1.5px
+    );
+    background-size: 12px 12px;
+    pointer-events: none;
+}
+
+/* BRAND IDENTITY */
+
+.cmyk-theme .brand-top {
+    font-family: var(--cmyk-heading);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.cmyk-theme .brand-mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 4px;
+    background: var(--cmyk-yellow);
+    color: var(--cmyk-black);
+    font-family: var(--cmyk-heading);
+    font-size: 28px;
+    font-weight: 700;
+    box-shadow: 4px 4px 0 var(--cmyk-magenta),
+                8px 8px 0 var(--cmyk-cyan);
+    margin-right: 10px;
+}
+
+.cmyk-theme .brand-chip {
+    color: #D4D4D8;
+    border-color: #52525B;
+    border-radius: 4px;
+    font-family: var(--cmyk-body);
+    letter-spacing: 1px;
+}
+
+/* CMYK SWATCHES */
+
+.cmyk-swatches {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 24px;
+}
+
+.cmyk-swatches span {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+}
+
+.cmyk-swatches span:nth-child(1) {
+    background: var(--cmyk-cyan);
+}
+
+.cmyk-swatches span:nth-child(2) {
+    background: var(--cmyk-magenta);
+}
+
+.cmyk-swatches span:nth-child(3) {
+    background: var(--cmyk-yellow);
+}
+
+.cmyk-swatches span:nth-child(4) {
+    background: #FFFFFF;
+}
+
+/* HERO TYPOGRAPHY */
+
+.cmyk-theme .brand-copy {
+    margin: 48px 0;
+}
+
+.cmyk-theme .brand-copy .eyebrow {
+    color: var(--cmyk-yellow);
+    letter-spacing: 2.5px;
+    font-size: 11px;
+}
+
+.cmyk-theme .brand-copy h1 {
+    font-family: var(--cmyk-heading);
+    font-size: clamp(44px, 5.5vw, 78px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -3px;
+    color: #FFFFFF;
+}
+
+.cmyk-theme .brand-copy h1 em {
+    color: var(--cmyk-yellow);
+    font-style: normal;
+}
+
+.cmyk-theme .brand-description {
+    color: #B8B8C0;
+    font-size: 14px;
+    line-height: 1.85;
+    max-width: 460px;
+}
+
+/* PRINT SERVICE FEATURES */
+
+.cmyk-theme .feature-stack {
+    gap: 24px;
+    margin-top: 36px;
+    max-width: 480px;
+}
+
+.cmyk-theme .feature-line {
+    padding-top: 15px;
+    border-top: 1px solid #FFFFFF20;
+    gap: 15px;
+}
+
+.cmyk-theme .feature-line > span {
+    min-width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 4px;
+    font-family: var(--cmyk-heading);
+    font-size: 13px;
+    color: var(--cmyk-black);
+}
+
+.cmyk-theme .feature-line:nth-child(1) > span {
+    background: var(--cmyk-cyan);
+}
+
+.cmyk-theme .feature-line:nth-child(2) > span {
+    background: var(--cmyk-magenta);
+}
+
+.cmyk-theme .feature-line:nth-child(3) > span {
+    background: var(--cmyk-yellow);
+}
+
+.cmyk-theme .feature-line b {
+    color: #FFFFFF;
+    font-size: 14px;
+}
+
+.cmyk-theme .feature-line small {
+    color: #B8B8C0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.cmyk-theme .brand-bottom {
+    color: #B8B8C0;
+    font-size: 11px;
+}
+
+.cmyk-theme .brand-bottom a {
+    color: var(--cmyk-yellow);
+}
+
+/* LOGIN AREA */
+
+.cmyk-theme .login-side {
+    background: var(--cmyk-paper);
+    padding: 48px 30px;
+}
+
+.cmyk-theme .login-card {
+    width: min(100%, 430px);
+}
+
+.cmyk-theme .login-card .eyebrow {
+    color: var(--cmyk-gray);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.cmyk-theme .login-card h2 {
+    font-size: 36px;
+    line-height: 1.15;
+    letter-spacing: -1.7px;
+    font-weight: 700;
+    color: var(--cmyk-black);
+}
+
+.cmyk-theme .muted {
+    color: var(--cmyk-gray);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* LOGIN INPUTS */
+
+.cmyk-theme .login-form {
+    gap: 18px;
+}
+
+.cmyk-theme .login-form label {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cmyk-theme .login-form input {
+    height: 52px;
+    background: #FFFFFF;
+    border: 1px solid var(--cmyk-border);
+    border-radius: 6px;
+    font-family: var(--cmyk-body);
+    font-size: 14px;
+    color: var(--cmyk-black);
+    transition: border-color .2s ease,
+                box-shadow .2s ease;
+}
+
+.cmyk-theme .login-form input:focus {
+    border-color: var(--cmyk-cyan);
+    box-shadow: 0 0 0 3px #00A9D620;
+}
+
+.cmyk-theme .login-form input::placeholder {
+    color: #767680;
+}
+
+/* PRIMARY LOGIN BUTTON */
+
+.cmyk-theme .primary-btn {
+    min-height: 52px;
+    background: var(--cmyk-black);
+    color: #FFFFFF;
+    border-radius: 6px;
+    font-family: var(--cmyk-body);
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 3px 3px 0 var(--cmyk-cyan);
+    transition: background .2s ease,
+                transform .2s ease,
+                box-shadow .2s ease;
+}
+
+.cmyk-theme .primary-btn:hover {
+    background: #333338;
+    transform: translateY(-2px);
+    box-shadow: 3px 5px 0 var(--cmyk-cyan);
+}
+
+.cmyk-theme .primary-btn:active {
+    transform: translateY(1px);
+    box-shadow: 1px 1px 0 var(--cmyk-cyan);
+}
+
+/* DEMONSTRATION ACCOUNTS */
+
+.cmyk-theme .demo-divider {
+    color: var(--cmyk-gray);
+    font-size: 10px;
+    margin-top: 32px;
+}
+
+.cmyk-theme .demo-divider::before,
+.cmyk-theme .demo-divider::after {
+    background: var(--cmyk-border);
+}
+
+.cmyk-theme .demo-buttons {
+    gap: 10px;
+}
+
+.cmyk-theme .demo-btn {
+    background: #FFFFFF;
+    border: 1px solid var(--cmyk-border);
+    border-radius: 6px;
+    padding: 12px;
+    color: var(--cmyk-black);
+}
+
+.cmyk-theme .demo-btn:hover {
+    background: #FFFFFF;
+    border-color: var(--cmyk-black);
+    transform: translateY(-2px);
+    box-shadow: 0 3px 0 #18181B12;
+}
+
+.cmyk-theme .demo-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 4px;
+    color: var(--cmyk-black);
+    font-family: var(--cmyk-heading);
+    font-size: 15px;
+}
+
+.cmyk-theme [data-role="owner"] .demo-icon {
+    background: var(--cmyk-cyan);
+}
+
+.cmyk-theme [data-role="staff"] .demo-icon {
+    background: var(--cmyk-magenta);
+}
+
+.cmyk-theme [data-role="customer"] .demo-icon {
+    background: var(--cmyk-yellow);
+}
+
+.cmyk-theme .demo-btn b {
+    font-size: 13px;
+}
+
+.cmyk-theme .demo-btn small {
+    font-size: 11px;
+    color: var(--cmyk-gray);
+}
+
+.cmyk-theme .demo-btn i {
+    color: var(--cmyk-black);
+}
+
+.cmyk-theme .demo-note,
+.cmyk-theme .login-footer {
+    color: var(--cmyk-gray);
+    line-height: 1.6;
+    font-size: 11px;
+}
+
+/* ACCESSIBILITY */
+
+.cmyk-theme button:focus-visible,
+.cmyk-theme a:focus-visible {
+    outline: 3px solid var(--cmyk-cyan);
+    outline-offset: 4px;
+}
+
+.cmyk-theme .form-error:not(:empty) {
+    background: #FEECEC;
+    border-left: 3px solid #DC2626;
+    padding: 12px;
+    border-radius: 4px;
+    color: #991B1B;
+    line-height: 1.5;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 800px) {
+
+    .cmyk-theme .landing-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .cmyk-theme .brand-side {
+        padding: 32px 26px;
+    }
+
+    .cmyk-theme .brand-copy {
+        margin: 36px 0 12px;
+    }
+
+    .cmyk-theme .brand-copy h1 {
+        font-size: clamp(38px, 8vw, 58px);
+        letter-spacing: -2px;
+    }
+
+    .cmyk-theme .feature-stack {
+        gap: 16px;
+        margin-top: 28px;
+    }
+
+    .cmyk-theme .login-side {
+        padding: 40px 24px;
+    }
+
+    .cmyk-theme .login-card {
+        max-width: 460px;
+    }
+
+    .cmyk-theme .mobile-brand {
+        display: none;
+    }
+
+    .cmyk-theme .brand-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .cmyk-theme .brand-side {
+        padding: 24px 20px;
+    }
+
+    .cmyk-theme .brand-copy h1 {
+        font-size: 42px;
+    }
+
+    .cmyk-theme .login-card h2 {
+        font-size: 30px;
+    }
+
+    .cmyk-theme .login-side {
+        padding: 34px 20px;
+    }
+
+    .cmyk-theme .login-form input {
+        font-size: 16px;
+    }
+
+    .cmyk-theme .brand-description {
+        font-size: 13px;
+    }
+}
+
+/* REDUCED MOTION PREFERENCE */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .cmyk-theme *,
+    .cmyk-theme *::before,
+    .cmyk-theme *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

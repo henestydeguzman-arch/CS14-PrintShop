@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#18181B">
+
+    <title>Sign In | TINTALA</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/cmyk-auth.css">
+
+</head>
+
+<body class="auth-page">
+
+    <!-- HEADER -->
+
+    <header class="auth-header">
+
+        <a href="/" class="auth-brand">
+
+            <span class="auth-logo">T</span>
+
+            <span class="auth-brand-name">
+
+                <strong>TINTALA.</strong>
+
+                <small>PRINT STUDIO</small>
+
+            </span>
+
+        </a>
+
+        <a href="/" class="back-home">
+
+            <span aria-hidden="true">←</span>
+
+            Back to Home
+
+        </a>
+
+    </header>
+
+    <div class="auth-color-strip" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <main class="auth-layout">
+
+        <!-- LEFT BRANDING PANEL -->
+
+        <section class="auth-visual">
+
+            <div class="visual-content">
+
+                <div class="ink-dots" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <p class="auth-eyebrow">
+                    YOUR DIGITAL PRINT WORKSPACE
+                </p>
+
+                <h1>
+                    Your ideas.<br>
+                    <em>In print.</em>
+                </h1>
+
+                <p class="visual-description">
+
+                    Manage your printing needs in one
+                    convenient workspace. From your
+                    first upload to your finished print.
+
+                </p>
+
+                <!-- CMYK PAPER ART -->
+
+                <div class="auth-paper-art"
+                     aria-hidden="true">
+
+                    <div class="art-paper art-cyan"></div>
+
+                    <div class="art-paper art-magenta"></div>
+
+                    <div class="art-paper art-yellow"></div>
+
+                    <div class="art-paper art-white">
+
+                        <small>TINTALA / PRINT SERIES</small>
+
+                        <strong>Aa.</strong>
+
+                        <div class="art-lines">
+                            <i></i>
+                            <i></i>
+                            <i></i>
+                        </div>
+
+                        <div class="art-footer">
+
+                            <span>01 — CMYK</span>
+
+                            <div class="art-colors">
+                                <i></i>
+                                <i></i>
+                                <i></i>
+                                <i></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="visual-features">
+
+                    <div>
+
+                        <span class="feature-dot cyan"></span>
+
+                        Upload your documents
+
+                    </div>
+
+                    <div>
+
+                        <span class="feature-dot magenta"></span>
+
+                        Customize your printing options
+
+                    </div>
+
+                    <div>
+
+                        <span class="feature-dot yellow"></span>
+
+                        Track your print orders
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="visual-footer">
+
+                <span>ORDER. PRINT. COLLECT.</span>
+
+                <a href="/architecture">
+                    System architecture ↗
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- LOGIN FORM -->
+
+        <section class="auth-main">
+
+            <div class="auth-card">
+
+                <p class="auth-kicker">
+                    YOUR ACCOUNT
+                </p>
+
+                <h2>Welcome back.</h2>
+
+                <p class="auth-description">
+
+                    Sign in to access your printing
+                    workspace and manage your orders.
+
+                </p>
+
+                <form id="loginForm" class="auth-form">
+
+                    <!-- EMAIL -->
+
+                    <div class="form-field">
+
+                        <label for="email">
+                            Email address
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            autocomplete="username"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- PASSWORD -->
+
+                    <div class="form-field">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <div class="password-field">
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-password-toggle="password"
+                                aria-label="Show password"
+                                aria-pressed="false">
+
+                                <svg viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     aria-hidden="true">
+
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+
+                                    <circle cx="12"
+                                            cy="12"
+                                            r="3"/>
+
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                   <div id="loginError" class="auth-error" role="alert" aria-live="polite"></div>
+
+                    <button type="submit"
+                            class="auth-submit">
+
+                        <span>Sign in</span>
+
+                        <span aria-hidden="true">→</span>
+
+                    </button>
+
+                </form>
+
+                <!-- REGISTRATION -->
+
+                <div class="auth-divider">
+
+                    <span>NEW TO TINTALA?</span>
+
+                </div>
+
+              <div class="registration-notice">
+
+    <a href="/register.html"
+       id="registerLink"
+       class="auth-secondary">
+
+        Create customer account →
+
+    </a>
+
+    <p>
+        Create your own account and start printing.
+    </p>
+
+</div>
+
+                <!-- DEMONSTRATION ACCOUNTS -->
+
+                <details class="demo-section">
+
+                    <summary>
+
+                        <span>Try demo accounts</span>
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             aria-hidden="true">
+
+                            <path d="m6 9 6 6 6-6"/>
+
+                        </svg>
+
+                    </summary>
+
+                    <p class="demo-description">
+
+                        Sample accounts for system
+                        demonstration and testing.
+
+                    </p>
+
+                    <div class="demo-list">
+
+                        <button
+                            type="button"
+                            class="demo-account"
+                            data-role="owner">
+
+                            <span class="demo-avatar cyan">
+                                O
+                            </span>
+
+                            <span class="demo-info">
+
+                                <strong>Sample Owner</strong>
+
+                                <small>
+                                    Shop management
+                                </small>
+
+                            </span>
+
+                            <span aria-hidden="true">↗</span>
+
+                        </button>
+
+                        <button
+                            type="button"
+                            class="demo-account"
+                            data-role="staff">
+
+                            <span class="demo-avatar magenta">
+                                S
+                            </span>
+
+                            <span class="demo-info">
+
+                                <strong>Sample Staff</strong>
+
+                                <small>
+                                    Production workspace
+                                </small>
+
+                            </span>
+
+                            <span aria-hidden="true">↗</span>
+
+                        </button>
+
+                        <button
+                            type="button"
+                            class="demo-account"
+                            data-role="customer">
+
+                            <span class="demo-avatar yellow">
+                                C
+                            </span>
+
+                            <span class="demo-info">
+
+                                <strong>Sample Customer</strong>
+
+                                <small>
+                                    Print orders and tracking
+                                </small>
+
+                            </span>
+
+                            <span aria-hidden="true">↗</span>
+
+                        </button>
+
+                    </div>
+
+                </details>
+
+                <footer class="auth-footer">
+
+                    <p>
+                        &copy; 2026 TINTALA.
+                        Print smarter. Work better.
+                    </p>
+
+                </footer>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- EXISTING LOGIN FUNCTIONALITY -->
+
+    <script src="/js/app.js"></script>
+
+    <!-- NEW AUTH UI FUNCTIONALITY -->
+
+    <script src="/js/auth-ui.js"></script>
+
+</body>
+</html>

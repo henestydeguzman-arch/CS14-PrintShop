@@ -1,0 +1,470 @@
+
+/* ==========================================
+   TINTALA — CMYK PRINT ORDER INTERFACE
+========================================== */
+
+#formPanel {
+    padding: clamp(18px, 3vw, 32px);
+    border-top: 4px solid #18181B;
+}
+
+#formPanel[hidden] {
+    display: none !important;
+}
+
+/* FORM HEADER */
+
+.order-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.order-heading h2 {
+    margin: 6px 0 10px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(24px, 3vw, 32px);
+    letter-spacing: -1px;
+    color: #18181B;
+}
+
+.order-kicker {
+    color: #62626B;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+.order-description {
+    color: #62626B;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.order-ink-dots {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+    padding-top: 8px;
+}
+
+.order-ink-dots span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.order-ink-dots span:nth-child(1) {
+    background: #00A9D6;
+}
+
+.order-ink-dots span:nth-child(2) {
+    background: #E83E8C;
+}
+
+.order-ink-dots span:nth-child(3) {
+    background: #FFD43B;
+}
+
+.order-ink-dots span:nth-child(4) {
+    background: #18181B;
+}
+
+/* MAIN FORM LAYOUT */
+
+#jobForm {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr)
+                           minmax(280px, .8fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.order-fields {
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+}
+
+.order-section {
+    min-width: 0;
+    padding: 22px;
+    background: #FFFFFF;
+    border: 1px solid #E4E4E7;
+    border-radius: 8px;
+}
+
+.order-section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.order-section-title h3 {
+    margin: 0;
+    color: #18181B;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.order-step {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    color: #18181B;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.step-cyan {
+    background: #00A9D6;
+}
+
+.step-magenta {
+    background: #E83E8C;
+}
+
+.step-yellow {
+    background: #FFD43B;
+}
+
+.order-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+#jobForm .field {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#jobForm .field.full {
+    grid-column: 1 / -1;
+}
+
+#jobForm .field input,
+#jobForm .field select,
+#jobForm .field textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px;
+    background: #FAFAFA;
+    color: #18181B;
+    border: 1px solid #D4D4D8;
+    border-radius: 5px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+}
+
+#jobForm .field input:focus,
+#jobForm .field select:focus,
+#jobForm .field textarea:focus {
+    border-color: #0085AD;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px #00A9D620;
+    outline: none;
+}
+
+#jobForm .field small {
+    color: #62626B;
+    font-weight: 400;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+#jobForm .field textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+/* DOCUMENT UPLOAD */
+
+.order-upload {
+    display: grid;
+    gap: 12px;
+    padding: 22px;
+    background: #F0F9FC;
+    border: 2px dashed #9DCEDB;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.upload-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto;
+    background: #D9F5FC;
+    color: #007A9C;
+    border-radius: 6px;
+}
+
+.upload-icon svg {
+    width: 25px;
+    height: 25px;
+}
+
+.upload-title {
+    margin: 0;
+    color: #18181B;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#jobForm .order-upload input[type="file"] {
+    background: #FFFFFF;
+    border: 1px solid #D4D4D8;
+    padding: 10px;
+    min-height: 45px;
+    font-size: 12px;
+}
+
+#jobForm input::file-selector-button {
+    background: #18181B;
+    color: white;
+    border: 0;
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin-right: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.file-feedback {
+    padding: 9px 12px;
+    background: #FFFFFF;
+    color: #62626B;
+    border-radius: 5px;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.file-feedback.valid {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.file-feedback.invalid {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+/* ORDER SUMMARY */
+
+.order-sidebar {
+    position: sticky;
+    top: 20px;
+    min-width: 0;
+}
+
+#jobForm .order-summary {
+    padding: 24px;
+    background: #18181B;
+    color: #FFFFFF;
+    border: 0;
+    border-top: 5px solid #FFD43B;
+    border-radius: 8px;
+}
+
+.order-summary .order-section-title h3 {
+    color: #FFFFFF;
+}
+
+.summary-caption {
+    color: #B8B8C0;
+    font-size: 11px;
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+.summary-details {
+    display: grid;
+    gap: 16px;
+    margin: 24px 0;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    font-size: 12px;
+}
+
+.summary-row span {
+    color: #D4D4D8;
+    font-weight: 400;
+}
+
+#jobForm .summary-row strong {
+    color: #FFFFFF;
+    text-align: right;
+    font-weight: 600;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.summary-divider {
+    border: 0;
+    height: 1px;
+    background: #52525B;
+    margin: 20px 0;
+}
+
+.summary-total-label {
+    display: block;
+    color: #D4D4D8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+#jobForm .summary-total {
+    display: block;
+    color: #FFD43B;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(28px, 4vw, 38px);
+    letter-spacing: -1.5px;
+    margin: 8px 0 16px;
+    overflow-wrap: anywhere;
+}
+
+.price-warning {
+    color: #FFD43B;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* SUBMIT ACTIONS */
+
+.order-actions {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+#jobForm .order-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 50px;
+    background: #FFD43B;
+    color: #18181B;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px solid #FFD43B;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+#jobForm .order-submit:hover:not(:disabled) {
+    background: #EFC62E;
+    box-shadow: 3px 3px 0 #18181B;
+    transform: translateY(-1px);
+}
+
+#jobForm .order-submit:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+#jobForm .order-cancel {
+    width: 100%;
+    min-height: 44px;
+    background: #FFFFFF;
+    color: #18181B;
+    border: 1px solid #D4D4D8;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#jobForm .order-cancel:hover {
+    border-color: #18181B;
+    background: #F4F4F5;
+}
+
+#formError:not(:empty) {
+    margin-top: 15px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+    #jobForm {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .order-sidebar {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+    .order-section {
+        padding: 17px;
+    }
+
+    .order-inputs {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .order-upload {
+        padding: 16px;
+    }
+
+    #jobForm .field input,
+    #jobForm .field select,
+    #jobForm .field textarea {
+        font-size: 16px;
+    }
+
+    #jobForm .order-summary {
+        padding: 20px;
+    }
+
+    .order-heading {
+        flex-wrap: wrap;
+    }
+
+    #jobForm .summary-total {
+        font-size: 30px;
+    }
+}
+
+/* ACCESSIBILITY */
+
+#jobForm button:focus-visible {
+    outline: 3px solid #0085AD;
+    outline-offset: 3px;
+}
+
+#jobForm [hidden] {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #jobForm *,
+    #jobForm *::before,
+    #jobForm *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}

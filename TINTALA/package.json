@@ -9,7 +9,9 @@
     "prestart": "npm install",
     "start": "node src/server.js",
     "dev": "node --watch --env-file=.env src/server.js",
-    "test": "node --test test/api.test.js test/pricing.test.js test/qr.test.js",
+    "test": "node --test test/api.test.js test/pricing.test.js test/qr.test.js test/comparison.test.js",
+    "test:before": "node --test ai-slop/test/api.test.js ai-slop/test/pricing.test.js ai-slop/test/qr.test.js test/before-comparison.test.js",
+    "test:compare": "node --test test/comparison.test.js test/before-comparison.test.js",
     "seed": "node src/db/seed.js",
     "test:email": "node --env-file=.env scripts/test-email.js"
   },

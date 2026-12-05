@@ -6,7 +6,11 @@ import path from 'node:path';
 
 import db, { uploadDir } from '../db/database.js';
 
-import { login, logout } from '../controllers/authController.js';
+import {
+    register,
+    login,
+    logout
+} from '../controllers/authController.js';
 
 import {
   createOrder,
@@ -113,7 +117,11 @@ function handleUpload(req, res, next) {
 }
 
 // Authentication
+
+router.post('/auth/register', register);
+
 router.post('/auth/login', login);
+
 router.post('/auth/logout', logout);
 
 router.get('/auth/me', (req, res) => {

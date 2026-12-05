@@ -1,18 +1,272 @@
+
 import bcrypt from 'bcryptjs';
 import db from '../db/database.js';
 
-export async function login(req, res, next) {
-  try {
-    const email = String(req.body.email || '').trim().toLowerCase();
-    const password = String(req.body.password || '');
-    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
-    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-      return res.status(401).json({ error: 'Incorrect email or password.' });
+/* ==========================================
+   CUSTOMER REGISTRATION
+========================================== */
+
+export async function register(req, res, next) {
+
+    try {
+
+        const body = req.body || {};
+
+        /* Validate input types */
+
+        if (
+            typeof body.name !== 'string' ||
+            typeof body.email !== 'string' ||
+            typeof body.password !== 'string'
+        ) {
+
+            return res.status(400).json({
+
+                error: 'Name, email, and password are required.'
+
+            });
+        }
+
+        const name = body.name.trim();
+
+        const email = body.email.trim().toLowerCase();
+
+        const password = body.password;
+
+        /* Full name validation */
+
+        if (name.length < 2 || name.length > 100) {
+
+            return res.status(400).json({
+
+                error: 'Full name must contain 2 to 100 characters.'
+
+            });
+        }
+
+        /* Email validation */
+
+        const validEmail =
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+        if (!validEmail || email.length > 254) {
+
+            return res.status(400).json({
+
+                error: 'Please enter a valid email address.'
+
+            });
+        }
+
+        /* Password validation */
+
+        const validPassword =
+
+            password.length >= 8 &&
+
+            /[A-Z]/.test(password) &&
+
+            /[a-z]/.test(password) &&
+
+            /[0-9]/.test(password);
+
+        if (!validPassword) {
+
+            return res.status(400).json({
+
+                error:
+                    'Password must contain at least 8 characters, an uppercase letter, a lowercase letter, and a number.'
+
+            });
+        }
+
+        /* bcrypt supports up to 72 password bytes */
+
+        if (Buffer.byteLength(password, 'utf8') > 72) {
+
+            return res.status(400).json({
+
+                error: 'Password exceeds the supported length.'
+
+            });
+        }
+
+        /* Check existing account */
+
+        const existingUser = db.prepare(`
+
+            SELECT id
+            FROM users
+            WHERE email = ? COLLATE NOCASE
+
+        `).get(email);
+
+        if (existingUser) {
+
+            return res.status(409).json({
+
+                error: 'An account with this email already exists.'
+
+            });
+        }
+
+        /* Hash password before saving */
+
+        const passwordHash = await bcrypt.hash(
+            password,
+            12
+        );
+
+        /*
+         * Public registration is CUSTOMER ONLY.
+         *
+         * Never trust req.body.role.
+         * A user cannot assign themselves
+         * owner or staff permissions.
+         */
+
+        const result = db.prepare(`
+
+            INSERT INTO users (
+                name,
+                email,
+                password_hash,
+                role
+            )
+
+            VALUES (?, ?, ?, 'customer')
+
+        `).run(
+
+            name,
+
+            email,
+
+            passwordHash
+
+        );
+
+        /* Successful registration */
+
+        return res.status(201).json({
+
+            message: 'Customer account created successfully.',
+
+            user: {
+
+                id: Number(result.lastInsertRowid),
+
+                name,
+
+                email,
+
+                role: 'customer'
+
+            }
+
+        });
+
+    } catch (error) {
+
+        /*
+         * Handle duplicate email even if two
+         * registration requests arrive together.
+         */
+
+        if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+
+            return res.status(409).json({
+
+                error: 'An account with this email already exists.'
+
+            });
+        }
+
+        next(error);
+
     }
-    req.session.user = { id: user.id, name: user.name, email: user.email, role: user.role };
-    res.json({ user: req.session.user });
-  } catch (error) { next(error); }
+
 }
+
+/* ==========================================
+   EXISTING LOGIN
+========================================== */
+
+export async function login(req, res, next) {
+
+    try {
+
+        const email = String(req.body.email || '')
+            .trim()
+            .toLowerCase();
+
+        const password = String(
+            req.body.password || ''
+        );
+
+        const user = db.prepare(`
+
+            SELECT *
+            FROM users
+            WHERE email = ?
+
+        `).get(email);
+
+        if (
+            !user ||
+            !(await bcrypt.compare(
+                password,
+                user.password_hash
+            ))
+        ) {
+
+            return res.status(401).json({
+
+                error: 'Incorrect email or password.'
+
+            });
+        }
+
+        req.session.user = {
+
+            id: user.id,
+
+            name: user.name,
+
+            email: user.email,
+
+            role: user.role
+
+        };
+
+        res.json({
+
+            user: req.session.user
+
+        });
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+}
+
+/* ==========================================
+   EXISTING LOGOUT
+========================================== */
+
 export function logout(req, res) {
-  req.session.destroy(() => res.json({ message: 'You have been logged out.' }));
+
+    req.session.destroy(() => {
+
+        res.json({
+
+            message: 'You have been logged out.'
+
+        });
+
+    });
+
 }

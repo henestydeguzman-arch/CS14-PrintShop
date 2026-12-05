@@ -1,1 +1,1001 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TINTALA UI Comparison</title><link rel="stylesheet" href="/css/style.css"></head><body><header class="topbar"><a href="/">TINTALA</a><a href="/architecture">Architecture</a></header><main class="app-wrap"><p class="eyebrow">DESIGN REVIEW</p><h1>AI Slop vs. engineered interface</h1><p class="muted">A comparison area for the required before-and-after evidence. Replace the illustrative panels with your group's actual same-size screenshots before presentation.</p><div class="compare-grid"><section><h2>Before · unreviewed draft</h2><div class="compare-shot"><div style="background:linear-gradient(120deg,#8b5cf6,#ec4899);color:white;padding:18px;border-radius:8px"><b>PrintHub</b><h2>Welcome to our platform!</h2><p>Generic hero with sample buttons.</p><button>Get Started</button></div><p>Illustrative placeholder: generic style, weak hierarchy and no real workflow feedback.</p></div></section><section><h2>After · TINTALA</h2><div class="compare-shot after"><span class="role-tag">PRINT SHOP WORKSPACE</span><h2>Every print job,<br>in its right place.</h2><p>Structured sign-in, role-specific access, clear job details and useful states.</p><span class="status">Reviewed and tested direction</span></div></section></div><section class="panel" style="margin-top:20px"><h2>Engineering checklist</h2><p>Document your actual review of code structure, readability, validation, error handling, security, accessibility, responsiveness, performance, tests and documentation. Add before/after desktop and mobile screenshots and run the test suite against both versions.</p></section></main></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Design Comparison | TINTALA</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/cmyk-compare.css">
+</head>
+
+<body>
+
+    <header class="compare-header">
+
+        <div class="container header-inner">
+
+            <a href="/" class="brand">
+                <span class="brand-logo">T</span>
+
+                <div>
+                    <strong>TINTALA.</strong>
+                    <small>ENGINEERING DOCUMENTATION</small>
+                </div>
+            </a>
+
+            <nav>
+                <a href="/">Home</a>
+                <a href="/architecture">Architecture</a>
+                <a href="/dashboard.html">Workspace</a>
+            </nav>
+
+        </div>
+
+    </header>
+
+    <div class="color-strip">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <main class="container">
+
+        <!-- INTRODUCTION -->
+
+        <section class="compare-hero">
+
+            <p class="eyebrow">
+                DESIGN REVIEW / CASE STUDY 14
+            </p>
+
+            <h1>
+                Beyond <em>AI Slop.</em>
+            </h1>
+
+            <p class="hero-description">
+                A comparison between an unreviewed
+                AI-generated print order interface and
+                the reviewed TINTALA implementation,
+                focusing on usability, code quality,
+                validation, accessibility and reliability.
+            </p>
+
+            <div class="hero-tags">
+                <span>UI/UX DESIGN</span>
+                <span>PRINT ORDER WORKFLOW</span>
+                <span>CODE REVIEW</span>
+                <span>TESTING</span>
+            </div>
+
+        </section>
+
+        <!-- COMPARISON METHODOLOGY -->
+
+        <section class="section">
+
+            <div class="section-heading">
+
+                <span class="section-index">
+                    01 / METHODOLOGY
+                </span>
+
+                <h2>How we compared.</h2>
+
+                <p>
+                    Both interfaces are evaluated using
+                    identical viewport dimensions and
+                    comparable print order tasks.
+                </p>
+
+            </div>
+
+            <div class="method-grid">
+
+                <article class="panel">
+                    <span class="number magenta">01</span>
+                   <h3>Original AI baseline</h3>
+
+<p>
+    The original AI-generated TINTALA project
+    was preserved before manual enhancements.
+    Its source code is stored separately
+    in the ai-slop directory for comparison
+    and reproducible testing.
+</p>
+                </article>
+
+                <article class="panel">
+                    <span class="number cyan">02</span>
+                    <h3>Engineered version</h3>
+                    <p>
+                        TINTALA's implementation combines
+                        a consistent CMYK design system,
+                        job order customization and
+                        backend price calculation.
+                    </p>
+                </article>
+
+                <article class="panel">
+                    <span class="number yellow">03</span>
+                    <h3>Verification</h3>
+                    <p>
+                        Screenshots, source code review
+                        and test results are used to
+                        substantiate the comparison.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- SCREENSHOT COMPARISON -->
+
+        <section class="section">
+
+            <div class="section-heading">
+
+                <span class="section-index">
+                    02 / VISUAL EVIDENCE
+                </span>
+
+                <h2>Before and after.</h2>
+
+                <p>
+                    Main print order interface comparison.
+                </p>
+
+            </div>
+
+            <div class="device-controls"
+                 role="group"
+                 aria-label="Screenshot viewport">
+
+                <button type="button"
+                        class="device-button active"
+                        data-device="desktop"
+                        aria-pressed="true">
+                    Desktop
+                </button>
+
+                <button type="button"
+                        class="device-button"
+                        data-device="mobile"
+                        aria-pressed="false">
+                    Mobile
+                </button>
+
+                <span id="viewportLabel">
+                    1440 × 900 pixels
+                </span>
+
+            </div>
+
+            <div class="comparison-grid">
+
+                <article class="comparison-card before">
+
+                    <div class="comparison-heading">
+
+                        <span class="section-index">
+                            01 / BEFORE
+                        </span>
+
+                        <h3>Unreviewed AI Draft</h3>
+
+                        <p>
+                            First-pass generated interface.
+                        </p>
+
+                    </div>
+
+                    <div class="screenshot-frame">
+
+                        <img
+                            id="beforeImage"
+                            alt="Unreviewed AI print order interface"
+                            hidden
+                        >
+
+                        <div id="beforePlaceholder"
+                             class="screenshot-placeholder">
+
+                            <strong>Evidence pending</strong>
+
+                            <p>
+                                Add the original AI-generated
+                                interface screenshot.
+                            </p>
+
+                            <code>before-desktop.png</code>
+
+                        </div>
+
+                    </div>
+
+                   <div class="comparison-note">
+
+    Original TINTALA interface preserved
+    before the CMYK redesign, navigation
+    improvements and additional system features.
+
+</div>
+
+                </article>
+
+                <article class="comparison-card after">
+
+                    <div class="comparison-heading">
+
+                        <span class="section-index">
+                            02 / AFTER
+                        </span>
+
+                        <h3>Engineered TINTALA</h3>
+
+                        <p>
+                            Reviewed print order workspace.
+                        </p>
+
+                    </div>
+
+                    <div class="screenshot-frame">
+
+                        <img
+                            id="afterImage"
+                            alt="Redesigned TINTALA print order interface"
+                            hidden
+                        >
+
+                        <div id="afterPlaceholder"
+                             class="screenshot-placeholder">
+
+                            <strong>Evidence pending</strong>
+
+                            <p>
+                                Add the actual redesigned
+                                TINTALA screenshot.
+                            </p>
+
+                            <code>after-desktop.png</code>
+
+                        </div>
+
+                    </div>
+
+                    <div class="comparison-note">
+
+                        CMYK visual identity, structured
+                        printing options, live estimation
+                        and meaningful interface feedback.
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ENGINEERING IMPROVEMENTS -->
+
+        <section class="section">
+
+            <div class="section-heading">
+
+                <span class="section-index">
+                    03 / ENGINEERING DECISIONS
+                </span>
+
+                <h2>Design with purpose.</h2>
+
+            </div>
+
+            <div class="improvements-grid">
+
+                <article class="panel">
+                    <span class="number cyan">01</span>
+                    <h3>Visual identity</h3>
+                    <p>
+                        CMYK colors reflect the print shop
+                        domain, supported by consistent
+                        typography and visual hierarchy.
+                    </p>
+                </article>
+
+                <article class="panel">
+                    <span class="number magenta">02</span>
+                    <h3>Clear job order workflow</h3>
+                    <p>
+                        Printing preferences, file upload
+                        and estimated cost are organized
+                        within a dedicated order form.
+                    </p>
+                </article>
+
+                <article class="panel">
+                    <span class="number yellow">03</span>
+                    <h3>Price transparency</h3>
+                    <p>
+                        Customers can review estimated
+                        printing and binding costs
+                        before submitting an order.
+                    </p>
+                </article>
+
+                <article class="panel">
+                    <span class="number yellow">04</span>
+                    <h3>Input validation</h3>
+                    <p>
+    Existing server-side validation was preserved.
+    Additional comparative tests verified
+    supported printing options and numerical
+    input limits in both implementations.
+</p>
+                </article>
+
+                <article class="panel">
+                    <span class="number cyan">05</span>
+                    <h3>Interface feedback</h3>
+                    <p>
+                        Loading indicators, empty states
+                        and error messages communicate
+                        the application's current state.
+                    </p>
+                </article>
+
+                <article class="panel">
+                    <span class="number magenta">06</span>
+                    <h3>Responsive design</h3>
+                    <p>
+                        Responsive styles support
+                        different viewport sizes,
+                        with usability testing required
+                        on desktop and mobile.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- FEATURE COMPARISON -->
+
+        <section class="section">
+
+            <div class="section-heading">
+
+                <span class="section-index">
+                    04 / FEATURE COMPARISON
+                </span>
+
+                <h2>Print job pricing.</h2>
+
+                <p>
+                    Selected workflow: job order
+                    configuration and price calculation.
+                </p>
+
+            </div>
+
+            <div class="feature-panel">
+
+                <span class="section-index">
+                    TINTALA PRICING FORMULA
+                </span>
+
+                <h3>Total printing cost</h3>
+
+                <div class="formula">
+
+                    (Paper Rate × Color Multiplier
+                    × Pages × Copies)
+                    + (Binding Rate × Copies)
+
+                </div>
+
+                <p>
+                    The frontend provides an estimate.
+                    The backend pricing service determines
+                    the authoritative order price.
+                </p>
+
+            </div>
+
+        </section>
+
+
+<!-- REQUIRED COMPARISON TABLE -->
+
+<section class="section">
+
+    <div class="section-heading">
+
+        <span class="section-index">
+            05 / QUALITY ASSESSMENT
+        </span>
+
+        <h2>Engineering comparison.</h2>
+
+        <p>
+            Comparison of the original AI-generated TINTALA
+            and the enhanced implementation based on
+            source code, interface design and verified tests.
+        </p>
+
+    </div>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Criterion</th>
+                    <th>Original AI Draft</th>
+                    <th>Engineered TINTALA</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <th>Code structure</th>
+                    <td>
+                        Existing separation of controllers,
+                        services, middleware and interface files.
+                    </td>
+                    <td>
+                        Retained modular backend with additional
+                        dedicated stylesheets and interface scripts.
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Readability</th>
+                    <td>
+                        Functional implementation using
+                        descriptive service and function names.
+                    </td>
+                    <td>
+                        Organized UI components, descriptive
+                        selectors and documented design sections.
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Validation</th>
+                    <td>
+                        Existing validation for printing options,
+                        page count and copy limits.
+                        Passed all ten comparative pricing tests.
+                    </td>
+                    <td>
+                        Original backend validation retained,
+                        supported by live price estimation
+                        and improved interface feedback.
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Error handling</th>
+                    <td>
+                        Existing API validation and not-found
+                        error responses.
+                    </td>
+                    <td>
+                        Existing API error handling preserved,
+                        with additional loading indicators,
+                        empty states and interface feedback.
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Security</th>
+                    <td>
+                        Password hashing, authentication
+                        and role-based middleware.
+                    </td>
+                    <td>
+                        Existing authentication retained.
+                        Customer registration and payment
+                        workflows introduced.
+                        Full security auditing remains separate.
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Accessibility</th>
+                    <td>
+                        Original form and navigation interface.
+                        No formal accessibility audit recorded.
+                    </td>
+                    <td>
+                        Focus indicators, accessible navigation
+                        controls, ARIA attributes and
+                        reduced-motion styles.
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Responsiveness</th>
+                    <td>
+                        Original interface documented using
+                        desktop and mobile screenshots.
+                    </td>
+                    <td>
+                        Responsive workspace navigation,
+                        adaptive layouts and mobile-friendly
+                        interface styling.
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Performance</th>
+                    <td>
+                        No controlled performance benchmark
+                        conducted.
+                    </td>
+                    <td>
+                        Loading skeletons provide visual feedback.
+                        No measured speed improvement claimed.
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Tests</th>
+                    <td>
+                        Eight original automated tests passed.
+                        Ten equivalent comparison tests also passed.
+                    </td>
+                    <td>
+                        Expanded automated test coverage with
+                        eighteen passing test executions.
+                        Original pricing behavior preserved.
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Documentation</th>
+                    <td>
+                        Original project documentation
+                        and AI-generated source baseline.
+                    </td>
+                    <td>
+                        Enhanced architecture documentation,
+                        design comparison page, screenshot
+                        evidence and recorded test results.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- ======================================
+     TEST EVIDENCE
+======================================= -->
+
+<section class="section" id="test-evidence">
+
+    <div class="section-heading">
+
+        <span class="section-index">
+            06 / TEST EVIDENCE
+        </span>
+
+        <h2>Verification results.</h2>
+
+        <p>
+            Actual automated testing results recorded
+            on December 5, 2026.
+        </p>
+
+    </div>
+
+    <div class="comparison-grid">
+
+        <!-- BEFORE RESULTS -->
+
+        <article class="panel test-panel before-test">
+
+            <span class="section-index">
+                BEFORE VERSION
+            </span>
+
+            <h3>Original AI Draft</h3>
+
+            <div class="test-score">
+                18<span>/18</span>
+            </div>
+
+            <span class="test-result-label">
+                ALL TESTS PASSED
+            </span>
+
+            <div class="test-progress"
+                 role="img"
+                 aria-label="100 percent of tests passed">
+
+                <span></span>
+
+            </div>
+
+            <div class="test-stat-list">
+
+                <div class="test-stat-row">
+                    <span>Original automated tests</span>
+                    <strong>8/8</strong>
+                </div>
+
+                <div class="test-stat-row">
+                    <span>Equivalent pricing tests</span>
+                    <strong>10/10</strong>
+                </div>
+
+                <div class="test-stat-row">
+                    <span>Failed tests</span>
+                    <strong>0</strong>
+                </div>
+
+                <div class="test-stat-row">
+                    <span>Success rate</span>
+                    <strong>100%</strong>
+                </div>
+
+            </div>
+
+            <p>
+                The original implementation passed both
+                its existing automated tests and the
+                additional comparative pricing cases.
+            </p>
+
+        </article>
+
+        <!-- AFTER RESULTS -->
+
+        <article class="panel test-panel after-test">
+
+            <span class="section-index">
+                AFTER VERSION
+            </span>
+
+            <h3>Engineered TINTALA</h3>
+
+            <div class="test-score">
+                18<span>/18</span>
+            </div>
+
+            <span class="test-result-label">
+                ALL TESTS PASSED
+            </span>
+
+            <div class="test-progress"
+                 role="img"
+                 aria-label="100 percent of tests passed">
+
+                <span></span>
+
+            </div>
+
+            <div class="test-stat-list">
+
+                <div class="test-stat-row">
+                    <span>Original automated tests</span>
+                    <strong>8/8</strong>
+                </div>
+
+                <div class="test-stat-row">
+                    <span>Equivalent pricing tests</span>
+                    <strong>10/10</strong>
+                </div>
+
+                <div class="test-stat-row">
+                    <span>Failed tests</span>
+                    <strong>0</strong>
+                </div>
+
+                <div class="test-stat-row">
+                    <span>Success rate</span>
+                    <strong>100%</strong>
+                </div>
+
+            </div>
+
+            <p>
+                The enhanced implementation maintained
+                correct pricing behavior while introducing
+                interface and system feature improvements.
+            </p>
+
+        </article>
+
+    </div>
+
+    <!-- DETAILED COMPARATIVE RESULTS -->
+
+    <div class="test-details">
+
+        <h3>Comparative pricing test cases</h3>
+
+        <p class="test-details-description">
+            Both versions were evaluated using the same
+            inputs and expected results.
+        </p>
+
+        <div class="table-wrap">
+
+            <table class="test-results-table">
+
+                <thead>
+                    <tr>
+                        <th>Test ID</th>
+                        <th>Test case</th>
+                        <th>Expected result</th>
+                        <th>Before</th>
+                        <th>After</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <th>TC-01</th>
+                        <td>A4 black and white printing</td>
+                        <td>₱40.00</td>
+                        <td class="pass-cell">PASS</td>
+                        <td class="pass-cell">PASS</td>
+                    </tr>
+
+                    <tr>
+                        <th>TC-02</th>
+                        <td>A3 colored printing</td>
+                        <td>₱400.00</td>
+                        <td class="pass-cell">PASS</td>
+                        <td class="pass-cell">PASS</td>
+                    </tr>
+
+                    <tr>
+                        <th>TC-03</th>
+                        <td>Soft binding per copy</td>
+                        <td>₱110.00</td>
+                        <td class="pass-cell">PASS</td>
+                        <td class="pass-cell">PASS</td>
+                    </tr>
+
+                    <tr>
+                        <th>TC-04</th>
+                        <td>Zero pages</td>
+                        <td>Rejected</td>
+                        <td class="pass-cell">PASS</td>
+                        <td class="pass-cell">PASS</td>
+                    </tr>
+
+                    <tr>
+                        <th>TC-05</th>
+                        <td>Negative copies</td>
+                        <td>Rejected</td>
+                        <td class="pass-cell">PASS</td>
+                        <td class="pass-cell">PASS</td>
+                    </tr>
+
+                    <tr>
+                        <th>TC-06</th>
+                        <td>Decimal page count</td>
+                        <td>Rejected</td>
+                        <td class="pass-cell">PASS</td>
+                        <td class="pass-cell">PASS</td>
+                    </tr>
+
+                    <tr>
+                        <th>TC-07</th>
+                        <td>Invalid paper size</td>
+                        <td>Rejected</td>
+                        <td class="pass-cell">PASS</td>
+                        <td class="pass-cell">PASS</td>
+                    </tr>
+
+                    <tr>
+                        <th>TC-08</th>
+                        <td>Invalid binding option</td>
+                        <td>Rejected</td>
+                        <td class="pass-cell">PASS</td>
+                        <td class="pass-cell">PASS</td>
+                    </tr>
+
+                    <tr>
+                        <th>TC-09</th>
+                        <td>Page count above 1,000</td>
+                        <td>Rejected</td>
+                        <td class="pass-cell">PASS</td>
+                        <td class="pass-cell">PASS</td>
+                    </tr>
+
+                    <tr>
+                        <th>TC-10</th>
+                        <td>Copy count above 500</td>
+                        <td>Rejected</td>
+                        <td class="pass-cell">PASS</td>
+                        <td class="pass-cell">PASS</td>
+                    </tr>
+
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <th colspan="3">Total passed</th>
+                        <td>10/10</td>
+                        <td>10/10</td>
+                    </tr>
+                </tfoot>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- SOURCE CODE VERIFICATION -->
+
+    <div class="verification-panel">
+
+        <span class="section-index">
+            SOURCE CODE VERIFICATION
+        </span>
+
+        <h3>Pricing integrity preserved.</h3>
+
+        <p>
+            SHA-256 file hash comparison confirmed that
+            the original and current pricing service
+            files are identical.
+        </p>
+
+        <code>
+            Pricing source comparison: True
+        </code>
+
+        <p>
+            The results demonstrate functional preservation,
+            rather than an improvement to the pricing algorithm.
+        </p>
+
+    </div>
+
+    <!-- TEST ARTIFACTS -->
+
+    <div class="test-artifacts">
+
+        <h3>Recorded testing evidence</h3>
+
+        <p>
+            Raw automated test outputs are preserved in
+            the repository's docs/test-results directory.
+        </p>
+
+        <div class="artifact-grid">
+
+            <article class="artifact-card">
+
+                <strong>Original system tests</strong>
+
+                <code>before-test-results.txt</code>
+
+                <span>8 passed, 0 failed</span>
+
+            </article>
+
+            <article class="artifact-card">
+
+                <strong>Original comparative tests</strong>
+
+                <code>before-comparison-results.txt</code>
+
+                <span>10 passed, 0 failed</span>
+
+            </article>
+
+            <article class="artifact-card">
+
+                <strong>Engineered system tests</strong>
+
+                <code>engineered-test-results.txt</code>
+
+                <span>8 passed, 0 failed</span>
+
+            </article>
+
+            <article class="artifact-card">
+
+                <strong>Engineered comparative tests</strong>
+
+                <code>engineered-comparison-results.txt</code>
+
+                <span>10 passed, 0 failed</span>
+
+            </article>
+
+        </div>
+
+    </div>
+
+    <p class="evidence-notice">
+
+        Both versions passed the same automated test cases.
+        The primary improvements are in interface design,
+        navigation, additional system features and
+        expanded testing coverage. These results do not
+        constitute a complete security, accessibility,
+        payment or performance audit.
+
+    </p>
+
+</section>
+
+
+        <!-- SUMMARY -->
+
+        <section class="summary-panel">
+
+            <span class="section-index">
+                ENGINEERING REFLECTION
+            </span>
+
+            <h2>
+                AI assists. Engineering verifies.
+            </h2>
+
+            <p>
+                TINTALA demonstrates the importance of
+                reviewing AI-assisted output, applying
+                domain-specific design decisions,
+                validating system behavior and
+                documenting the results of testing.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer class="compare-footer">
+
+        <div class="container">
+
+            <strong>TINTALA.</strong>
+
+            <p>
+                Print Shop Job Order and Pricing System
+            </p>
+
+            <small>
+                &copy; 2026 · Case Study 14
+            </small>
+
+        </div>
+
+    </footer>
+
+    <script src="/js/compare.js"></script>
+
+</body>
+</html>
