@@ -1,1 +1,638 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TINTALA Dashboard</title><link rel="stylesheet" href="/css/style.css"></head><body><header class="topbar"><a href="/dashboard.html"><b>TINTALA</b> <span class="role-tag">JOB ORDER WORKSPACE</span></a><nav class="nav-links" id="navLinks"></nav></header><main class="app-wrap"><div id="app"><p>Loading your workspace...</p></div></main><script src="/js/dashboard.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#18181B">
+
+    <title>TINTALA | Print Production Workspace</title>
+
+    <!-- Existing Stylesheets -->
+
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/cmyk-theme.css">
+    <link rel="stylesheet" href="/css/cmyk-dashboard.css">
+    <link rel="stylesheet" href="/css/cmyk-order.css">
+    <link rel="stylesheet" href="/css/cmyk-empty-state.css">
+    <link rel="stylesheet" href="/css/cmyk-loading.css">
+    <link rel="stylesheet" href="/css/cmyk-payment.css">
+    <link rel="stylesheet" href="/css/cmyk-responsive.css">
+    <link rel="stylesheet" href="/css/cmyk-navigation.css">
+
+    <!-- System Section Visibility -->
+
+    <style>
+        #systemSection[hidden] {
+            display: none !important;
+        }
+    </style>
+
+</head>
+
+<body class="cmyk-theme dashboard-theme workspace-theme">
+
+    <div class="workspace-shell">
+
+        <!-- ======================================
+             SIDEBAR
+        ======================================= -->
+
+        <aside class="workspace-sidebar" id="workspaceSidebar">
+
+            <!-- BRANDING -->
+
+            <a href="/dashboard.html" class="sidebar-brand">
+
+                <div class="dashboard-logo" aria-hidden="true">
+                    T
+                </div>
+
+                <div class="sidebar-brand-text">
+
+                    <strong>TINTALA.</strong>
+
+                    <small>PRINT STUDIO</small>
+
+                </div>
+
+            </a>
+
+            <!-- CMYK COLOR STRIP -->
+
+            <div class="sidebar-ink-strip" aria-hidden="true">
+
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </div>
+
+            <!-- ======================================
+                 WORKSPACE NAVIGATION
+
+                 Visible to all authenticated roles.
+                 Do not hide this container.
+            ======================================= -->
+
+            <div class="sidebar-section">
+
+                <p class="sidebar-label">WORKSPACE</p>
+
+                <nav id="workspaceNav"
+                     class="workspace-nav"
+                     aria-label="Workspace navigation">
+
+                    <p class="sidebar-loading">
+
+                        Loading navigation...
+
+                    </p>
+
+                </nav>
+
+            </div>
+
+            <!-- ======================================
+                 SYSTEM DOCUMENTATION
+
+                 Owner and Staff only.
+                 Hidden from Customer accounts.
+            ======================================= -->
+
+            <div class="sidebar-section"
+                 id="systemSection"
+                 hidden>
+
+                <p class="sidebar-label">SYSTEM</p>
+
+                <nav class="workspace-nav"
+                     aria-label="System navigation">
+
+                    <!-- ARCHITECTURE -->
+
+                    <a href="/architecture"
+                       class="sidebar-link">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             aria-hidden="true">
+
+                            <rect x="9"
+                                  y="2"
+                                  width="6"
+                                  height="6"
+                                  rx="1"/>
+
+                            <rect x="2"
+                                  y="16"
+                                  width="6"
+                                  height="6"
+                                  rx="1"/>
+
+                            <rect x="16"
+                                  y="16"
+                                  width="6"
+                                  height="6"
+                                  rx="1"/>
+
+                            <path d="M12 8v4M5 16v-4h14v4"/>
+
+                        </svg>
+
+                        <span>Architecture</span>
+
+                    </a>
+
+                    <!-- DESIGN COMPARISON -->
+
+                    <a href="/compare.html"
+                       class="sidebar-link">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             aria-hidden="true">
+
+                            <rect x="3"
+                                  y="4"
+                                  width="18"
+                                  height="16"
+                                  rx="2"/>
+
+                            <path d="M12 4v16"/>
+
+                        </svg>
+
+                        <span>Design Comparison</span>
+
+                    </a>
+
+                </nav>
+
+            </div>
+
+            <!-- ======================================
+                 ACCOUNT SECTION
+            ======================================= -->
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-account">
+
+                    <div class="account-avatar"
+                         id="accountAvatar"
+                         aria-hidden="true">
+
+                        T
+
+                    </div>
+
+                    <div class="account-details">
+
+                        <strong id="accountName">
+
+                            Loading account
+
+                        </strong>
+
+                        <span id="accountRole">
+
+                            Workspace
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- LOGOUT BUTTON -->
+
+                <button type="button"
+                        id="sidebarLogout"
+                        class="sidebar-link sidebar-logout"
+                        disabled>
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         aria-hidden="true">
+
+                        <path d="M10 17l5-5-5-5"/>
+
+                        <path d="M15 12H3"/>
+
+                        <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+
+                    </svg>
+
+                    <span>Log out</span>
+
+                </button>
+
+                <p class="sidebar-version">
+
+                    TINTALA · Print Management
+
+                </p>
+
+            </div>
+
+        </aside>
+
+        <!-- ======================================
+             MOBILE SIDEBAR BACKDROP
+        ======================================= -->
+
+        <button type="button"
+                id="sidebarBackdrop"
+                class="sidebar-backdrop"
+                aria-label="Close navigation"
+                hidden>
+
+        </button>
+
+        <!-- ======================================
+             MAIN WORKSPACE
+        ======================================= -->
+
+        <div class="workspace-main">
+
+            <!-- TOPBAR -->
+
+            <header class="workspace-topbar">
+
+                <div class="workspace-topbar-left">
+
+                    <!-- MOBILE MENU TOGGLE -->
+
+                    <button type="button"
+                            id="sidebarToggle"
+                            class="sidebar-toggle"
+                            aria-label="Toggle navigation"
+                            aria-controls="workspaceSidebar"
+                            aria-expanded="false">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             aria-hidden="true">
+
+                            <path d="M4 6h16M4 12h16M4 18h16"/>
+
+                        </svg>
+
+                    </button>
+
+                    <!-- BREADCRUMB -->
+
+                    <div class="workspace-breadcrumb">
+
+                        <span>Workspace</span>
+
+                        <span aria-hidden="true">/</span>
+
+                        <strong id="currentSection">
+
+                            Overview
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <!-- TOPBAR RIGHT -->
+
+                <div class="workspace-topbar-right">
+
+                    <span class="workspace-indicator">
+
+                        <span aria-hidden="true"></span>
+
+                        Print workspace
+
+                    </span>
+
+                    <!--
+                        Original navigation.
+                        Required by dashboard.js.
+                        Do not remove.
+                    -->
+
+                    <nav id="navLinks"
+                         class="nav-links original-nav"
+                         aria-label="Account navigation">
+
+                    </nav>
+
+                </div>
+
+            </header>
+
+            <!-- CMYK COLOR STRIP -->
+
+            <div class="cmyk-color-strip" aria-hidden="true">
+
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </div>
+
+            <!-- ======================================
+                 DYNAMIC DASHBOARD CONTENT
+            ======================================= -->
+
+            <main class="app-wrap">
+
+                <div id="app">
+
+                    <!-- INITIAL LOADING STATE -->
+
+                    <div class="workspace-loading"
+                         role="status"
+                         aria-live="polite">
+
+                        <div class="tintala-loading">
+
+                            <div class="loading-heading">
+
+                                <h2>Loading your workspace...</h2>
+
+                                <p>
+                                    Preparing your TINTALA dashboard.
+                                </p>
+
+                            </div>
+
+                            <div aria-hidden="true">
+
+                                <!-- SKELETON STAT CARDS -->
+
+                                <div class="loading-stats">
+
+                                    <div class="loading-stat">
+
+                                        <span class="skeleton skeleton-label">
+                                        </span>
+
+                                        <span class="skeleton skeleton-number">
+                                        </span>
+
+                                    </div>
+
+                                    <div class="loading-stat">
+
+                                        <span class="skeleton skeleton-label">
+                                        </span>
+
+                                        <span class="skeleton skeleton-number">
+                                        </span>
+
+                                    </div>
+
+                                    <div class="loading-stat">
+
+                                        <span class="skeleton skeleton-label">
+                                        </span>
+
+                                        <span class="skeleton skeleton-number">
+                                        </span>
+
+                                    </div>
+
+                                    <div class="loading-stat">
+
+                                        <span class="skeleton skeleton-label">
+                                        </span>
+
+                                        <span class="skeleton skeleton-number">
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- SKELETON CONTENT PANEL -->
+
+                                <div class="loading-panel">
+
+                                    <span class="skeleton skeleton-title">
+                                    </span>
+
+                                    <!-- LOADING ROW 1 -->
+
+                                    <div class="loading-table-row">
+
+                                        <span class="skeleton skeleton-icon">
+                                        </span>
+
+                                        <div class="skeleton-details">
+
+                                            <span class="skeleton skeleton-line">
+                                            </span>
+
+                                            <span class="skeleton skeleton-line-short">
+                                            </span>
+
+                                        </div>
+
+                                        <span class="skeleton skeleton-status">
+                                        </span>
+
+                                    </div>
+
+                                    <!-- LOADING ROW 2 -->
+
+                                    <div class="loading-table-row">
+
+                                        <span class="skeleton skeleton-icon">
+                                        </span>
+
+                                        <div class="skeleton-details">
+
+                                            <span class="skeleton skeleton-line">
+                                            </span>
+
+                                            <span class="skeleton skeleton-line-short">
+                                            </span>
+
+                                        </div>
+
+                                        <span class="skeleton skeleton-status">
+                                        </span>
+
+                                    </div>
+
+                                    <!-- LOADING ROW 3 -->
+
+                                    <div class="loading-table-row">
+
+                                        <span class="skeleton skeleton-icon">
+                                        </span>
+
+                                        <div class="skeleton-details">
+
+                                            <span class="skeleton skeleton-line">
+                                            </span>
+
+                                            <span class="skeleton skeleton-line-short">
+                                            </span>
+
+                                        </div>
+
+                                        <span class="skeleton skeleton-status">
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- CMYK LOADING ANIMATION -->
+
+                            <div class="loading-indicator">
+
+                                <div class="loading-dots"
+                                     aria-hidden="true">
+
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+
+                                </div>
+
+                                <span>
+                                    Retrieving your workspace data...
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <h2>Preparing your workspace</h2>
+
+                        <p>
+                            Loading your print orders and account details...
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </main>
+
+            <!-- ======================================
+                 WORKSPACE FOOTER
+            ======================================= -->
+
+            <footer class="dashboard-footer">
+
+                <div class="footer-brand">
+
+                    <b>TINTALA.</b>
+
+                    <span>Order. Print. Collect.</span>
+
+                </div>
+
+                <div class="footer-copyright">
+
+                    &copy; 2026 TINTALA Print Shop System.
+
+                </div>
+
+                <div class="footer-swatches"
+                     aria-hidden="true">
+
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+
+                </div>
+
+            </footer>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================
+         EXISTING JAVASCRIPT FILES
+    ======================================= -->
+
+    <script src="/js/dashboard.js"></script>
+
+    <script src="/js/navigation.js"></script>
+
+    <script src="/js/empty-state.js"></script>
+
+    <!-- ======================================
+         ROLE-BASED SYSTEM VISIBILITY
+
+         Only affects #systemSection.
+         WORKSPACE navigation is untouched.
+    ======================================= -->
+
+    <script>
+        (() => {
+
+            'use strict';
+
+            const systemSection =
+                document.getElementById('systemSection');
+
+            const accountRole =
+                document.getElementById('accountRole');
+
+            if (!systemSection || !accountRole) return;
+
+            function updateSystemVisibility() {
+
+                const role = accountRole.textContent
+                    .trim()
+                    .toLowerCase();
+
+                const allowedRoles = ['owner', 'staff'];
+
+                systemSection.hidden =
+                    !allowedRoles.includes(role);
+
+            }
+
+            const roleObserver = new MutationObserver(
+                updateSystemVisibility
+            );
+
+            roleObserver.observe(accountRole, {
+
+                childList: true,
+                characterData: true,
+                subtree: true
+
+            });
+
+            updateSystemVisibility();
+
+        })();
+    </script>
+
+</body>
+
+</html>

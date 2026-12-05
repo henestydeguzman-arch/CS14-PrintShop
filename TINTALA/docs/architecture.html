@@ -1,11 +1,2536 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TINTALA System Architecture</title><link rel="stylesheet" href="/css/style.css"></head><body><header class="topbar"><a href="/"><b>TINTALA</b></a><a href="/compare">UI comparison</a></header><main class="architecture"><p class="eyebrow">SYSTEM BLUEPRINT</p><h1>TINTALA System Architecture</h1><p class="muted">TINTALA manages print shop job intake, pricing, queue status and daily sales. Customers create and track their own jobs; staff manage production status; owners oversee shop activity and records.</p><div class="panel"><b>Status legend</b><p><span class="status Ready">Live</span> Built and running · <span class="status Processing">Inactive</span> Configured but not enabled · <span class="status">Simulated</span> Demo data or test behavior · <span class="status">Planned</span> Not implemented</p></div>
-<section class="layer"><h3>1. Users</h3><p>Owner · Staff · Customer</p><small>HTTPS browser requests · JSON responses</small></section><div class="arrow">↓ HTTPS · HTML/CSS/JavaScript</div>
-<section class="layer"><h3>2. Hosting and delivery</h3><p>Local development: Node.js 22+ · GitHub repository: group-managed · Deployment target: Render (configure from repository) · Live URL: pending deployment</p><small>Live locally · deployment planned</small></section><div class="arrow">↓ Static assets + API requests</div>
-<section class="layer"><h3>3. Frontend</h3><p>public/index.html · dashboard.html · css/style.css · js/app.js · js/dashboard.js · Tailwind CSS CDN</p><small>Responsive login, role-aware dashboard, job form and comparison page</small></section><div class="arrow">↓ /api · JSON</div>
-<section class="layer"><h3>4. Backend</h3><p>Express app/server · routes/api.js · controllers/authController.js and jobController.js · middleware/auth.js, logger.js, errors.js · services/pricing.js and qr.js</p><small>Session authentication · role checks · validation · error handler</small></section><div class="arrow">↓ SQL queries</div>
-<section class="layer"><h3>5. Data</h3><p>SQLite tables: users, job_orders, status_logs. Passwords are hashed with bcryptjs. Seed script creates demo records.</p><small>Local SQLite file in data/tintala.sqlite · hosted persistence must be configured for production</small></section><div class="arrow">↓ Backend fetch</div>
-<section class="layer"><h3>6. External APIs</h3><p>goQR (api.qrserver.com) generates job claim QR images through the backend. No API key required.</p><small>5-second timeout · friendly API error response</small></section>
-<section class="panel"><h2>Build and deployment pipeline</h2><ol><li>Local development — npm run dev (Live)</li><li>GitHub — push feature branches and review pull requests (group setup required)</li><li>Render — deploy with start command npm start (Planned)</li><li>Live URL — add after successful deployment (Planned)</li></ol></section>
-<section class="panel"><h2>Runtime flow 1 · Customer submits a print job</h2><ol><li>Customer signs in through POST /api/auth/login.</li><li>Customer submits the form in dashboard.js.</li><li>POST /api/orders validates fields and calls calculatePrice().</li><li>Controller inserts the job and initial status log into SQLite.</li><li>API returns HTTP 201 with the job code and computed price.</li></ol></section>
-<section class="panel"><h2>Runtime flow 2 · Staff updates a job</h2><ol><li>Staff signs in and receives a session cookie.</li><li>Dashboard loads jobs through GET /api/orders.</li><li>Staff changes a job status; dashboard sends PUT /api/orders/:id/status.</li><li>Role middleware checks owner/staff permission.</li><li>Controller updates the job and writes a status history row.</li><li>Dashboard refreshes and displays the new status.</li></ol></section>
-<section class="panel"><h2>What is not built yet</h2><p>Cloud-hosted persistent database, actual file uploads/storage, email notifications, payment collection and production deployment are not included. The project does not collect money. Sample data is fictional and intended for demonstration.</p></section></main></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#18181B">
+
+    <title>System Architecture | TINTALA</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        /* =====================================
+           TINTALA — SYSTEM ARCHITECTURE
+           CMYK PRINT STUDIO
+        ====================================== */
+
+        :root {
+            --cyan: #00A9D6;
+            --magenta: #E83E8C;
+            --yellow: #FFD43B;
+            --black: #18181B;
+
+            --paper: #F5F3EE;
+            --white: #FFFFFF;
+            --muted: #62626B;
+            --border: #E0E0E4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--black);
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Space Grotesk', Arial, sans-serif;
+            line-height: 1.2;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        a:focus-visible {
+            outline: 3px solid var(--cyan);
+            outline-offset: 4px;
+        }
+
+        /* =====================================
+           HEADER
+        ====================================== */
+
+        .topbar {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        .topbar-inner {
+            max-width: 1350px;
+            margin: auto;
+            padding: 20px 35px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+        }
+
+        .brand-logo {
+            display: grid;
+            place-items: center;
+
+            width: 42px;
+            height: 42px;
+
+            background: var(--yellow);
+            color: var(--black);
+
+            border-radius: 4px;
+
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 27px;
+            font-weight: 700;
+
+            box-shadow:
+                3px 3px 0 var(--magenta),
+                6px 6px 0 var(--cyan);
+        }
+
+        .brand-name {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-name strong {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 23px;
+            line-height: 1.1;
+            letter-spacing: 1.5px;
+        }
+
+        .brand-name small {
+            margin-top: 4px;
+            color: #A1A1AA;
+            font-size: 9px;
+            letter-spacing: 2px;
+        }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .header-nav a {
+            color: #D4D4D8;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .header-nav a:hover {
+            color: var(--yellow);
+        }
+
+        .header-nav .back-button {
+            padding: 10px 15px;
+            border: 1px solid #71717A;
+            border-radius: 5px;
+        }
+
+        .ink-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            height: 5px;
+        }
+
+        .ink-strip span:nth-child(1) {
+            background: var(--cyan);
+        }
+
+        .ink-strip span:nth-child(2) {
+            background: var(--magenta);
+        }
+
+        .ink-strip span:nth-child(3) {
+            background: var(--yellow);
+        }
+
+        .ink-strip span:nth-child(4) {
+            background: #3F3F46;
+        }
+
+        /* =====================================
+           MAIN LAYOUT
+        ====================================== */
+
+        .architecture {
+            max-width: 1280px;
+            margin: auto;
+            padding: 45px 30px 60px;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 200px;
+            align-items: center;
+            gap: 35px;
+
+            padding: 45px;
+
+            background: var(--black);
+            color: var(--white);
+
+            border-radius: 9px;
+        }
+
+        .eyebrow {
+            color: var(--yellow);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .hero h1 {
+            margin: 15px 0 18px;
+
+            font-size: clamp(33px, 5vw, 57px);
+            font-weight: 700;
+            letter-spacing: -2px;
+        }
+
+        .hero p {
+            max-width: 690px;
+            color: #D4D4D8;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        .hero-art {
+            position: relative;
+
+            width: 170px;
+            height: 190px;
+
+            margin: auto;
+        }
+
+        .hero-art span {
+            position: absolute;
+
+            width: 115px;
+            height: 145px;
+
+            border-radius: 3px;
+        }
+
+        .hero-art span:nth-child(1) {
+            top: 15px;
+            left: 10px;
+            background: var(--cyan);
+            transform: rotate(-14deg);
+        }
+
+        .hero-art span:nth-child(2) {
+            top: 25px;
+            left: 40px;
+            background: var(--magenta);
+            transform: rotate(13deg);
+        }
+
+        .hero-art span:nth-child(3) {
+            top: 35px;
+            left: 25px;
+            background: var(--yellow);
+            transform: rotate(-5deg);
+        }
+
+        .hero-art span:nth-child(4) {
+            top: 44px;
+            left: 40px;
+
+            display: grid;
+            place-items: center;
+
+            background: var(--white);
+            color: var(--black);
+
+            transform: rotate(5deg);
+
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 46px;
+            font-weight: 700;
+        }
+
+        /* =====================================
+           QUICK NAVIGATION
+        ====================================== */
+
+        .section-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+
+            margin: 25px 0 40px;
+        }
+
+        .section-nav a {
+            padding: 10px 14px;
+
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+
+            transition: .2s ease;
+        }
+
+        .section-nav a:hover {
+            color: var(--black);
+            border-color: var(--black);
+        }
+
+        section[id] {
+            scroll-margin-top: 25px;
+        }
+
+        /* =====================================
+           SECTION HEADINGS
+        ====================================== */
+
+        .section-heading {
+            margin: 40px 0 22px;
+        }
+
+        .section-number {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .section-heading h2 {
+            margin: 9px 0;
+
+            font-size: clamp(24px, 4vw, 33px);
+            letter-spacing: -1px;
+        }
+
+        .section-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* =====================================
+           STATUS LEGEND
+        ====================================== */
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+
+            padding: 20px;
+
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+
+            padding: 5px 10px;
+
+            border-radius: 4px;
+
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .implemented {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .configuration {
+            background: #FFF2B5;
+            color: #795000;
+        }
+
+        .testing {
+            background: #D9F5FC;
+            color: #07566F;
+        }
+
+        .planned {
+            background: #E4E4E7;
+            color: #52525B;
+        }
+
+        /* =====================================
+           ARCHITECTURE DIAGRAM
+        ====================================== */
+
+        .blueprint {
+            padding: clamp(18px, 4vw, 40px);
+
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .diagram {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .layer-label {
+            margin: 0 0 15px;
+
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+        }
+
+        .layer {
+            padding: 25px;
+
+            background: #FAFAFA;
+
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--black);
+            border-radius: 7px;
+        }
+
+        .layer h3 {
+            margin: 6px 0 10px;
+            font-size: 22px;
+            letter-spacing: -.6px;
+        }
+
+        .layer p {
+            margin: 7px 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .layer-cyan {
+            border-top-color: var(--cyan);
+        }
+
+        .layer-magenta {
+            border-top-color: var(--magenta);
+        }
+
+        .layer-yellow {
+            border-top-color: var(--yellow);
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .role-card {
+            padding: 20px 15px;
+
+            color: var(--black);
+
+            border-radius: 5px;
+
+            text-align: center;
+        }
+
+        .role-card strong {
+            display: block;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+        }
+
+        .role-card small {
+            display: block;
+            margin-top: 5px;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        .role-owner {
+            background: var(--cyan);
+        }
+
+        .role-staff {
+            background: var(--magenta);
+        }
+
+        .role-customer {
+            background: var(--yellow);
+        }
+
+        .frontend-layer {
+            background: var(--black);
+            color: var(--white);
+
+            border-color: var(--black);
+        }
+
+        .frontend-layer .layer-label {
+            color: var(--yellow);
+        }
+
+        .frontend-layer p {
+            color: #D4D4D8;
+        }
+
+        .technology-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 18px;
+        }
+
+        .technology-tags span {
+            padding: 6px 10px;
+
+            background: #EDEDEF;
+            color: #3F3F46;
+
+            border-radius: 4px;
+
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .frontend-layer .technology-tags span {
+            background: #333338;
+            color: #FFFFFF;
+            border: 1px solid #52525B;
+        }
+
+        /* Diagram connectors */
+
+        .connector {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+
+            padding: 9px 0;
+
+            color: var(--muted);
+        }
+
+        .connector span {
+            font-size: 10px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .connector svg {
+            width: 24px;
+            height: 32px;
+        }
+
+        .backend-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+
+            margin-top: 20px;
+        }
+
+        .backend-component {
+            padding: 14px;
+
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-radius: 5px;
+        }
+
+        .backend-component strong {
+            font-size: 12px;
+        }
+
+        .backend-component p {
+            margin-bottom: 0;
+            font-size: 11px;
+        }
+
+        /* Backend branch */
+
+        .branch-connector {
+            display: block;
+            width: 100%;
+            height: 65px;
+        }
+
+        .branch-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .component-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .component-item {
+            padding: 13px;
+
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+
+        .component-item strong {
+            display: block;
+
+            color: var(--black);
+
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .component-item small {
+            display: block;
+            margin-top: 3px;
+
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .component-item .status {
+            margin-top: 9px;
+        }
+
+        .diagram-caption {
+            margin: 25px 0 0;
+
+            color: var(--muted);
+
+            font-size: 11px;
+            text-align: center;
+        }
+
+        /* =====================================
+           ROLE PERMISSIONS
+        ====================================== */
+
+        .panel {
+            padding: 25px;
+
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 580px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 16px 14px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            font-size: 12px;
+        }
+
+        th {
+            background: #F4F4F5;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+        }
+
+        th:not(:first-child),
+        td:not(:first-child) {
+            text-align: center;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        tbody tr:hover {
+            background: #FAFAFA;
+        }
+
+        .permission-yes {
+            color: #166534;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .permission-no {
+            color: #A1A1AA;
+        }
+
+        /* =====================================
+           TECHNOLOGY STACK
+        ====================================== */
+
+        .stack-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .stack-card {
+            min-width: 0;
+            padding: 22px;
+
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--black);
+            border-radius: 6px;
+        }
+
+        .stack-card:nth-child(4n + 1) {
+            border-top-color: var(--cyan);
+        }
+
+        .stack-card:nth-child(4n + 2) {
+            border-top-color: var(--magenta);
+        }
+
+        .stack-card:nth-child(4n + 3) {
+            border-top-color: var(--yellow);
+        }
+
+        .stack-card h3 {
+            margin: 0 0 10px;
+            font-size: 19px;
+        }
+
+        .stack-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* =====================================
+           RUNTIME FLOWS
+        ====================================== */
+
+        .flow-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .flow-card {
+            padding: 25px;
+
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .flow-card h3 {
+            margin: 0 0 22px;
+            font-size: 21px;
+        }
+
+        .flow-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+
+            counter-reset: flow;
+        }
+
+        .flow-list li {
+            position: relative;
+
+            min-height: 50px;
+
+            padding: 2px 0 25px 48px;
+
+            counter-increment: flow;
+
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .flow-list li::before {
+            content: counter(flow, decimal-leading-zero);
+
+            position: absolute;
+            top: 0;
+            left: 0;
+
+            display: grid;
+            place-items: center;
+
+            width: 30px;
+            height: 30px;
+
+            background: var(--cyan);
+            color: var(--black);
+
+            border-radius: 4px;
+
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .flow-card:nth-child(2) li::before {
+            background: var(--magenta);
+        }
+
+        .flow-card:nth-child(3) li::before {
+            background: var(--yellow);
+        }
+
+        .flow-card:nth-child(4) li::before {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        .flow-list li:not(:last-child)::after {
+            content: '';
+
+            position: absolute;
+            top: 34px;
+            bottom: 4px;
+            left: 14px;
+
+            width: 1px;
+
+            background: var(--border);
+        }
+
+        .flow-list li:last-child {
+            padding-bottom: 0;
+        }
+
+        .flow-list strong {
+            display: block;
+
+            margin-bottom: 4px;
+
+            color: var(--black);
+            font-size: 13px;
+        }
+
+        code {
+            color: #3F3F46;
+            background: #F4F4F5;
+
+            padding: 3px 5px;
+
+            font-family: Consolas, monospace;
+            font-size: 11px;
+
+            border-radius: 3px;
+            overflow-wrap: anywhere;
+        }
+
+        /* =====================================
+           DEPLOYMENT PIPELINE
+        ====================================== */
+
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .pipeline-step {
+            padding: 20px;
+
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .pipeline-number {
+            display: inline-grid;
+            place-items: center;
+
+            width: 32px;
+            height: 32px;
+
+            background: var(--yellow);
+            color: var(--black);
+
+            border-radius: 4px;
+
+            font-weight: 700;
+        }
+
+        .pipeline-step h3 {
+            margin: 17px 0 9px;
+            font-size: 17px;
+        }
+
+        .pipeline-step p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* =====================================
+           LIMITATIONS
+        ====================================== */
+
+        .limitations {
+            padding: 25px;
+
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--yellow);
+            border-radius: 6px;
+        }
+
+        .limitations h3 {
+            margin: 0 0 15px;
+            font-size: 20px;
+        }
+
+        .limitations ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .limitations li {
+            margin-bottom: 10px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .limitations li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* =====================================
+           FOOTER
+        ====================================== */
+
+        .footer {
+            padding: 30px;
+
+            background: var(--black);
+            color: var(--white);
+
+            text-align: center;
+        }
+
+        .footer strong {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            letter-spacing: 2px;
+        }
+
+        .footer p {
+            color: #A1A1AA;
+            font-size: 11px;
+        }
+
+        .footer-swatches {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+
+            margin: 18px 0;
+        }
+
+        .footer-swatches span {
+            width: 10px;
+            height: 10px;
+
+            border-radius: 50%;
+        }
+
+        .footer-swatches span:nth-child(1) {
+            background: var(--cyan);
+        }
+
+        .footer-swatches span:nth-child(2) {
+            background: var(--magenta);
+        }
+
+        .footer-swatches span:nth-child(3) {
+            background: var(--yellow);
+        }
+
+        .footer-swatches span:nth-child(4) {
+            background: var(--white);
+        }
+
+        /* =====================================
+           RESPONSIVENESS
+        ====================================== */
+
+        @media (max-width: 950px) {
+
+            .stack-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .pipeline {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+
+            .topbar-inner {
+                padding: 20px;
+            }
+
+            .header-nav {
+                width: 100%;
+                gap: 12px;
+            }
+
+            .architecture {
+                padding: 22px 14px 40px;
+            }
+
+            .hero {
+                grid-template-columns: minmax(0, 1fr);
+                padding: 28px 23px;
+            }
+
+            .hero-art {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .section-heading {
+                margin-top: 30px;
+            }
+
+            .role-grid,
+            .backend-grid,
+            .branch-grid,
+            .stack-grid,
+            .flow-grid,
+            .pipeline {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .branch-connector {
+                display: none;
+            }
+
+            .branch-grid {
+                margin-top: 20px;
+            }
+
+            .layer {
+                padding: 18px;
+            }
+
+            .blueprint {
+                padding: 14px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+            .flow-card {
+                padding: 22px;
+            }
+
+            .section-nav a {
+                font-size: 10px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            html {
+                scroll-behavior: auto;
+            }
+
+            * {
+                transition: none !important;
+            }
+        }
+
+        /* Printable documentation */
+
+        @media print {
+
+            body {
+                background: white;
+            }
+
+            .topbar,
+            .section-nav,
+            .footer,
+            .hero-art {
+                display: none;
+            }
+
+            .architecture {
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .hero {
+                display: block;
+                background: white;
+                color: black;
+                padding: 15px 0;
+            }
+
+            .hero p,
+            .hero .eyebrow {
+                color: black;
+            }
+
+            .layer,
+            .stack-card,
+            .flow-card,
+            .pipeline-step {
+                break-inside: avoid;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+        <div class="topbar-inner">
+
+            <a href="/" class="brand">
+
+                <div class="brand-logo" aria-hidden="true">
+                    T
+                </div>
+
+                <div class="brand-name">
+
+                    <strong>TINTALA.</strong>
+
+                    <small>PRINT STUDIO</small>
+
+                </div>
+
+            </a>
+
+            <nav class="header-nav"
+                 aria-label="Page navigation">
+
+                <a href="/">Home</a>
+
+                <a href="/compare">
+                    Design Comparison
+                </a>
+
+                <a href="/dashboard.html"
+                   class="back-button">
+                    Back to Workspace ↗
+                </a>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+    <div class="ink-strip" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <main class="architecture">
+
+        <!-- HERO -->
+
+        <section class="hero">
+
+            <div>
+
+                <span class="eyebrow">
+                    CS-14 / SYSTEM BLUEPRINT
+                </span>
+
+                <h1>
+                    System<br>
+                    Architecture.
+                </h1>
+
+                <p>
+                    TINTALA is a web-based Print Shop
+                    Job Order and Pricing System designed
+                    to organize print requests, automate
+                    pricing calculations, manage production
+                    queues, and monitor payment transactions.
+                </p>
+
+                <p>
+                    The system uses a layered client-server
+                    architecture with role-based access,
+                    REST API communication, local data
+                    storage, and external service integrations.
+                </p>
+
+            </div>
+
+            <div class="hero-art" aria-hidden="true">
+
+                <span></span>
+                <span></span>
+                <span></span>
+                <span>Aa.</span>
+
+            </div>
+
+        </section>
+
+        <!-- SECTION NAVIGATION -->
+
+        <nav class="section-nav"
+             aria-label="Documentation sections">
+
+            <a href="#blueprint">Architecture</a>
+
+            <a href="#roles">User Roles</a>
+
+            <a href="#technologies">Technology Stack</a>
+
+            <a href="#runtime">Runtime Flows</a>
+
+            <a href="#deployment">Deployment</a>
+
+            <a href="#limitations">Limitations</a>
+
+        </nav>
+
+        <!-- ARCHITECTURE -->
+
+        <section id="blueprint">
+
+            <div class="section-heading">
+
+                <span class="section-number">
+                    01 / SYSTEM DESIGN
+                </span>
+
+                <h2>Architecture blueprint</h2>
+
+                <p>
+                    How the major system components
+                    communicate and work together.
+                </p>
+
+            </div>
+
+            <div class="legend">
+
+                <span class="status implemented">
+                    Implemented
+                </span>
+
+                <span class="status configuration">
+                    Configuration Required
+                </span>
+
+                <span class="status testing">
+                    Testing Required
+                </span>
+
+                <span class="status planned">
+                    Planned
+                </span>
+
+            </div>
+
+            <br>
+
+            <div class="blueprint">
+
+                <div class="diagram">
+
+                    <!-- LAYER 1 -->
+
+                    <div class="layer">
+
+                        <p class="layer-label">
+                            LAYER 01 / SYSTEM USERS
+                        </p>
+
+                        <div class="role-grid">
+
+                            <div class="role-card role-owner">
+
+                                <strong>Owner</strong>
+
+                                <small>
+                                    Shop management and
+                                    operational oversight
+                                </small>
+
+                            </div>
+
+                            <div class="role-card role-staff">
+
+                                <strong>Staff</strong>
+
+                                <small>
+                                    Production and job
+                                    status management
+                                </small>
+
+                            </div>
+
+                            <div class="role-card role-customer">
+
+                                <strong>Customer</strong>
+
+                                <small>
+                                    Print requests, tracking
+                                    and payments
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="connector">
+
+                        <span>
+                            HTTP locally / HTTPS in production
+                        </span>
+
+                        <svg viewBox="0 0 24 32"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.5"
+                             aria-hidden="true">
+
+                            <path d="M12 2v26"/>
+                            <path d="m6 22 6 6 6-6"/>
+
+                        </svg>
+
+                    </div>
+
+                    <!-- LAYER 2 -->
+
+                    <div class="layer frontend-layer">
+
+                        <p class="layer-label">
+                            LAYER 02 / PRESENTATION
+                        </p>
+
+                        <h3>CMYK Web Interface</h3>
+
+                        <p>
+                            Responsive login interface,
+                            role-based dashboard modules,
+                            print job form, price estimation,
+                            payment receipt, and documentation.
+                        </p>
+
+                        <div class="technology-tags">
+
+                            <span>HTML5</span>
+                            <span>CSS3</span>
+                            <span>JavaScript</span>
+                            <span>Tailwind CSS CDN</span>
+                            <span>CMYK Design System</span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="connector">
+
+                        <span>
+                            REST API / JSON /
+                            Multipart FormData
+                        </span>
+
+                        <svg viewBox="0 0 24 32"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.5"
+                             aria-hidden="true">
+
+                            <path d="M12 2v26"/>
+                            <path d="m6 22 6 6 6-6"/>
+                            <path d="m6 8 6-6 6 6"/>
+
+                        </svg>
+
+                    </div>
+
+                    <!-- LAYER 3 -->
+
+                    <div class="layer layer-cyan">
+
+                        <p class="layer-label">
+                            LAYER 03 / APPLICATION
+                        </p>
+
+                        <h3>Node.js + Express Server</h3>
+
+                        <p>
+                            Processes requests, validates
+                            user input, enforces permissions,
+                            calculates prices, and manages
+                            communication with the database
+                            and external services.
+                        </p>
+
+                        <div class="backend-grid">
+
+                            <div class="backend-component">
+
+                                <strong>
+                                    Authentication
+                                </strong>
+
+                                <p>
+                                    Session-based login,
+                                    logout and password
+                                    verification.
+                                </p>
+
+                            </div>
+
+                            <div class="backend-component">
+
+                                <strong>
+                                    Role Authorization
+                                </strong>
+
+                                <p>
+                                    Restricts access according
+                                    to authenticated user roles.
+                                </p>
+
+                            </div>
+
+                            <div class="backend-component">
+
+                                <strong>
+                                    Job Order Controller
+                                </strong>
+
+                                <p>
+                                    Creates, retrieves and
+                                    manages print orders.
+                                </p>
+
+                            </div>
+
+                            <div class="backend-component">
+
+                                <strong>
+                                    Pricing Service
+                                </strong>
+
+                                <p>
+                                    Calculates printing costs
+                                    and binding charges.
+                                </p>
+
+                            </div>
+
+                            <div class="backend-component">
+
+                                <strong>
+                                    File Upload
+                                </strong>
+
+                                <p>
+                                    Multer handles supported
+                                    documents and file limits.
+                                </p>
+
+                            </div>
+
+                            <div class="backend-component">
+
+                                <strong>
+                                    Payment Controller
+                                </strong>
+
+                                <p>
+                                    Checkout sessions,
+                                    webhooks, transaction
+                                    history and receipts.
+                                </p>
+
+                            </div>
+
+                            <div class="backend-component">
+
+                                <strong>
+                                    Email Service
+                                </strong>
+
+                                <p>
+                                    Order and status-change
+                                    notifications.
+                                </p>
+
+                            </div>
+
+                            <div class="backend-component">
+
+                                <strong>
+                                    System Middleware
+                                </strong>
+
+                                <p>
+                                    Request logging,
+                                    security headers,
+                                    and error handling.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- DATABASE AND EXTERNAL SERVICES -->
+
+                    <svg class="branch-connector"
+                         viewBox="0 0 800 65"
+                         preserveAspectRatio="none"
+                         fill="none"
+                         aria-hidden="true">
+
+                        <path
+                            d="M400 0V24H195V62
+                               M400 24H605V62"
+                            stroke="#71717A"
+                            stroke-width="1.5"
+                        />
+
+                        <path
+                            d="m190 55 5 7 5-7
+                               m400 0 5 7 5-7"
+                            stroke="#71717A"
+                            stroke-width="1.5"
+                        />
+
+                    </svg>
+
+                    <div class="branch-grid">
+
+                        <!-- LAYER 4 -->
+
+                        <div class="layer layer-magenta">
+
+                            <p class="layer-label">
+                                LAYER 04 / DATA STORAGE
+                            </p>
+
+                            <h3>SQLite Database</h3>
+
+                            <p>
+                                Structured relational records
+                                managed through better-sqlite3.
+                            </p>
+
+                            <div class="component-list">
+
+                                <div class="component-item">
+
+                                    <strong>users</strong>
+
+                                    <small>
+                                        Accounts, password
+                                        hashes and roles
+                                    </small>
+
+                                </div>
+
+                                <div class="component-item">
+
+                                    <strong>job_orders</strong>
+
+                                    <small>
+                                        Printing configuration,
+                                        prices and status
+                                    </small>
+
+                                </div>
+
+                                <div class="component-item">
+
+                                    <strong>status_logs</strong>
+
+                                    <small>
+                                        Job status history
+                                        and responsible users
+                                    </small>
+
+                                </div>
+
+                                <div class="component-item">
+
+                                    <strong>
+                                        payment_transactions
+                                    </strong>
+
+                                    <small>
+                                        Payment references,
+                                        amounts and statuses
+                                    </small>
+
+                                </div>
+
+                                <div class="component-item">
+
+                                    <strong>
+                                        Local File Storage
+                                    </strong>
+
+                                    <small>
+                                        Uploaded PDF and
+                                        image files
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- LAYER 5 -->
+
+                        <div class="layer layer-yellow">
+
+                            <p class="layer-label">
+                                LAYER 05 / EXTERNAL SERVICES
+                            </p>
+
+                            <h3>External Integrations</h3>
+
+                            <p>
+                                External services accessed
+                                through the application server.
+                            </p>
+
+                            <div class="component-list">
+
+                                <div class="component-item">
+
+                                    <strong>
+                                        goQR API
+                                    </strong>
+
+                                    <small>
+                                        Generates job claim
+                                        QR code images
+                                    </small>
+
+                                    <span class="status implemented">
+                                        Implemented
+                                    </span>
+
+                                </div>
+
+                                <div class="component-item">
+
+                                    <strong>
+                                        Xendit
+                                    </strong>
+
+                                    <small>
+                                        Hosted checkout,
+                                        payment sessions
+                                        and webhook events
+                                    </small>
+
+                                    <span class="status configuration">
+                                        Configuration Required
+                                    </span>
+
+                                </div>
+
+                                <div class="component-item">
+
+                                    <strong>
+                                        SMTP / Nodemailer
+                                    </strong>
+
+                                    <small>
+                                        Email notifications
+                                        for orders and
+                                        production updates
+                                    </small>
+
+                                    <span class="status testing">
+                                        Testing Required
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <p class="diagram-caption">
+
+                        Figure 1. TINTALA Layered
+                        Client-Server Architecture
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- USER ROLES -->
+
+        <section id="roles">
+
+            <div class="section-heading">
+
+                <span class="section-number">
+                    02 / ACCESS CONTROL
+                </span>
+
+                <h2>User roles and permissions</h2>
+
+                <p>
+                    Role-based access enforced by the
+                    existing server middleware and controllers.
+                </p>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>System Function</th>
+                                <th>Owner</th>
+                                <th>Staff</th>
+                                <th>Customer</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+                                <td>Access dashboard</td>
+                                <td class="permission-yes">✓</td>
+                                <td class="permission-yes">✓</td>
+                                <td class="permission-yes">✓</td>
+                            </tr>
+
+                            <tr>
+                                <td>Create own print request</td>
+                                <td class="permission-no">—</td>
+                                <td class="permission-no">—</td>
+                                <td class="permission-yes">✓</td>
+                            </tr>
+
+                            <tr>
+                                <td>View job orders</td>
+                                <td>All</td>
+                                <td>All</td>
+                                <td>Own only</td>
+                            </tr>
+
+                            <tr>
+                                <td>View uploaded print files</td>
+                                <td>All</td>
+                                <td>All</td>
+                                <td>Own only</td>
+                            </tr>
+
+                            <tr>
+                                <td>Update production status</td>
+                                <td class="permission-yes">✓</td>
+                                <td class="permission-yes">✓</td>
+                                <td class="permission-no">—</td>
+                            </tr>
+
+                            <tr>
+                                <td>Delete job orders</td>
+                                <td class="permission-yes">✓</td>
+                                <td class="permission-no">—</td>
+                                <td class="permission-no">—</td>
+                            </tr>
+
+                            <tr>
+                                <td>Initiate own payment</td>
+                                <td class="permission-no">—</td>
+                                <td class="permission-no">—</td>
+                                <td class="permission-yes">✓</td>
+                            </tr>
+
+                            <tr>
+                                <td>View payment history</td>
+                                <td>All</td>
+                                <td>All</td>
+                                <td>Own only</td>
+                            </tr>
+
+                            <tr>
+                                <td>Access daily sales API</td>
+                                <td class="permission-yes">✓</td>
+                                <td class="permission-yes">✓</td>
+                                <td class="permission-no">—</td>
+                            </tr>
+
+                            <tr>
+                                <td>Generate claim QR code</td>
+                                <td class="permission-yes">✓</td>
+                                <td class="permission-yes">✓</td>
+                                <td>Own only</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p style="color:#62626B;font-size:11px">
+
+                    The matrix describes existing
+                    API permissions and primary UI workflows.
+                    Some backend operations have additional
+                    validation requirements. UI visibility
+                    alone does not enforce authorization.
+
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- TECHNOLOGY STACK -->
+
+        <section id="technologies">
+
+            <div class="section-heading">
+
+                <span class="section-number">
+                    03 / TECHNOLOGIES
+                </span>
+
+                <h2>Technology stack</h2>
+
+                <p>
+                    Technologies used in the current
+                    system implementation.
+                </p>
+
+            </div>
+
+            <div class="stack-grid">
+
+                <article class="stack-card">
+
+                    <h3>HTML, CSS &amp; JavaScript</h3>
+
+                    <p>
+                        Responsive interfaces, dynamic
+                        dashboard content, navigation,
+                        form handling and price estimation.
+                    </p>
+
+                </article>
+
+                <article class="stack-card">
+
+                    <h3>Node.js</h3>
+
+                    <p>
+                        JavaScript runtime environment
+                        for the application server.
+                    </p>
+
+                </article>
+
+                <article class="stack-card">
+
+                    <h3>Express.js</h3>
+
+                    <p>
+                        HTTP routing, REST API endpoints,
+                        middleware and static file delivery.
+                    </p>
+
+                </article>
+
+                <article class="stack-card">
+
+                    <h3>SQLite</h3>
+
+                    <p>
+                        Relational database for accounts,
+                        orders, logs and transactions.
+                    </p>
+
+                </article>
+
+                <article class="stack-card">
+
+                    <h3>Express Session</h3>
+
+                    <p>
+                        Session-based authentication
+                        and authenticated user context.
+                    </p>
+
+                </article>
+
+                <article class="stack-card">
+
+                    <h3>bcryptjs</h3>
+
+                    <p>
+                        Password hashing and password
+                        verification during login.
+                    </p>
+
+                </article>
+
+                <article class="stack-card">
+
+                    <h3>Multer</h3>
+
+                    <p>
+                        Multipart file upload handling,
+                        file type and size validation.
+                    </p>
+
+                </article>
+
+                <article class="stack-card">
+
+                    <h3>Xendit &amp; goQR</h3>
+
+                    <p>
+                        Payment session integration
+                        and QR code generation.
+                    </p>
+
+                </article>
+
+                <article class="stack-card">
+
+                    <h3>Nodemailer</h3>
+
+                    <p>
+                        SMTP-based email notifications
+                        for job orders and status updates.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- RUNTIME FLOWS -->
+
+        <section id="runtime">
+
+            <div class="section-heading">
+
+                <span class="section-number">
+                    04 / DATA AND REQUEST FLOW
+                </span>
+
+                <h2>System runtime flows</h2>
+
+                <p>
+                    Step-by-step communication between
+                    users, the server and system services.
+                </p>
+
+            </div>
+
+            <div class="flow-grid">
+
+                <!-- FLOW 1 -->
+
+                <article class="flow-card">
+
+                    <h3>Customer submits a print job</h3>
+
+                    <ol class="flow-list">
+
+                        <li>
+
+                            <strong>Authentication</strong>
+
+                            Customer signs in using
+                            <code>POST /api/auth/login</code>.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Printing configuration</strong>
+
+                            Customer selects a document,
+                            paper size, print type,
+                            pages, copies and binding.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Submit request</strong>
+
+                            The frontend sends multipart
+                            form data through
+                            <code>POST /api/orders</code>.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Validate and calculate</strong>
+
+                            Server validates the request,
+                            handles file storage and
+                            calculates the final price.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Save records</strong>
+
+                            SQLite stores the order and
+                            its initial status log.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Return confirmation</strong>
+
+                            Server returns the job code
+                            and computed total. Email
+                            notifications are attempted
+                            when enabled.
+
+                        </li>
+
+                    </ol>
+
+                </article>
+
+                <!-- FLOW 2 -->
+
+                <article class="flow-card">
+
+                    <h3>Customer payment</h3>
+
+                    <ol class="flow-list">
+
+                        <li>
+
+                            <strong>Select unpaid order</strong>
+
+                            Customer chooses an eligible
+                            job order for payment.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Create checkout</strong>
+
+                            The server calls Xendit through
+
+                            <code>
+                                POST /api/orders/:id/payment-session
+                            </code>.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Hosted checkout</strong>
+
+                            Customer is redirected to
+                            the generated payment URL.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Webhook verification</strong>
+
+                            Xendit sends payment information
+                            to the server webhook endpoint.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Transaction update</strong>
+
+                            Verified completion updates
+                            payment_transactions.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Payment receipt</strong>
+
+                            A completed transaction can
+                            generate a receipt through
+
+                            <code>
+                                GET /api/payments/:id/receipt
+                            </code>.
+
+                        </li>
+
+                    </ol>
+
+                </article>
+
+                <!-- FLOW 3 -->
+
+                <article class="flow-card">
+
+                    <h3>Staff manages production</h3>
+
+                    <ol class="flow-list">
+
+                        <li>
+
+                            <strong>Staff authentication</strong>
+
+                            Staff signs in and receives
+                            an authenticated session.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Load job orders</strong>
+
+                            The dashboard retrieves
+                            accessible order records.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Update production status</strong>
+
+                            The frontend sends
+
+                            <code>
+                                PUT /api/orders/:id/status
+                            </code>.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Validate permission</strong>
+
+                            Middleware checks whether the
+                            user is an owner or staff member.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Record changes</strong>
+
+                            The controller updates
+                            job_orders and writes
+                            a status_logs record.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Refresh dashboard</strong>
+
+                            The updated status appears.
+                            Notifications are attempted
+                            when enabled.
+
+                        </li>
+
+                    </ol>
+
+                </article>
+
+                <!-- FLOW 4 -->
+
+                <article class="flow-card">
+
+                    <h3>Owner monitors operations</h3>
+
+                    <ol class="flow-list">
+
+                        <li>
+
+                            <strong>Owner authentication</strong>
+
+                            The owner accesses the
+                            authorized management workspace.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Retrieve orders</strong>
+
+                            The server returns accessible
+                            job records and payment details.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Retrieve daily sales</strong>
+
+                            The application requests
+
+                            <code>
+                                GET /api/reports/daily-sales
+                            </code>.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Process records</strong>
+
+                            The backend queries and
+                            summarizes stored information.
+
+                        </li>
+
+                        <li>
+
+                            <strong>Display shop overview</strong>
+
+                            The dashboard presents
+                            operational statistics
+                            and available reports.
+
+                        </li>
+
+                    </ol>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- DEPLOYMENT -->
+
+        <section id="deployment">
+
+            <div class="section-heading">
+
+                <span class="section-number">
+                    05 / BUILD AND DEPLOYMENT
+                </span>
+
+                <h2>Development pipeline</h2>
+
+                <p>
+                    Current local development setup
+                    and planned production deployment.
+                </p>
+
+            </div>
+
+            <div class="pipeline">
+
+                <article class="pipeline-step">
+
+                    <span class="pipeline-number">01</span>
+
+                    <h3>Local Development</h3>
+
+                    <p>
+                        Run the application locally
+                        using <code>npm run dev</code>.
+                    </p>
+
+                    <span class="status implemented">
+                        Implemented
+                    </span>
+
+                </article>
+
+                <article class="pipeline-step">
+
+                    <span class="pipeline-number">02</span>
+
+                    <h3>GitHub</h3>
+
+                    <p>
+                        Group-managed repository,
+                        feature branches and code review.
+                    </p>
+
+                    <span class="status implemented">
+                        Repository Exists
+                    </span>
+
+                </article>
+
+                <article class="pipeline-step">
+
+                    <span class="pipeline-number">03</span>
+
+                    <h3>Render</h3>
+
+                    <p>
+                        Planned application hosting
+                        with environment variables
+                        and persistent storage.
+                    </p>
+
+                    <span class="status planned">
+                        Deployment Pending
+                    </span>
+
+                </article>
+
+                <article class="pipeline-step">
+
+                    <span class="pipeline-number">04</span>
+
+                    <h3>Production URL</h3>
+
+                    <p>
+                        HTTPS access, payment callback
+                        configuration and final
+                        deployment verification.
+                    </p>
+
+                    <span class="status testing">
+                        Verification Required
+                    </span>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- LIMITATIONS -->
+
+        <section id="limitations">
+
+            <div class="section-heading">
+
+                <span class="section-number">
+                    06 / IMPLEMENTATION STATUS
+                </span>
+
+                <h2>Current limitations</h2>
+
+                <p>
+                    Implemented features and remaining
+                    configuration requirements.
+                </p>
+
+            </div>
+
+            <div class="limitations">
+
+                <h3>Development notes</h3>
+
+                <ul>
+
+                    <li>
+
+                        The application currently uses
+                        local SQLite storage. Persistent
+                        hosted database and upload storage
+                        require deployment configuration.
+
+                    </li>
+
+                    <li>
+
+                        Xendit payment integration is
+                        implemented, but the HTTPS
+                        application base URL and end-to-end
+                        payment verification are required.
+
+                    </li>
+
+                    <li>
+
+                        Email notifications depend on
+                        valid SMTP credentials and
+                        email service configuration.
+
+                    </li>
+
+                    <li>
+
+                        The frontend pricing calculator
+                        provides an estimate. The backend
+                        remains the authoritative source
+                        of final order pricing.
+
+                    </li>
+
+                    <li>
+
+                        Payment status and production
+                        status are separate records.
+                        A completed payment does not
+                        automatically mark a print job
+                        as released.
+
+                    </li>
+
+                    <li>
+
+                        Production deployment and a
+                        publicly accessible live URL
+                        have not yet been verified.
+
+                    </li>
+
+                    <li>
+
+                        Demonstration records are
+                        intended for development and
+                        system testing.
+
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <strong>TINTALA.</strong>
+
+        <p>
+            Print Shop Job Order &amp; Pricing System
+        </p>
+
+        <div class="footer-swatches" aria-hidden="true">
+
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+
+        </div>
+
+        <p>
+            CS-14 · ELEC3 Case Study Project
+        </p>
+
+        <p>
+            &copy; 2026 TINTALA.
+            Order. Print. Collect.
+        </p>
+
+    </footer>
+
+</body>
+
+</html>

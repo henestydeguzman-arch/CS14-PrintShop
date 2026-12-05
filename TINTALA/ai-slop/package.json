@@ -1,0 +1,22 @@
+{
+  "name": "tintala-print-shop-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TINTALA - Print Shop Job Order and Pricing System",
+  "scripts": {
+    "prestart": "npm install",
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js",
+    "test": "node --test",
+    "seed": "node src/db/seed.js"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.8.1",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0"
+  }
+}

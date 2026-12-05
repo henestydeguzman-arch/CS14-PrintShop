@@ -11,10 +11,10 @@ const demoAccounts = {
     email: 'staff01@tintala.demo',
     password: 'TintalaDemo123!'
   },
-  customer: {
-    email: 'matthewzcrs0927@gmail.com',
+ customer: {
+    email: 'customer01@tintala.demo',
     password: 'TintalaDemo123!'
-  }
+}
 };
 
 async function signIn(email, password) {

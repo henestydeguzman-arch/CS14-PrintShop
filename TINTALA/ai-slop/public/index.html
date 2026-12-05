@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TINTALA | Print Shop Job Orders</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="min-h-screen">
+<main class="landing-shell">
+  <section class="brand-side">
+    <div class="brand-top"><div class="brand-mark">T</div><span>TINTALA</span><span class="brand-chip">PRINT SHOP SYSTEM</span></div>
+    <div class="brand-copy">
+      <p class="eyebrow">PRINT SMART. WORK CLEAR.</p>
+      <h1>Every print job,<br><em>in its right place.</em></h1>
+      <p class="brand-description">A simpler way to receive print requests, calculate fair prices, track every job, and keep your shop moving.</p>
+      <div class="feature-stack">
+        <div class="feature-line"><span>01</span><div><b>Organized job orders</b><small>Keep customer requests and file details together.</small></div></div>
+        <div class="feature-line"><span>02</span><div><b>Consistent pricing</b><small>Calculate printing and binding costs in seconds.</small></div></div>
+        <div class="feature-line"><span>03</span><div><b>Clear job progress</b><small>Know what is pending, processing, and ready.</small></div></div>
+      </div>
+    </div>
+    <div class="brand-bottom"><span>Made for neighborhood print shops</span><a href="/architecture">System architecture ↗</a></div>
+  </section>
+  <section class="login-side">
+    <div class="login-card">
+      <div class="mobile-brand"><div class="brand-mark">T</div><b>TINTALA</b></div>
+      <p class="eyebrow">WELCOME TO TINTALA</p>
+      <h2>Sign in to your workspace</h2>
+      <p class="muted">Enter your account details to continue.</p>
+      <form id="loginForm" class="login-form">
+        <label>Email address<input type="email" name="email" placeholder="you@example.com" autocomplete="username" required></label>
+        <label>Password<input type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required></label>
+        <div id="loginError" class="form-error" role="alert"></div>
+        <button class="primary-btn" type="submit">Log in <span>→</span></button>
+      </form>
+      <div class="demo-divider"><span>OR TRY A SAMPLE ACCOUNT</span></div>
+      <div class="demo-buttons">
+        <button type="button" class="demo-btn" data-role="owner"><span class="demo-icon">O</span><span><b>Sample Owner</b><small>Full shop access</small></span><i>↗</i></button>
+        <button type="button" class="demo-btn" data-role="staff"><span class="demo-icon">S</span><span><b>Sample Staff</b><small>Manage job orders</small></span><i>↗</i></button>
+        <button type="button" class="demo-btn" data-role="customer"><span class="demo-icon">C</span><span><b>Sample Customer</b><small>Submit and track jobs</small></span><i>↗</i></button>
+      </div>
+      <p class="demo-note">Sample buttons automatically sign in. Demo password: <b>TintalaDemo123!</b></p>
+      <p class="login-footer">TINTALA · Every Potential Deserves Recognition.</p>
+    </div>
+  </section>
+</main>
+<script src="/js/app.js"></script>
+</body></html>

@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#18181B">
+
+    <title>Create Account | TINTALA</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/cmyk-auth.css">
+</head>
+
+<body class="auth-page register-page">
+
+    <!-- HEADER -->
+
+    <header class="auth-header">
+
+        <a href="/" class="auth-brand">
+
+            <span class="auth-logo">T</span>
+
+            <span class="auth-brand-name">
+
+                <strong>TINTALA.</strong>
+
+                <small>PRINT STUDIO</small>
+
+            </span>
+
+        </a>
+
+        <a href="/" class="back-home">
+
+            <span aria-hidden="true">←</span>
+
+            Back to Home
+
+        </a>
+
+    </header>
+
+    <div class="auth-color-strip" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <main class="auth-layout">
+
+        <!-- BRANDING SECTION -->
+
+        <section class="auth-visual">
+
+            <div class="visual-content">
+
+                <div class="ink-dots" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <p class="auth-eyebrow">
+                    YOUR PRINT JOURNEY STARTS HERE
+                </p>
+
+                <h1>
+                    Create.<br>
+                    Customize.<br>
+                    <em>Print.</em>
+                </h1>
+
+                <p class="visual-description">
+                    Create your personal printing workspace.
+                    Upload your documents, customize your
+                    orders, and track every print job.
+                </p>
+
+                <div class="auth-paper-art"
+                     aria-hidden="true">
+
+                    <div class="art-paper art-cyan"></div>
+
+                    <div class="art-paper art-magenta"></div>
+
+                    <div class="art-paper art-yellow"></div>
+
+                    <div class="art-paper art-white">
+
+                        <small>TINTALA / PRINT SERIES</small>
+
+                        <strong>Aa.</strong>
+
+                        <div class="art-lines">
+                            <i></i>
+                            <i></i>
+                            <i></i>
+                        </div>
+
+                        <div class="art-footer">
+
+                            <span>01 — CMYK</span>
+
+                            <div class="art-colors">
+                                <i></i>
+                                <i></i>
+                                <i></i>
+                                <i></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="visual-features">
+
+                    <div>
+                        <span class="feature-dot cyan"></span>
+                        Personal printing workspace
+                    </div>
+
+                    <div>
+                        <span class="feature-dot magenta"></span>
+                        Instant price estimates
+                    </div>
+
+                    <div>
+                        <span class="feature-dot yellow"></span>
+                        Convenient order tracking
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="visual-footer">
+                <span>ORDER. PRINT. COLLECT.</span>
+
+                <a href="/architecture">
+                    System architecture ↗
+                </a>
+            </div>
+
+        </section>
+
+        <!-- REGISTRATION SECTION -->
+
+        <section class="auth-main">
+
+            <div class="auth-card">
+
+                <p class="auth-kicker">
+                    CUSTOMER REGISTRATION
+                </p>
+
+                <h2>Create an account.</h2>
+
+                <p class="auth-description">
+                    Start your printing journey with
+                    your own TINTALA customer account.
+                </p>
+
+                <div class="customer-account-note">
+
+                    <strong>Customer account</strong>
+
+                    <span>
+                        Submit print requests, view your orders,
+                        and access your payment history.
+                    </span>
+
+                </div>
+
+                <form id="registerForm" class="auth-form">
+
+                    <!-- FULL NAME -->
+
+                    <div class="form-field">
+
+                        <label for="fullName">
+                            Full name
+                        </label>
+
+                        <input
+                            id="fullName"
+                            name="name"
+                            type="text"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            minlength="2"
+                            maxlength="100"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- EMAIL -->
+
+                    <div class="form-field">
+
+                        <label for="email">
+                            Email address
+                        </label>
+
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            maxlength="254"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- PASSWORD -->
+
+                    <div class="form-field">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <div class="password-field">
+
+                            <input
+                                id="password"
+                                name="password"
+                                type="password"
+                                placeholder="Create a strong password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                maxlength="72"
+                                aria-describedby="passwordRequirements"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-password-toggle="password"
+                                aria-label="Show password"
+                                aria-pressed="false">
+
+                                <svg viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     aria-hidden="true">
+
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+
+                                    <circle cx="12" cy="12" r="3"/>
+
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+                        <!-- PASSWORD INDICATOR -->
+
+                        <div id="passwordMeter"
+                             class="password-meter"
+                             aria-hidden="true">
+
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+
+                        </div>
+
+                        <small id="strengthText"
+                               class="strength-text"
+                               aria-live="polite">
+
+                            Password requirements
+
+                        </small>
+
+                        <ul id="passwordRequirements"
+                            class="password-requirements">
+
+                            <li id="ruleLength">
+                                At least 8 characters
+                            </li>
+
+                            <li id="ruleUppercase">
+                                One uppercase letter
+                            </li>
+
+                            <li id="ruleLowercase">
+                                One lowercase letter
+                            </li>
+
+                            <li id="ruleNumber">
+                                One number
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                    <!-- CONFIRM PASSWORD -->
+
+                    <div class="form-field">
+
+                        <label for="confirmPassword">
+                            Confirm password
+                        </label>
+
+                        <div class="password-field">
+
+                            <input
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                type="password"
+                                placeholder="Re-enter your password"
+                                autocomplete="new-password"
+                                maxlength="72"
+                                required
+                                aria-describedby="passwordMatch"
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-password-toggle="confirmPassword"
+                                aria-label="Show password"
+                                aria-pressed="false">
+
+                                <svg viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     aria-hidden="true">
+
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+
+                                    <circle cx="12" cy="12" r="3"/>
+
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+                        <small id="passwordMatch"
+                               class="password-match"
+                               aria-live="polite">
+                        </small>
+
+                    </div>
+
+                    <!-- ERROR MESSAGE -->
+
+                    <div id="registerError" class="auth-error" role="alert" aria-live="polite"></div>
+
+                    <!-- SUCCESS MESSAGE -->
+
+                    <div id="registerSuccess"
+                         class="auth-success"
+                         role="status"
+                         hidden>
+                    </div>
+
+                    <!-- SUBMIT BUTTON -->
+
+                    <button type="submit"
+                            id="registerButton"
+                            class="auth-submit">
+
+                        <span>Create customer account</span>
+
+                        <span aria-hidden="true">→</span>
+
+                    </button>
+
+                </form>
+
+                <div class="auth-divider">
+
+                    <span>ALREADY REGISTERED?</span>
+
+                </div>
+
+                <a href="/login.html"
+                   class="auth-secondary">
+
+                    Sign in to your account
+
+                </a>
+
+                <footer class="auth-footer">
+
+                    <p>
+                        &copy; 2026 TINTALA.
+                        Print smarter. Work better.
+                    </p>
+
+                </footer>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="/js/auth-ui.js"></script>
+
+    <script src="/js/register.js"></script>
+
+</body>
+</html>

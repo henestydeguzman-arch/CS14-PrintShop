@@ -778,231 +778,706 @@ async function render() {
   }
 }
 
+
 async function showForm() {
+
   const panel = document.querySelector('#formPanel');
+
+  if (!panel) return;
 
   panel.hidden = false;
 
   panel.innerHTML = `
-    <h2 style="font-size:18px;margin:0 0 5px">
-      Create a print job
-    </h2>
 
-    <p class="muted">
-      Enter your document details and attach your print-ready file.
-      The system will calculate the estimated price.
-    </p>
+    <div class="order-heading">
 
-    <form id="jobForm" class="form-grid" enctype="multipart/form-data">
+      <div>
+        <span class="order-kicker">
+          NEW PRINT REQUEST
+        </span>
 
-      <label class="field full">
-        Job title
-        <input
-          name="title"
-          required
-          maxlength="100"
-          placeholder="e.g. Research paper printing"
-        >
-      </label>
+        <h2>Create a print job.</h2>
 
-      <label class="field full">
-        File name / document details
-        <input
-          name="fileName"
-          required
-          maxlength="160"
-          placeholder="e.g. research-final.pdf"
-        >
-      </label>
-
-      <label class="field full">
-        Upload your print file
-        <input
-          type="file"
-          name="printFile"
-          id="printFile"
-          accept=".pdf,.jpg,.jpeg,.png"
-          required
-        >
-        <small>
-          Accepted formats: PDF, JPG, JPEG, PNG.
-          Maximum file size: 20 MB.
-        </small>
-      </label>
-
-      <label class="field">
-        Paper size
-        <select name="paperSize">
-          <option>A4</option>
-          <option>A3</option>
-          <option>Letter</option>
-          <option>Legal</option>
-        </select>
-      </label>
-
-      <label class="field">
-        Print type
-        <select name="colorType">
-          <option value="black_white">Black & white</option>
-          <option value="colored">Colored</option>
-        </select>
-      </label>
-
-      <label class="field">
-        Pages
-        <input
-          name="pages"
-          type="number"
-          min="1"
-          max="1000"
-          value="1"
-          required
-        >
-      </label>
-
-      <label class="field">
-        Copies
-        <input
-          name="copies"
-          type="number"
-          min="1"
-          max="500"
-          value="1"
-          required
-        >
-      </label>
-
-      <label class="field full">
-        Binding
-        <select name="binding">
-          <option value="none">No binding</option>
-          <option value="softbind">Soft bind</option>
-          <option value="hardbind">Hard bind</option>
-          <option value="spiral">Spiral</option>
-        </select>
-      </label>
-
-      <label class="field full">
-        Notes (optional)
-        <textarea name="notes" rows="2"></textarea>
-      </label>
-
-      <div class="price-preview full" id="pricePreview">
-        Estimated price will be calculated when submitted.
+        <p class="order-description">
+          Upload your document, customize your printing
+          preferences, and review the estimated price.
+        </p>
       </div>
 
-      <div class="full" style="display:flex;gap:10px">
-        <button class="btn" type="submit">
-          Submit job order
-        </button>
-
-        <button
-          class="btn secondary"
-          type="button"
-          id="cancelForm"
-        >
-          Cancel
-        </button>
+      <div class="order-ink-dots" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
       </div>
 
-      <div class="full" id="formError"></div>
+    </div>
+
+    <form
+      id="jobForm"
+      class="form-grid"
+      enctype="multipart/form-data"
+    >
+
+      <div class="order-fields">
+
+        <!-- DOCUMENT INFORMATION -->
+
+        <section class="order-section">
+
+          <div class="order-section-title">
+
+            <span class="order-step step-cyan">01</span>
+
+            <h3>Document information</h3>
+
+          </div>
+
+          <div class="order-inputs">
+
+            <label class="field full">
+
+              Job title
+
+              <input
+                name="title"
+                required
+                maxlength="100"
+                placeholder="e.g. Research paper printing"
+              >
+
+            </label>
+
+            <label class="field full">
+
+              File name / Document details
+
+              <input
+                name="fileName"
+                required
+                maxlength="160"
+                placeholder="e.g. research-final.pdf"
+              >
+
+            </label>
+
+            <label class="field full">
+
+              Upload your print file
+
+              <div class="order-upload">
+
+                <div class="upload-icon" aria-hidden="true">
+
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <path d="M14 2v6h6"/>
+                    <path d="M12 18v-7"/>
+                    <path d="m9 14 3-3 3 3"/>
+                  </svg>
+
+                </div>
+
+                <p class="upload-title">
+                  Select your print-ready document
+                </p>
+
+                <input
+                  type="file"
+                  name="printFile"
+                  id="printFile"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  required
+                  aria-describedby="fileRequirements fileFeedback"
+                >
+
+                <small id="fileRequirements">
+                  Accepted formats: PDF, JPG, JPEG, PNG.
+                  Maximum file size: 20 MB.
+                </small>
+
+                <div
+                  id="fileFeedback"
+                  class="file-feedback"
+                  aria-live="polite"
+                >
+                  No file selected
+                </div>
+
+              </div>
+
+            </label>
+
+          </div>
+
+        </section>
+
+        <!-- PRINTING CONFIGURATION -->
+
+        <section class="order-section">
+
+          <div class="order-section-title">
+
+            <span class="order-step step-magenta">
+              02
+            </span>
+
+            <h3>Printing configuration</h3>
+
+          </div>
+
+          <div class="order-inputs">
+
+            <label class="field">
+
+              Paper size
+
+              <select name="paperSize">
+                <option>A4</option>
+                <option>A3</option>
+                <option>Letter</option>
+                <option>Legal</option>
+              </select>
+
+            </label>
+
+            <label class="field">
+
+              Print type
+
+              <select name="colorType">
+                <option value="black_white">
+                  Black &amp; white
+                </option>
+
+                <option value="colored">
+                  Colored
+                </option>
+              </select>
+
+            </label>
+
+            <label class="field">
+
+              Number of pages
+
+              <input
+                name="pages"
+                type="number"
+                min="1"
+                max="1000"
+                value="1"
+                required
+              >
+
+              <small>
+                Enter the number of pages per document.
+              </small>
+
+            </label>
+
+            <label class="field">
+
+              Number of copies
+
+              <input
+                name="copies"
+                type="number"
+                min="1"
+                max="500"
+                value="1"
+                required
+              >
+
+              <small>
+                Enter the number of sets needed.
+              </small>
+
+            </label>
+
+            <label class="field full">
+
+              Binding option
+
+              <select name="binding">
+
+                <option value="none">
+                  No binding
+                </option>
+
+                <option value="softbind">
+                  Soft bind
+                </option>
+
+                <option value="hardbind">
+                  Hard bind
+                </option>
+
+                <option value="spiral">
+                  Spiral binding
+                </option>
+
+              </select>
+
+            </label>
+
+            <label class="field full">
+
+              Additional instructions (optional)
+
+              <textarea
+                name="notes"
+                rows="3"
+                placeholder="Enter any special printing instructions..."
+              ></textarea>
+
+            </label>
+
+          </div>
+
+        </section>
+
+      </div>
+
+      <!-- LIVE PRICE SUMMARY -->
+
+      <aside class="order-sidebar">
+
+        <section
+          class="order-summary price-preview"
+          id="pricePreview"
+          aria-label="Estimated order price"
+        >
+
+          <div class="order-section-title">
+
+            <span class="order-step step-yellow">
+              03
+            </span>
+
+            <h3>Order summary</h3>
+
+          </div>
+
+          <p class="summary-caption">
+            Your estimated printing cost updates
+            automatically as you configure your order.
+          </p>
+
+          <div class="summary-details">
+
+            <div class="summary-row">
+              <span>Paper size</span>
+              <strong id="previewPaper">A4</strong>
+            </div>
+
+            <div class="summary-row">
+              <span>Print type</span>
+              <strong id="previewColor">
+                Black &amp; white
+              </strong>
+            </div>
+
+            <div class="summary-row">
+              <span>Rate per page</span>
+              <strong id="previewRate">₱2.00</strong>
+            </div>
+
+            <div class="summary-row">
+              <span>Total printed pages</span>
+              <strong id="previewPages">1</strong>
+            </div>
+
+            <hr class="summary-divider">
+
+            <div class="summary-row">
+              <span>Printing subtotal</span>
+              <strong id="previewPrinting">₱2.00</strong>
+            </div>
+
+            <div class="summary-row">
+              <span>Binding fee</span>
+              <strong id="previewBinding">₱0.00</strong>
+            </div>
+
+          </div>
+
+          <hr class="summary-divider">
+
+          <span class="summary-total-label">
+            ESTIMATED TOTAL
+          </span>
+
+          <strong
+            id="previewTotal"
+            class="summary-total"
+            aria-live="polite"
+          >
+            ₱2.00
+          </strong>
+
+          <p id="priceWarning" class="price-warning" hidden>
+            Please enter valid pages and copies.
+          </p>
+
+          <p class="summary-caption">
+            Final pricing is calculated and confirmed
+            by the server upon submission.
+          </p>
+
+        </section>
+
+        <div class="order-actions">
+
+          <button
+            class="btn order-submit"
+            type="submit"
+          >
+            Submit job order
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <button
+            class="btn secondary order-cancel"
+            type="button"
+            id="cancelForm"
+          >
+            Cancel
+          </button>
+
+        </div>
+
+        <div id="formError" aria-live="polite"></div>
+
+      </aside>
+
     </form>
   `;
 
   const form = document.querySelector('#jobForm');
+
   const fileInput = document.querySelector('#printFile');
+
   const fileNameInput = form.elements.fileName;
+
   const submitButton = form.querySelector('[type="submit"]');
 
-  document.querySelector('#cancelForm').onclick = () => {
-    panel.hidden = true;
+  const fileFeedback = document.querySelector('#fileFeedback');
+
+  const errorBox = document.querySelector('#formError');
+
+  const cancelButton = document.querySelector('#cancelForm');
+
+  // ==========================================
+  // FRONTEND PRICE ESTIMATE
+  //
+  // These values mirror the current backend rates.
+  // The server remains responsible for final pricing.
+  // ==========================================
+
+  const PAPER_RATES = {
+    A4: 2,
+    A3: 4,
+    Letter: 2,
+    Legal: 3
   };
 
-  // Automatically fill the document name from the selected file
-  // if the customer has not entered a description.
-  fileInput.addEventListener('change', () => {
-    const file = fileInput.files[0];
+  const COLOR_MULTIPLIER = {
+    black_white: 1,
+    colored: 5
+  };
 
-    if (file && !fileNameInput.value.trim()) {
-      fileNameInput.value = file.name;
+  const BINDING_RATES = {
+    none: 0,
+    softbind: 35,
+    hardbind: 80,
+    spiral: 25
+  };
+
+  let submitting = false;
+
+  function updatePricePreview() {
+
+    const paperSize = form.elements.paperSize.value;
+
+    const colorType = form.elements.colorType.value;
+
+    const pages = Number(form.elements.pages.value);
+
+    const copies = Number(form.elements.copies.value);
+
+    const binding = form.elements.binding.value;
+
+    const priceWarning =
+      document.querySelector('#priceWarning');
+
+    const valid =
+      Number.isInteger(pages) &&
+      pages >= 1 &&
+      pages <= 1000 &&
+      Number.isInteger(copies) &&
+      copies >= 1 &&
+      copies <= 500 &&
+      Object.hasOwn(PAPER_RATES, paperSize) &&
+      Object.hasOwn(COLOR_MULTIPLIER, colorType) &&
+      Object.hasOwn(BINDING_RATES, binding);
+
+    priceWarning.hidden = valid;
+
+    submitButton.disabled = submitting || !valid;
+
+    if (!valid) {
+
+      [
+        'previewRate',
+        'previewPages',
+        'previewPrinting',
+        'previewBinding',
+        'previewTotal'
+      ].forEach(id => {
+        document.getElementById(id).textContent = '—';
+      });
+
+      return;
     }
+
+    const unitPrice =
+      PAPER_RATES[paperSize] *
+      COLOR_MULTIPLIER[colorType];
+
+    const totalPages = pages * copies;
+
+    const printing = unitPrice * totalPages;
+
+    const bindingCost = BINDING_RATES[binding] * copies;
+
+    const total = printing + bindingCost;
+
+    document.querySelector('#previewPaper').textContent =
+      paperSize;
+
+    document.querySelector('#previewColor').textContent =
+      colorType === 'colored'
+        ? 'Colored'
+        : 'Black & white';
+
+    document.querySelector('#previewRate').textContent =
+      money(unitPrice);
+
+    document.querySelector('#previewPages').textContent =
+      totalPages.toLocaleString('en-PH');
+
+    document.querySelector('#previewPrinting').textContent =
+      money(printing);
+
+    document.querySelector('#previewBinding').textContent =
+      money(bindingCost);
+
+    document.querySelector('#previewTotal').textContent =
+      money(total);
+  }
+
+  // Update the estimate whenever a printing
+  // configuration is changed.
+
+  [
+    'paperSize',
+    'colorType',
+    'pages',
+    'copies',
+    'binding'
+  ].forEach(name => {
+
+    form.elements[name].addEventListener(
+      'input',
+      updatePricePreview
+    );
+
+    form.elements[name].addEventListener(
+      'change',
+      updatePricePreview
+    );
+
   });
 
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
+  // ==========================================
+  // FILE UPLOAD FEEDBACK
+  // ==========================================
 
-    const errorBox = document.querySelector('#formError');
+  function validateFile(file) {
 
-    errorBox.innerHTML = '';
-
-    if (!fileInput.files.length) {
-      errorBox.innerHTML = `
-        <div class="notice error">
-          Please select a file to upload.
-        </div>
-      `;
-
-      return;
+    if (!file) {
+      return 'Please select a file to upload.';
     }
 
-    const selectedFile = fileInput.files[0];
-
-    if (selectedFile.size > 20 * 1024 * 1024) {
-      errorBox.innerHTML = `
-        <div class="notice error">
-          The uploaded file must not exceed 20 MB.
-        </div>
-      `;
-
-      return;
+    if (file.size > 20 * 1024 * 1024) {
+      return 'The uploaded file must not exceed 20 MB.';
     }
 
-    const allowedExtensions = ['.pdf', '.jpg', '.jpeg', '.png'];
+    const allowedExtensions = [
+      '.pdf',
+      '.jpg',
+      '.jpeg',
+      '.png'
+    ];
 
-    const extension = selectedFile.name
-      .slice(selectedFile.name.lastIndexOf('.'))
+    const extension = file.name
+      .slice(file.name.lastIndexOf('.'))
       .toLowerCase();
 
     if (!allowedExtensions.includes(extension)) {
+      return 'Only PDF, JPG, JPEG, and PNG files are allowed.';
+    }
+
+    return '';
+  }
+
+  fileInput.addEventListener('change', () => {
+
+    const file = fileInput.files[0];
+
+    fileFeedback.className = 'file-feedback';
+
+    fileInput.setCustomValidity('');
+
+    if (!file) {
+
+      fileFeedback.textContent = 'No file selected';
+
+      return;
+    }
+
+    const fileError = validateFile(file);
+
+    if (fileError) {
+
+      fileFeedback.classList.add('invalid');
+
+      fileFeedback.textContent = fileError;
+
+      fileInput.setCustomValidity(fileError);
+
+      return;
+    }
+
+    if (!fileNameInput.value.trim()) {
+      fileNameInput.value = file.name;
+    }
+
+    const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+
+    fileFeedback.classList.add('valid');
+
+    fileFeedback.textContent =
+      `File selected: ${file.name} (${sizeMB} MB)`;
+
+  });
+
+  // ==========================================
+  // CANCEL FORM
+  // ==========================================
+
+  cancelButton.onclick = () => {
+
+    if (submitting) return;
+
+    panel.hidden = true;
+  };
+
+  // ==========================================
+  // EXISTING JOB ORDER SUBMISSION
+  // ==========================================
+
+  form.addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    if (submitting) return;
+
+    errorBox.innerHTML = '';
+
+    const selectedFile = fileInput.files[0];
+
+    const fileError = validateFile(selectedFile);
+
+    if (fileError) {
+
       errorBox.innerHTML = `
         <div class="notice error">
-          Only PDF, JPG, JPEG, and PNG files are allowed.
+          ${esc(fileError)}
         </div>
       `;
 
       return;
     }
 
-    // Keep the form as FormData so the actual file is included.
+    if (!form.checkValidity()) {
+
+      form.reportValidity();
+
+      return;
+    }
+
+    // Retain the original multipart upload.
+    // No estimated total is sent to the backend.
+
     const body = new FormData(form);
 
     body.set('pages', Number(body.get('pages')));
+
     body.set('copies', Number(body.get('copies')));
 
+    submitting = true;
+
     submitButton.disabled = true;
-    submitButton.textContent = 'Uploading...';
+
+    cancelButton.disabled = true;
+
+    submitButton.textContent = 'Uploading your print job...';
 
     try {
+
       const result = await api('/api/orders', {
+
         method: 'POST',
+
         body
+
       });
 
       errorBox.innerHTML = `
         <div class="notice">
+
           Job created successfully!
+
           <br>
-          Job code: <b>${esc(result.data.job_code)}</b>
+
+          Job code:
+          <b>${esc(result.data.job_code)}</b>
+
           <br>
-          Total: <b>${money(result.pricing.total)}</b>
+
+          Total:
+          <b>${money(result.pricing.total)}</b>
+
           <br>
+
           Your print file has been uploaded.
+
         </div>
       `;
 
       await render();
 
     } catch (err) {
+
       errorBox.innerHTML = `
         <div class="notice error">
           ${esc(err.message)}
@@ -1010,10 +1485,33 @@ async function showForm() {
       `;
 
     } finally {
-      submitButton.disabled = false;
+
+      submitting = false;
+
+      cancelButton.disabled = false;
+
       submitButton.textContent = 'Submit job order';
+
+      if (form.isConnected) {
+        updatePricePreview();
+      }
+
     }
+
   });
+
+  // Initial price estimate.
+
+  updatePricePreview();
+
+  panel.scrollIntoView({
+    behavior: window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches ? 'auto' : 'smooth',
+    block: 'start'
+  });
+
 }
+
 
 init();
