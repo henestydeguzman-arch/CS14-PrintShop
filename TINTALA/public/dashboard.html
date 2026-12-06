@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="/css/cmyk-payment.css">
     <link rel="stylesheet" href="/css/cmyk-responsive.css">
     <link rel="stylesheet" href="/css/cmyk-navigation.css">
+    <link rel="stylesheet" href="/css/cmyk-qr.css">
 
     <!-- System Section Visibility -->
 
@@ -573,9 +574,121 @@
 
     </div>
 
+
+<!-- ======================================
+     TINTALA QR CLAIM CODE MODAL
+======================================= -->
+
+<dialog id="claimQrModal"
+        class="claim-qr-modal"
+        aria-labelledby="claimQrTitle">
+
+    <div class="claim-modal-strip" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <div class="claim-modal-content">
+
+        <div class="claim-modal-header">
+
+            <span class="claim-modal-eyebrow">
+                TINTALA / ORDER COLLECTION
+            </span>
+
+            <button type="button"
+                    class="claim-modal-close"
+                    id="closeClaimQr"
+                    aria-label="Close QR popup">
+                &times;
+            </button>
+
+        </div>
+
+        <h2 id="claimQrTitle">
+            Your claim code.
+        </h2>
+
+        <p class="claim-modal-description">
+            Present this code when collecting
+            your printed documents.
+        </p>
+
+        <div id="claimQrLoading"
+             class="claim-qr-loading"
+             role="status"
+             hidden>
+
+            Generating your QR code...
+
+        </div>
+
+        <div id="claimQrError"
+             class="notice error"
+             role="alert"
+             hidden>
+        </div>
+
+        <div id="claimQrContent"
+             class="claim-qr-content"
+             hidden>
+
+            <div class="claim-qr-image-box">
+
+                <img id="claimQrImage"
+                     alt="Job order QR claim code">
+
+            </div>
+
+            <strong id="claimQrJobCode"
+                    class="claim-job-code">
+            </strong>
+
+        </div>
+
+        <div class="claim-qr-instruction">
+
+            <strong>How to claim your order</strong>
+
+            <p>
+                Show this QR code to the shop owner
+                or staff for order verification.
+            </p>
+
+        </div>
+
+        <div class="claim-modal-actions">
+
+            <a id="downloadClaimQr"
+               class="btn claim-download-btn"
+               download="tintala-claim-code.png"
+               hidden>
+
+                Download QR Code
+
+            </a>
+
+            <button type="button"
+                    id="closeClaimQrBottom"
+                    class="btn secondary">
+
+                Close
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
     <!-- ======================================
          EXISTING JAVASCRIPT FILES
     ======================================= -->
+
+    <script src="/js/vendor/html5-qrcode.min.js"></script>
 
     <script src="/js/dashboard.js"></script>
 

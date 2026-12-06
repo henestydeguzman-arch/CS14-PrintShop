@@ -301,6 +301,136 @@ async function render() {
       ? '<section class="panel" id="formPanel" hidden></section>'
       : ''}
 
+
+${!isCustomer ? `
+  <!-- QR CLAIM VERIFICATION -->
+
+  <section class="panel claim-verification-panel"
+           id="claimVerificationPanel">
+
+    <div class="claim-verify-heading">
+
+      <div>
+        <span class="claim-modal-eyebrow">
+          ORDER COLLECTION
+        </span>
+
+        <h2>Claim verification.</h2>
+
+        <p>
+          Verify the customer's claim code before
+          releasing printed documents.
+        </p>
+      </div>
+
+      <span class="claim-verify-tag">
+        QR CLAIM SYSTEM
+      </span>
+
+    </div>
+
+
+<!-- QR CAMERA SCANNER -->
+
+<div class="claim-scanner-section">
+
+  <div class="claim-scanner-heading">
+
+    <div>
+      <h3>Scan customer QR</h3>
+
+      <p>
+        Use your camera to scan the customer's
+        QR claim code.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn claim-qr-btn"
+      id="startClaimScanner"
+    >
+      Scan QR Code
+    </button>
+
+  </div>
+
+  <div id="claimScannerPanel"
+       class="claim-scanner-panel"
+       hidden>
+
+    <div id="claimQrReader"></div>
+
+    <p id="claimScannerMessage"
+       class="claim-scanner-message"
+       role="status"
+       aria-live="polite">
+
+      Position the QR code inside the camera frame.
+
+    </p>
+
+    <button
+      type="button"
+      id="stopClaimScanner"
+      class="btn secondary"
+    >
+      Stop Camera
+    </button>
+
+  </div>
+
+</div>
+
+<div class="claim-scanner-divider">
+  <span>OR ENTER CLAIM CODE MANUALLY</span>
+</div>
+
+
+    <form id="claimVerifyForm"
+          class="claim-verify-form">
+
+      <label for="claimCodeInput">
+        Customer claim code
+      </label>
+
+      <div class="claim-verify-input-group">
+
+        <input
+          type="text"
+          id="claimCodeInput"
+          placeholder="e.g. TN-DEMO-021"
+          maxlength="80"
+          autocomplete="off"
+          required
+        >
+
+        <button
+          class="btn claim-qr-btn"
+          id="verifyClaimButton"
+          type="submit"
+        >
+          Verify Claim Code
+        </button>
+
+      </div>
+
+      <small>
+        Enter the job code displayed below
+        the customer's QR image.
+      </small>
+
+    </form>
+
+    <div id="claimVerifyResult"
+         aria-live="polite"
+         hidden>
+    </div>
+
+  </section>
+` : ''}
+
+
     <!-- Unpaid and active job orders -->
     <section class="panel">
       <div class="page-heading">
@@ -413,10 +543,13 @@ async function render() {
                         </select>
 
                         <button
-                          class="btn secondary"
-                          data-qr="${o.id}"
-                          type="button"
-                        >QR</button>
+    class="btn secondary"
+    data-qr="${Number(o.id)}"
+    data-job-code="${esc(o.job_code)}"
+    type="button"
+>
+    View QR
+</button>
 
                         <button
                           class="btn danger"
@@ -473,7 +606,7 @@ async function render() {
               <th>Printing Status</th>
               <th>Payment Status</th>
               <th>Date Paid</th>
-              <th>Receipt</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
@@ -514,14 +647,53 @@ async function render() {
                   ${esc(formatDate(order.paid_at || order.created_at))}
                 </td>
 
-                <td>
-                  <a
-                    class="btn secondary"
-                    href="/receipt.html?id=${encodeURIComponent(order.id)}"
-                  >
-                    View Receipt
-                  </a>
-                </td>
+
+<td>
+  <div class="claim-actions">
+
+    <a
+      class="btn secondary"
+      href="/receipt.html?id=${encodeURIComponent(order.id)}"
+    >
+      View Receipt
+    </a>
+
+    ${isCustomer ? `
+      ${order.job_status === 'Ready' ? `
+
+        <button
+          class="btn claim-qr-btn"
+          data-qr="${Number(order.job_order_id)}"
+          data-job-code="${esc(order.job_code)}"
+          type="button"
+        >
+          View Claim QR
+        </button>
+
+      ` : order.job_status === 'Released' ? `
+
+        <span class="claim-message claimed">
+          Already claimed
+        </span>
+
+      ` : order.job_status === 'Cancelled' ? `
+
+        <span class="claim-message">
+          Claim unavailable
+        </span>
+
+      ` : `
+
+        <span class="claim-message">
+          QR available when ready
+        </span>
+
+      `}
+    ` : ''}
+
+  </div>
+</td>
+
               </tr>
             `).join('') || `
               <tr>
@@ -701,6 +873,747 @@ async function render() {
     });
   });
 
+  // ==========================================
+  // SHARED QR CLAIM CODE HANDLER
+  // Available to customers and authorized owners
+  // ==========================================
+
+  document.querySelectorAll('[data-qr]').forEach(button => {
+
+    button.addEventListener('click', () => {
+
+      const modal = document.getElementById('claimQrModal');
+
+      const image = document.getElementById('claimQrImage');
+
+      const loading = document.getElementById('claimQrLoading');
+
+      const errorBox = document.getElementById('claimQrError');
+
+      const content = document.getElementById('claimQrContent');
+
+      const jobCode = document.getElementById('claimQrJobCode');
+
+      const download = document.getElementById('downloadClaimQr');
+
+      const closeTop = document.getElementById('closeClaimQr');
+
+      const closeBottom = document.getElementById('closeClaimQrBottom');
+
+      if (
+        !modal ||
+        !image ||
+        !loading ||
+        !errorBox ||
+        !content ||
+        !jobCode ||
+        !download ||
+        !closeTop ||
+        !closeBottom
+      ) {
+
+        alert('QR popup is missing. Please check dashboard.html.');
+
+        return;
+      }
+
+      const orderId = Number(button.dataset.qr);
+
+      const code = button.dataset.jobCode || '';
+
+      if (!Number.isSafeInteger(orderId) || orderId < 1) {
+
+        alert('Invalid job order.');
+
+        return;
+      }
+
+      if (modal.open) return;
+
+      const originalLabel = button.textContent.trim();
+
+      const request = new AbortController();
+
+      let imageUrl = null;
+
+      button.disabled = true;
+
+      button.textContent = 'Loading...';
+
+      loading.hidden = false;
+
+      errorBox.hidden = true;
+
+      errorBox.textContent = '';
+
+      content.hidden = true;
+
+      download.hidden = true;
+
+      image.removeAttribute('src');
+
+      download.removeAttribute('href');
+
+      jobCode.textContent = code;
+
+      modal.showModal();
+
+      // Close the QR popup.
+      closeTop.onclick = () => modal.close();
+
+      closeBottom.onclick = () => modal.close();
+
+      // Clean up the image and pending request.
+      modal.addEventListener('close', () => {
+
+        request.abort();
+
+        if (imageUrl) {
+
+          URL.revokeObjectURL(imageUrl);
+
+          imageUrl = null;
+        }
+
+        image.removeAttribute('src');
+
+        download.removeAttribute('href');
+
+        content.hidden = true;
+
+        download.hidden = true;
+
+        button.disabled = false;
+
+        button.textContent = originalLabel;
+
+        button.focus();
+
+      }, { once: true });
+
+      // Retrieve the QR image from the existing API.
+      fetch(`/api/orders/${orderId}/qr`, {
+
+        signal: request.signal,
+
+        credentials: 'same-origin',
+
+        cache: 'no-store'
+
+      })
+
+        .then(async response => {
+
+          if (!response.ok) {
+
+            const data = await response.json()
+              .catch(() => ({}));
+
+            throw new Error(
+              data.error || 'QR service unavailable.'
+            );
+          }
+
+          const contentType =
+            response.headers.get('Content-Type') || '';
+
+          if (!contentType.startsWith('image/')) {
+
+            throw new Error(
+              'The QR service returned an invalid image.'
+            );
+          }
+
+          return response.blob();
+
+        })
+
+        .then(blob => {
+
+          if (request.signal.aborted || !modal.open) {
+
+            return;
+          }
+
+          imageUrl = URL.createObjectURL(blob);
+
+          image.src = imageUrl;
+
+          download.href = imageUrl;
+
+          const safeCode = code.replace(
+            /[^a-zA-Z0-9_-]/g,
+            ''
+          );
+
+          download.download =
+            `TINTALA-${safeCode || orderId}-claim.png`;
+
+          loading.hidden = true;
+
+          content.hidden = false;
+
+          download.hidden = false;
+
+        })
+
+        .catch(error => {
+
+          if (request.signal.aborted) return;
+
+          errorBox.textContent =
+            error.message || 'Unable to generate the QR code.';
+
+          errorBox.hidden = false;
+
+        })
+
+        .finally(() => {
+
+          if (!request.signal.aborted) {
+
+            loading.hidden = true;
+
+            button.disabled = false;
+
+            button.textContent = originalLabel;
+          }
+
+        });
+
+    });
+
+  });
+
+
+// ==========================================
+// OWNER AND STAFF CLAIM VERIFICATION
+// ==========================================
+
+const claimForm =
+  document.getElementById('claimVerifyForm');
+
+if (claimForm) {
+
+  const claimInput =
+    document.getElementById('claimCodeInput');
+
+  const claimResult =
+    document.getElementById('claimVerifyResult');
+
+  const verifyButton =
+    document.getElementById('verifyClaimButton');
+
+  claimForm.addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    const code = claimInput.value.trim().toUpperCase();
+
+    claimResult.hidden = false;
+
+    if (!/^[A-Z0-9-]{1,80}$/.test(code)) {
+
+      claimResult.innerHTML = `
+        <div class="notice error">
+          Please enter a valid claim code.
+        </div>
+      `;
+
+      return;
+    }
+
+    verifyButton.disabled = true;
+    verifyButton.textContent = 'Verifying...';
+
+    claimResult.innerHTML = `
+      <div class="claim-verify-loading">
+        Searching for job order...
+      </div>
+    `;
+
+    try {
+
+      const response = await api(
+        `/api/claims/${encodeURIComponent(code)}`
+      );
+
+      const order = response.data;
+
+      claimResult.innerHTML = `
+
+        <div class="claim-result-card
+          ${order.can_release
+            ? 'claim-result-success'
+            : 'claim-result-warning'}">
+
+          <div class="claim-result-header">
+
+            <div>
+
+              <span class="claim-modal-eyebrow">
+                VERIFICATION RESULT
+              </span>
+
+              <h3>${esc(order.job_code)}</h3>
+
+            </div>
+
+            <span class="claim-result-badge">
+
+              ${order.can_release
+                ? 'VERIFIED'
+                : 'NOT ELIGIBLE'}
+
+            </span>
+
+          </div>
+
+          <div class="claim-result-grid">
+
+            <div>
+              <small>Customer</small>
+              <strong>
+                ${esc(order.customer_name)}
+              </strong>
+            </div>
+
+            <div>
+              <small>Document</small>
+              <strong>
+                ${esc(order.title)}
+              </strong>
+            </div>
+
+            <div>
+              <small>Paper size</small>
+              <strong>
+                ${esc(order.paper_size)}
+              </strong>
+            </div>
+
+            <div>
+              <small>Print type</small>
+              <strong>
+                ${order.color_type === 'colored'
+                  ? 'Colored'
+                  : 'Black & white'}
+              </strong>
+            </div>
+
+            <div>
+              <small>Pages</small>
+              <strong>${esc(order.pages)}</strong>
+            </div>
+
+            <div>
+              <small>Copies</small>
+              <strong>${esc(order.copies)}</strong>
+            </div>
+
+            <div>
+              <small>Binding</small>
+              <strong>${esc(order.binding)}</strong>
+            </div>
+
+            <div>
+              <small>Total price</small>
+              <strong>${money(order.total_price)}</strong>
+            </div>
+
+            <div>
+              <small>Payment status</small>
+              <strong>
+                ${esc(order.payment_status)}
+              </strong>
+            </div>
+
+            <div>
+              <small>Printing status</small>
+              <strong>${esc(order.status)}</strong>
+            </div>
+
+          </div>
+
+          <div class="claim-result-message">
+
+            ${esc(order.message)}
+
+          </div>
+
+
+<div class="claim-release-actions">
+
+  ${order.can_release ? `
+
+    <button
+      class="btn claim-release-btn"
+      type="button"
+      id="confirmClaimRelease"
+    >
+      Confirm & Release Order
+    </button>
+
+  ` : ''}
+
+  <button
+    class="btn secondary"
+    type="button"
+    id="clearClaimResult"
+  >
+    Clear Result
+  </button>
+
+</div>
+
+        </div>
+      `;
+
+
+const releaseButton =
+  document.getElementById('confirmClaimRelease');
+
+if (releaseButton) {
+
+  releaseButton.addEventListener('click', async () => {
+
+    const confirmed = confirm(
+      `Release order ${order.job_code} to the customer?`
+    );
+
+    if (!confirmed) return;
+
+    releaseButton.disabled = true;
+    releaseButton.textContent = 'Releasing order...';
+
+    try {
+
+      await api(
+        `/api/orders/${Number(order.id)}/status`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({
+            status: 'Released',
+            note: `Claim verified: ${order.job_code}`
+          })
+        }
+      );
+
+      alert(
+        `Order ${order.job_code} successfully released.`
+      );
+
+      await render();
+
+    } catch (error) {
+
+      alert(error.message);
+
+      releaseButton.disabled = false;
+      releaseButton.textContent =
+        'Confirm & Release Order';
+
+    }
+
+  });
+
+}
+
+      document.getElementById(
+        'clearClaimResult'
+      ).onclick = () => {
+
+        claimResult.hidden = true;
+        claimResult.innerHTML = '';
+        claimInput.value = '';
+        claimInput.focus();
+
+      };
+
+    } catch (error) {
+
+      claimResult.innerHTML = `
+        <div class="notice error">
+          ${esc(error.message)}
+        </div>
+      `;
+
+    } finally {
+
+      verifyButton.disabled = false;
+
+      verifyButton.textContent =
+        'Verify Claim Code';
+
+    }
+
+  });
+
+}
+
+
+
+// ==========================================
+// TINTALA CAMERA QR SCANNER
+// ==========================================
+
+const startScannerButton =
+  document.getElementById('startClaimScanner');
+
+const stopScannerButton =
+  document.getElementById('stopClaimScanner');
+
+const scannerPanel =
+  document.getElementById('claimScannerPanel');
+
+const scannerMessage =
+  document.getElementById('claimScannerMessage');
+
+if (
+  startScannerButton &&
+  stopScannerButton &&
+  scannerPanel &&
+  scannerMessage
+) {
+
+  let scanner = null;
+  let scannerRunning = false;
+  let scannerStarting = false;
+  let scanLocked = false;
+  let stopRequested = false;
+
+  const scannerInput =
+    document.getElementById('claimCodeInput');
+
+  const scannerForm =
+    document.getElementById('claimVerifyForm');
+
+  async function stopCamera() {
+
+    stopRequested = true;
+    scanLocked = true;
+
+    if (scannerStarting) return;
+
+    if (scanner && scannerRunning) {
+
+      try {
+
+        await scanner.stop();
+
+      } catch (error) {
+
+        console.error(
+          'Unable to stop QR scanner:',
+          error
+        );
+
+        scannerMessage.textContent =
+          'Unable to stop camera. Please retry.';
+
+        return;
+      }
+
+      scannerRunning = false;
+
+    }
+
+    if (scanner) {
+
+      try {
+        scanner.clear();
+      } catch (error) {
+        console.warn(error);
+      }
+
+      scanner = null;
+    }
+
+    scannerPanel.hidden = true;
+
+    startScannerButton.disabled = false;
+
+    startScannerButton.textContent =
+      'Scan QR Code';
+
+  }
+
+  startScannerButton.addEventListener(
+    'click',
+    async () => {
+
+      if (scannerRunning || scannerStarting) {
+        return;
+      }
+
+      if (typeof Html5Qrcode === 'undefined') {
+
+        alert('QR scanner library is not loaded.');
+
+        return;
+      }
+
+      if (!navigator.mediaDevices?.getUserMedia) {
+
+        alert(
+          'Camera access requires HTTPS or localhost.'
+        );
+
+        return;
+      }
+
+      scannerStarting = true;
+      stopRequested = false;
+      scanLocked = false;
+
+      scannerPanel.hidden = false;
+
+      startScannerButton.disabled = true;
+
+      startScannerButton.textContent =
+        'Starting camera...';
+
+      scannerMessage.textContent =
+        'Requesting camera access...';
+
+      try {
+
+        scanner = new Html5Qrcode(
+          'claimQrReader',
+          {
+            formatsToSupport: [
+              Html5QrcodeSupportedFormats.QR_CODE
+            ]
+          }
+        );
+
+        await scanner.start(
+
+          { facingMode: 'environment' },
+
+          {
+            fps: 10,
+            qrbox: {
+              width: 220,
+              height: 220
+            }
+          },
+
+          async decodedText => {
+
+            if (
+              scanLocked ||
+              scannerStarting ||
+              !scannerRunning
+            ) return;
+
+            const code = String(decodedText)
+              .trim()
+              .toUpperCase();
+
+            if (!/^[A-Z0-9-]{1,80}$/.test(code)) {
+
+              scannerMessage.textContent =
+                'Invalid claim QR. Scan a TINTALA claim code.';
+
+              return;
+
+            }
+
+            // Prevent repeated scanning.
+            scanLocked = true;
+
+            scannerMessage.textContent =
+              'QR detected. Verifying claim...';
+
+            await stopCamera();
+
+            // Fill the existing verification form.
+            scannerInput.value = code;
+
+            // Reuse the existing claim verification API.
+            scannerForm.requestSubmit();
+
+          },
+
+          () => {
+            // Ignore individual frames without a QR code.
+          }
+
+        );
+
+        scannerRunning = true;
+        scannerStarting = false;
+
+        if (stopRequested) {
+          await stopCamera();
+          return;
+        }
+
+        scannerMessage.textContent =
+          'Position the customer QR code inside the frame.';
+
+        startScannerButton.textContent =
+          'Camera Active';
+
+      } catch (error) {
+
+        scannerStarting = false;
+
+        console.error(
+          'QR scanner error:',
+          error
+        );
+
+        await stopCamera();
+
+        alert(
+          'Unable to access camera. ' +
+          'Check browser permissions or enter the claim code manually.'
+        );
+
+      }
+
+    }
+  );
+
+  stopScannerButton.addEventListener(
+    'click',
+    stopCamera
+  );
+
+  // Stop the camera before leaving the dashboard.
+  window.addEventListener(
+    'pagehide',
+    () => {
+      void stopCamera();
+    },
+    { once: true }
+  );
+
+  // Stop the camera if the dashboard is re-rendered.
+  const scannerObserver = new MutationObserver(() => {
+
+    if (!scannerPanel.isConnected) {
+
+      scannerObserver.disconnect();
+
+      void stopCamera();
+
+    }
+
+  });
+
+  scannerObserver.observe(root, {
+    childList: true,
+    subtree: true
+  });
+
+}
+
+
+
+
   // Only the owner can change job order status from this dashboard.
   if (isOwner) {
     document.querySelectorAll('[data-status]').forEach(el => {
@@ -717,43 +1630,6 @@ async function render() {
         } catch (e) {
           alert(e.message);
         }
-      });
-    });
-
-    // Display QR code.
-    document.querySelectorAll('[data-qr]').forEach(button => {
-      button.addEventListener('click', () => {
-        button.disabled = true;
-        button.textContent = 'Loading…';
-
-        fetch(`/api/orders/${button.dataset.qr}/qr`)
-          .then(response => {
-            if (!response.ok) {
-              return response.json().then(data => {
-                throw new Error(data.error || 'QR service unavailable');
-              });
-            }
-
-            return response.blob();
-          })
-          .then(blob => {
-            const imageUrl = URL.createObjectURL(blob);
-
-            const image = document.createElement('img');
-
-            image.src = imageUrl;
-            image.alt = 'Job claim QR code';
-
-            image.style.cssText =
-              'width:150px;display:block;margin:10px 0;border:1px solid #ddd;padding:6px;border-radius:8px';
-
-            button.parentElement.appendChild(image);
-          })
-          .catch(error => alert(error.message))
-          .finally(() => {
-            button.disabled = false;
-            button.textContent = 'QR';
-          });
       });
     });
 
