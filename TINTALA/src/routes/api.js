@@ -20,7 +20,8 @@ import {
   getOrderFile,
   listOrders,
   salesReport,
-  updateStatus
+  updateStatus,
+  verifyClaimCode
 } from '../controllers/jobController.js';
 
 import {
@@ -129,6 +130,13 @@ router.get('/auth/me', (req, res) => {
     user: req.session.user || null
   });
 });
+
+// Verify customer QR claim code.
+router.get(
+  '/claims/:code',
+  requireRole('owner', 'staff'),
+  verifyClaimCode
+);
 
 // Job orders
 router.get('/orders', requireLogin, listOrders);

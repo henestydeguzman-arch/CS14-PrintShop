@@ -1,0 +1,652 @@
+
+/* ==========================================
+   TINTALA — QR CLAIM SYSTEM
+========================================== */
+
+/* QR ACTION BUTTONS */
+
+.claim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.claim-qr-btn,
+.claim-download-btn {
+    background: #FFD43B !important;
+    color: #18181B !important;
+    border: 1px solid #FFD43B !important;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.claim-qr-btn:hover,
+.claim-download-btn:hover {
+    background: #F5C518 !important;
+    border-color: #F5C518 !important;
+}
+
+.claim-qr-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.claim-message {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 10px;
+    background: #F5F3EE;
+    color: #62626B;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.claim-message.claimed {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+/* QR MODAL */
+
+.claim-qr-modal {
+    width: min(440px, calc(100% - 32px));
+    max-height: calc(100vh - 40px);
+    padding: 0;
+    margin: auto;
+    background: #FFFFFF;
+    color: #18181B;
+    border: 1px solid #DDDDE2;
+    border-radius: 14px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .25);
+    overflow: auto;
+    box-sizing: border-box;
+}
+
+.claim-qr-modal:not([open]) {
+    display: none;
+}
+
+.claim-qr-modal::backdrop {
+    background: rgba(24, 24, 27, .72);
+    backdrop-filter: blur(4px);
+}
+
+.claim-qr-modal [hidden] {
+    display: none !important;
+}
+
+/* CMYK COLOR STRIP */
+
+.claim-modal-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: 6px;
+}
+
+.claim-modal-strip span:nth-child(1) {
+    background: #00A9D6;
+}
+
+.claim-modal-strip span:nth-child(2) {
+    background: #E83E8C;
+}
+
+.claim-modal-strip span:nth-child(3) {
+    background: #FFD43B;
+}
+
+.claim-modal-strip span:nth-child(4) {
+    background: #18181B;
+}
+
+/* MODAL CONTENT */
+
+.claim-modal-content {
+    padding: 28px;
+}
+
+.claim-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.claim-modal-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    color: #62626B;
+}
+
+.claim-modal-close {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #DDDDE2;
+    border-radius: 6px;
+    background: #F5F3EE;
+    color: #18181B;
+    font-size: 24px;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.claim-modal-close:hover {
+    background: #E4E4E7;
+}
+
+.claim-modal-content h2 {
+    margin: 18px 0 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 29px;
+    letter-spacing: -1px;
+    color: #18181B;
+}
+
+.claim-modal-description {
+    color: #62626B;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* QR IMAGE */
+
+.claim-qr-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin: 24px 0;
+}
+
+.claim-qr-image-box {
+    display: grid;
+    place-items: center;
+    padding: 14px;
+    background: #FFFFFF;
+    border: 1px solid #DDDDE2;
+    border-radius: 10px;
+}
+
+.claim-qr-image-box img {
+    display: block;
+    width: 220px;
+    max-width: 100%;
+    height: auto;
+}
+
+.claim-job-code {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    color: #18181B;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+/* LOADING AND ERROR STATES */
+
+.claim-qr-loading {
+    padding: 40px 15px;
+    text-align: center;
+    color: #62626B;
+    font-size: 13px;
+}
+
+#claimQrError {
+    margin: 20px 0;
+    padding: 12px;
+    background: #FEF2F2;
+    color: #991B1B;
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+/* CLAIM INSTRUCTIONS */
+
+.claim-qr-instruction {
+    padding: 15px;
+    background: #F5F3EE;
+    border-left: 4px solid #00A9D6;
+    border-radius: 6px;
+}
+
+.claim-qr-instruction strong {
+    font-size: 12px;
+    color: #18181B;
+}
+
+.claim-qr-instruction p {
+    margin: 6px 0 0;
+    color: #62626B;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* MODAL ACTIONS */
+
+.claim-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.claim-modal-actions .btn {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 12px;
+}
+
+.claim-modal-actions .btn.secondary {
+    background: #FFFFFF;
+    border: 1px solid #DDDDE2;
+    color: #18181B;
+}
+
+.claim-qr-modal button:focus-visible,
+.claim-qr-modal a:focus-visible {
+    outline: 3px solid #0085AD;
+    outline-offset: 3px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+    .claim-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .claim-actions .btn {
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .claim-modal-content {
+        padding: 20px;
+    }
+
+    .claim-modal-content h2 {
+        font-size: 25px;
+    }
+
+    .claim-qr-image-box img {
+        width: 190px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .claim-qr-modal * {
+        transition: none;
+        animation: none;
+    }
+}
+
+
+
+/* ==========================================
+   OWNER AND STAFF CLAIM VERIFICATION
+========================================== */
+
+.claim-verification-panel {
+    margin-bottom: 24px;
+    border-top: 4px solid #00A9D6;
+}
+
+.claim-verify-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.claim-verify-heading h2 {
+    margin: 8px 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px;
+    letter-spacing: -.7px;
+}
+
+.claim-verify-heading p {
+    color: #62626B;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.claim-verify-tag {
+    background: #18181B;
+    color: #FFFFFF;
+    padding: 8px 12px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    letter-spacing: .7px;
+}
+
+.claim-verify-form {
+    padding: 20px;
+    background: #F5F3EE;
+    border: 1px solid #DDDDE2;
+    border-radius: 10px;
+}
+
+.claim-verify-form label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #18181B;
+}
+
+.claim-verify-input-group {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.claim-verify-input-group input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 15px;
+    border: 1px solid #DDDDE2;
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: #18181B;
+    font-size: 14px;
+    text-transform: uppercase;
+}
+
+.claim-verify-input-group input:focus {
+    outline: 2px solid #00A9D6;
+    outline-offset: 2px;
+}
+
+.claim-verify-form small {
+    display: block;
+    margin-top: 10px;
+    font-size: 11px;
+    color: #62626B;
+}
+
+#claimVerifyResult {
+    margin-top: 20px;
+}
+
+#claimVerifyResult[hidden] {
+    display: none !important;
+}
+
+.claim-verify-loading {
+    padding: 24px;
+    text-align: center;
+    color: #62626B;
+}
+
+.claim-result-card {
+    padding: 22px;
+    border: 1px solid #DDDDE2;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #18181B;
+}
+
+.claim-result-success {
+    border-left: 5px solid #16A34A;
+}
+
+.claim-result-warning {
+    border-left: 5px solid #D97706;
+}
+
+.claim-result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.claim-result-header h3 {
+    margin: 7px 0 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 23px;
+}
+
+.claim-result-badge {
+    padding: 7px 12px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.claim-result-success .claim-result-badge {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.claim-result-warning .claim-result-badge {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.claim-result-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.claim-result-grid small {
+    display: block;
+    color: #62626B;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.claim-result-grid strong {
+    display: block;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.claim-result-message {
+    margin: 22px 0 15px;
+    padding: 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.claim-result-success .claim-result-message {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.claim-result-warning .claim-result-message {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+@media (max-width: 900px) {
+    .claim-result-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .claim-verify-heading {
+        flex-direction: column;
+    }
+
+    .claim-verify-input-group {
+        flex-direction: column;
+    }
+}
+
+
+
+/* ==========================================
+   CLAIM RELEASE ACTIONS
+========================================== */
+
+.claim-release-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.claim-release-btn {
+    background: #18181B !important;
+    color: #FFFFFF !important;
+    border: 1px solid #18181B !important;
+    padding: 12px 18px;
+    font-weight: 700;
+    transition: background .2s;
+}
+
+.claim-release-btn:hover {
+    background: #166534 !important;
+    border-color: #166534 !important;
+}
+
+.claim-release-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.claim-release-btn:focus-visible {
+    outline: 3px solid #00A9D6;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .claim-release-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .claim-release-actions .btn {
+        text-align: center;
+    }
+}
+
+
+/* ==========================================
+   TINTALA — CAMERA QR SCANNER
+========================================== */
+
+.claim-scanner-section {
+    padding: 20px;
+    background: #FFFFFF;
+    border: 1px solid #DDDDE2;
+    border-radius: 10px;
+}
+
+.claim-scanner-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.claim-scanner-heading h3 {
+    margin: 0 0 6px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 19px;
+    color: #18181B;
+}
+
+.claim-scanner-heading p {
+    margin: 0;
+    color: #62626B;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.claim-scanner-panel {
+    margin-top: 20px;
+    padding: 20px;
+    background: #F5F3EE;
+    border: 1px solid #DDDDE2;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.claim-scanner-panel[hidden] {
+    display: none !important;
+}
+
+#claimQrReader {
+    width: 100%;
+    max-width: 480px;
+    min-height: 240px;
+    margin: 0 auto;
+    background: #18181B;
+    border: 2px solid #00A9D6;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#claimQrReader video {
+    display: block;
+    max-width: 100%;
+    border-radius: 8px;
+}
+
+.claim-scanner-message {
+    margin: 15px 0;
+    color: #62626B;
+    font-size: 13px;
+}
+
+#stopClaimScanner {
+    border-color: #E83E8C;
+}
+
+.claim-scanner-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 22px 0;
+}
+
+.claim-scanner-divider::before,
+.claim-scanner-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #DDDDE2;
+}
+
+.claim-scanner-divider span {
+    color: #62626B;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+
+    .claim-scanner-heading {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .claim-scanner-panel {
+        padding: 12px;
+    }
+}

@@ -311,6 +311,110 @@ export function getOrderById(req, res) {
   res.json({ data: order });
 }
 
+
+// ==========================================
+// VERIFY QR CLAIM CODE
+// Owner and Staff only through API middleware.
+// ==========================================
+
+export function verifyClaimCode(req, res) {
+  try {
+    const code = String(req.params.code || '')
+      .trim()
+      .toUpperCase();
+
+    // Validate claim code input.
+    if (
+      !code ||
+      code.length > 80 ||
+      !/^[A-Z0-9-]+$/.test(code)
+    ) {
+      return res.status(400).json({
+        error: 'Please enter a valid claim code.'
+      });
+    }
+
+    // Find the corresponding job order.
+    const record = db.prepare(`
+      SELECT id
+      FROM job_orders
+      WHERE job_code = ?
+    `).get(code);
+
+    if (!record) {
+      return res.status(404).json({
+        error: 'No job order matches this claim code.'
+      });
+    }
+
+    // Reuse existing order and payment details.
+    const order = getOrder.get(record.id);
+
+    if (!order) {
+      return res.status(404).json({
+        error: 'Job order not found.'
+      });
+    }
+
+    let canRelease = false;
+    let message = '';
+
+    if (order.status === 'Released') {
+
+      message = 'This order has already been claimed.';
+
+    } else if (order.status === 'Cancelled') {
+
+      message = 'This order has been cancelled.';
+
+    } else if (order.payment_status !== 'PAID') {
+
+      message = 'Payment has not been verified.';
+
+    } else if (order.status !== 'Ready') {
+
+      message = 'This order is not yet ready for pickup.';
+
+    } else {
+
+      canRelease = true;
+
+      message = 'Claim verified. Order is ready for release.';
+    }
+
+    return res.json({
+      data: {
+        id: order.id,
+        job_code: order.job_code,
+        customer_name: order.customer_name,
+        title: order.title,
+        file_name: order.file_name,
+        paper_size: order.paper_size,
+        color_type: order.color_type,
+        pages: order.pages,
+        copies: order.copies,
+        binding: order.binding,
+        total_price: order.total_price,
+        status: order.status,
+        payment_status: order.payment_status,
+        can_release: canRelease,
+        message
+      }
+    });
+
+  } catch (error) {
+
+    console.error(
+      'Claim verification error:',
+      error.message
+    );
+
+    return res.status(500).json({
+      error: 'Unable to verify the claim code.'
+    });
+  }
+}
+
 // Create a job order and save its uploaded file location.
 export function createOrder(req, res) {
   const uploadedFile = req.file;
@@ -501,73 +605,158 @@ export function getOrderFile(req, res) {
   });
 }
 
+
 export function updateStatus(req, res) {
-  const allowed = [
-    'Pending',
-    'Processing',
-    'Ready',
-    'Released',
-    'Cancelled'
-  ];
+  try {
+    const allowed = [
+      'Pending',
+      'Processing',
+      'Ready',
+      'Released',
+      'Cancelled'
+    ];
 
-  const status = String(req.body.status || '');
+    const status = String(req.body.status || '');
+    const id = Number(req.params.id);
 
-  if (!allowed.includes(status)) {
-    return res.status(400).json({
-      error: 'Choose a valid job status.'
+    if (!Number.isSafeInteger(id) || id < 1) {
+      return res.status(400).json({
+        error: 'Invalid job order ID.'
+      });
+    }
+
+    if (!allowed.includes(status)) {
+      return res.status(400).json({
+        error: 'Choose a valid job status.'
+      });
+    }
+
+    const order = getOrder.get(id);
+
+    if (!order) {
+      return res.status(404).json({
+        error: 'Job order not found.'
+      });
+    }
+
+    // Prevent duplicate release and status reversal.
+    if (order.status === 'Released') {
+      return res.status(409).json({
+        error: 'This order has already been released.'
+      });
+    }
+
+    // Prevent releasing cancelled orders.
+    if (
+      order.status === 'Cancelled' &&
+      status === 'Released'
+    ) {
+      return res.status(409).json({
+        error: 'Cancelled orders cannot be released.'
+      });
+    }
+
+    // Validate payment and readiness before release.
+    if (status === 'Released') {
+
+      if (order.payment_status !== 'PAID') {
+        return res.status(409).json({
+          error: 'Payment must be verified before release.'
+        });
+      }
+
+      if (order.status !== 'Ready') {
+        return res.status(409).json({
+          error: 'The order must be ready before release.'
+        });
+      }
+    }
+
+    // Avoid duplicate status logs.
+    if (order.status === status) {
+      return res.json({
+        data: order
+      });
+    }
+
+    const note = String(
+      req.body.note ||
+      (status === 'Released'
+        ? 'Order released after verification'
+        : 'Status changed')
+    );
+
+    // Save the status and audit log together.
+    const saveStatus = db.transaction(() => {
+
+      const result = db.prepare(`
+        UPDATE job_orders
+        SET status=?, updated_at=CURRENT_TIMESTAMP
+        WHERE id=? AND status=?
+      `).run(
+        status,
+        order.id,
+        order.status
+      );
+
+      if (result.changes !== 1) {
+        return false;
+      }
+
+      db.prepare(`
+        INSERT INTO status_logs (
+          job_order_id,
+          changed_by,
+          old_status,
+          new_status,
+          note
+        )
+        VALUES (?, ?, ?, ?, ?)
+      `).run(
+        order.id,
+        req.session.user.id,
+        order.status,
+        status,
+        note
+      );
+
+      return true;
+
     });
-  }
 
-  const order = db.prepare(
-    'SELECT * FROM job_orders WHERE id=?'
-  ).get(Number(req.params.id));
+    if (!saveStatus()) {
+      return res.status(409).json({
+        error: 'Order status has changed. Please refresh and try again.'
+      });
+    }
 
-  if (!order) {
-    return res.status(404).json({
-      error: 'Job order not found.'
-    });
-  }
+    const updatedOrder = getOrder.get(order.id);
 
-  db.prepare(`
-    UPDATE job_orders
-    SET status=?, updated_at=CURRENT_TIMESTAMP
-    WHERE id=?
-  `).run(status, order.id);
-
-  const note = String(req.body.note || 'Status changed');
-
-  db.prepare(`
-    INSERT INTO status_logs (
-      job_order_id,
-      changed_by,
-      old_status,
-      new_status,
-      note
-    )
-    VALUES (?, ?, ?, ?, ?)
-  `).run(
-    order.id,
-    req.session.user.id,
-    order.status,
-    status,
-    note
-  );
-
-  const updatedOrder = getOrder.get(order.id);
-
-  // Notify the customer only if the status actually changed.
-  if (order.status !== status) {
+    // Retain existing email notifications.
     notifyStatusChange(
       updatedOrder,
       status,
       note
     );
-  }
 
-  res.json({
-    data: updatedOrder
-  });
+    return res.json({
+      data: updatedOrder
+    });
+
+  } catch (error) {
+
+    console.error(
+      'Job status update error:',
+      error.message
+    );
+
+    return res.status(500).json({
+      error: 'Unable to update job order status.'
+    });
+
+  }
 }
+
 
 export function deleteOrder(req, res) {
   const order = db.prepare(
