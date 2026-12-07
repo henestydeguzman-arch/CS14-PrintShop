@@ -617,6 +617,17 @@ export function updateStatus(req, res) {
     ];
 
     const status = String(req.body.status || '');
+
+    // Only the Owner can cancel job orders.
+if (
+  status === 'Cancelled' &&
+  req.session.user.role !== 'owner'
+) {
+  return res.status(403).json({
+    error: 'Only the owner can cancel job orders.'
+  });
+}
+
     const id = Number(req.params.id);
 
     if (!Number.isSafeInteger(id) || id < 1) {
@@ -646,15 +657,12 @@ export function updateStatus(req, res) {
       });
     }
 
-    // Prevent releasing cancelled orders.
-    if (
-      order.status === 'Cancelled' &&
-      status === 'Released'
-    ) {
-      return res.status(409).json({
-        error: 'Cancelled orders cannot be released.'
-      });
-    }
+ // Prevent cancelled orders from being reopened.
+if (order.status === 'Cancelled') {
+  return res.status(409).json({
+    error: 'Cancelled orders cannot be reopened or released.'
+  });
+}
 
     // Validate payment and readiness before release.
     if (status === 'Released') {
@@ -758,42 +766,428 @@ export function updateStatus(req, res) {
 }
 
 
+
 export function deleteOrder(req, res) {
-  const order = db.prepare(
-    'SELECT * FROM job_orders WHERE id=?'
-  ).get(Number(req.params.id));
+  try {
 
-  if (!order) {
-    return res.status(404).json({
-      error: 'Job order not found.'
-    });
-  }
+    const id = Number(req.params.id);
 
-  db.prepare(
-    'DELETE FROM status_logs WHERE job_order_id=?'
-  ).run(order.id);
+    if (!Number.isSafeInteger(id) || id < 1) {
 
-  db.prepare(
-    'DELETE FROM job_orders WHERE id=?'
-  ).run(order.id);
+      return res.status(400).json({
+        error: 'Invalid job order ID.'
+      });
 
-  removeUploadedFile(order.file_path);
+    }
 
-  res.status(204).end();
+    const deleteJob = db.transaction(() => {
+
+      const order = getOrder.get(id);
+
+      if (!order) {
+
+        return {
+          status: 404,
+          error: 'Job order not found.'
+        };
+
+      }
+
+      // Preserve completed and pending payment records.
+      const payment = db.prepare(`
+        SELECT id
+        FROM payment_transactions
+        WHERE job_order_id = ?
+          AND status IN ('COMPLETED', 'PENDING')
+        LIMIT 1
+      `).get(id);
+
+      if (payment) {
+
+        return {
+          status: 409,
+          error: 'Orders with completed or pending payments cannot be deleted.'
+        };
+
+      }
+
+      // Only pending or cancelled orders may be deleted.
+if (!['Pending', 'Cancelled'].includes(order.status)) {
+
+  return {
+    status: 409,
+    error: 'Only pending or cancelled orders without active payments can be deleted.'
+  };
+
 }
+
+      // Delete related status logs and the order together.
+      db.prepare(`
+        DELETE FROM status_logs
+        WHERE job_order_id = ?
+      `).run(id);
+
+      db.prepare(`
+        DELETE FROM job_orders
+        WHERE id = ?
+      `).run(id);
+
+      return {
+        status: 204,
+        filePath: order.file_path
+      };
+
+    });
+
+    const result = deleteJob.immediate();
+
+    if (result.status !== 204) {
+
+      return res.status(result.status).json({
+        error: result.error
+      });
+
+    }
+
+    // Remove the document only after database deletion succeeds.
+    removeUploadedFile(result.filePath);
+
+    return res.status(204).end();
+
+  } catch (error) {
+
+    console.error(
+      'TINTALA order deletion error:',
+      error.message
+    );
+
+    return res.status(500).json({
+      error: 'Unable to delete the job order.'
+    });
+
+  }
+}
+
+
 
 export function salesReport(req, res) {
-  const rows = db.prepare(`
-    SELECT total_price, status
-    FROM job_orders
-    WHERE date(created_at) = date('now', 'localtime')
-  `).all();
+  try {
 
-  res.json({
-    data: summarizeSales(rows),
-    date: new Date().toISOString().slice(0, 10)
-  });
+    // Use Philippine time regardless of server location.
+    const reportDate = db.prepare(`
+      SELECT date('now', '+8 hours') AS today
+    `).get().today;
+
+    // Count all job orders created today.
+    const orders = db.prepare(`
+      SELECT total_price, status
+      FROM job_orders
+      WHERE date(created_at, '+8 hours') = ?
+    `).all(reportDate);
+
+    const summary = summarizeSales(orders);
+
+    // Calculate revenue using completed payments only.
+    const paymentSummary = db.prepare(`
+      SELECT
+        COALESCE(SUM(amount), 0) AS total_sales,
+        COUNT(*) AS paid_transactions,
+        COUNT(DISTINCT job_order_id) AS paid_orders
+      FROM payment_transactions
+      WHERE status = 'COMPLETED'
+        AND payment_id IS NOT NULL
+        AND TRIM(payment_id) <> ''
+        AND currency = 'PHP'
+        AND paid_at IS NOT NULL
+        AND date(paid_at, '+8 hours') = ?
+    `).get(reportDate);
+
+    // Preserve existing response fields for the dashboard.
+    return res.json({
+      data: {
+        ...summary,
+
+        sales: Number(
+          paymentSummary.total_sales.toFixed(2)
+        ),
+
+        paidOrders: paymentSummary.paid_orders,
+
+        paidTransactions:
+          paymentSummary.paid_transactions
+      },
+
+      date: reportDate
+    });
+
+  } catch (error) {
+
+    console.error(
+      'TINTALA sales report error:',
+      error.message
+    );
+
+    return res.status(500).json({
+      error: 'Unable to retrieve the daily sales report.'
+    });
+
+  }
 }
+
+
+
+// ==========================================
+// TINTALA — OWNER SALES REPORTS
+// ==========================================
+
+export function salesAnalytics(req, res) {
+
+  try {
+
+    const period = req.query.period ?? 'monthly';
+
+    const allowedPeriods = [
+      'daily',
+      'weekly',
+      'monthly',
+      'yearly',
+      'all'
+    ];
+
+    if (!allowedPeriods.includes(period)) {
+      return res.status(400).json({
+        error: 'Choose a valid reporting period.'
+      });
+    }
+
+    // Philippine calendar date.
+    const today = db.prepare(`
+      SELECT date('now', '+8 hours') AS today
+    `).get().today;
+
+    const selectedDate = req.query.date ?? today;
+
+    // Validate the selected date.
+    if (
+      typeof selectedDate !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(selectedDate)
+    ) {
+      return res.status(400).json({
+        error: 'Choose a valid date in YYYY-MM-DD format.'
+      });
+    }
+
+    const parsedDate = new Date(
+      `${selectedDate}T00:00:00Z`
+    );
+
+    if (
+      !Number.isFinite(parsedDate.getTime()) ||
+      parsedDate.toISOString().slice(0, 10) !== selectedDate ||
+      selectedDate > today
+    ) {
+      return res.status(400).json({
+        error: 'Choose a valid date that is not in the future.'
+      });
+    }
+
+    // Completed and verified PHP payments only.
+    const paymentFilter = `
+      pt.status = 'COMPLETED'
+      AND pt.payment_id IS NOT NULL
+      AND TRIM(pt.payment_id) <> ''
+      AND pt.currency = 'PHP'
+      AND pt.paid_at IS NOT NULL
+      AND date(pt.paid_at, '+8 hours') IS NOT NULL
+    `;
+
+    const localDate = "date(pt.paid_at, '+8 hours')";
+
+    let startDate = null;
+    let endDate = null;
+
+    // Determine the reporting date range.
+    switch (period) {
+
+      case 'daily':
+
+        startDate = selectedDate;
+
+        endDate = db.prepare(`
+          SELECT date(?, '+1 day') AS result
+        `).get(selectedDate).result;
+
+        break;
+
+      case 'weekly': {
+
+        const week = db.prepare(`
+          SELECT date(
+            ?,
+            '-' || (
+              (CAST(strftime('%w', ?) AS INTEGER) + 6) % 7
+            ) || ' days'
+          ) AS result
+        `).get(selectedDate, selectedDate);
+
+        startDate = week.result;
+
+        endDate = db.prepare(`
+          SELECT date(?, '+7 days') AS result
+        `).get(startDate).result;
+
+        break;
+
+      }
+
+      case 'monthly':
+
+        startDate = db.prepare(`
+          SELECT date(?, 'start of month') AS result
+        `).get(selectedDate).result;
+
+        endDate = db.prepare(`
+          SELECT date(?, '+1 month') AS result
+        `).get(startDate).result;
+
+        break;
+
+      case 'yearly':
+
+        startDate = db.prepare(`
+          SELECT date(?, 'start of year') AS result
+        `).get(selectedDate).result;
+
+        endDate = db.prepare(`
+          SELECT date(?, '+1 year') AS result
+        `).get(startDate).result;
+
+        break;
+
+    }
+
+    const conditions = [
+      paymentFilter,
+      `${localDate} <= ?`
+    ];
+
+    const params = [today];
+
+    if (startDate && endDate) {
+
+      conditions.push(
+        `${localDate} >= ?`,
+        `${localDate} < ?`
+      );
+
+      params.push(startDate, endDate);
+
+    }
+
+    const whereClause = conditions.join(' AND ');
+
+    // Calculate total revenue and payment counts.
+    const summary = db.prepare(`
+      SELECT
+        COALESCE(SUM(pt.amount), 0) AS total_sales,
+        COUNT(*) AS paid_transactions,
+        COUNT(DISTINCT pt.job_order_id) AS paid_orders
+      FROM payment_transactions pt
+      WHERE ${whereClause}
+    `).get(...params);
+
+    // Group chart data according to the period.
+    const groupExpression =
+      period === 'daily'
+        ? "strftime('%H:00', pt.paid_at, '+8 hours')"
+        : ['yearly', 'all'].includes(period)
+          ? "strftime('%Y-%m', pt.paid_at, '+8 hours')"
+          : localDate;
+
+    const chart = db.prepare(`
+      SELECT
+        ${groupExpression} AS label,
+        ROUND(SUM(pt.amount), 2) AS sales,
+        COUNT(*) AS transactions
+      FROM payment_transactions pt
+      WHERE ${whereClause}
+      GROUP BY ${groupExpression}
+      ORDER BY label ASC
+    `).all(...params);
+
+    // Recent completed transactions in the period.
+    const transactions = db.prepare(`
+      SELECT
+        pt.id,
+        pt.reference_id,
+        pt.payment_id,
+        pt.amount,
+        pt.currency,
+        pt.status,
+        pt.paid_at,
+        j.job_code,
+        j.title,
+        j.status AS job_status,
+        u.name AS customer_name
+      FROM payment_transactions pt
+      JOIN job_orders j ON j.id = pt.job_order_id
+      JOIN users u ON u.id = j.customer_id
+      WHERE ${whereClause}
+      ORDER BY pt.paid_at DESC, pt.id DESC
+      LIMIT 100
+    `).all(...params);
+
+    const inclusiveEndDate = endDate
+      ? db.prepare(`
+          SELECT date(?, '-1 day') AS result
+        `).get(endDate).result
+      : today;
+
+    return res.json({
+      data: {
+        period,
+        selectedDate,
+        startDate,
+        endDate: inclusiveEndDate,
+        timezone: 'Asia/Manila',
+
+        totalSales: Number(
+          summary.total_sales.toFixed(2)
+        ),
+
+        paidTransactions: summary.paid_transactions,
+        paidOrders: summary.paid_orders,
+
+        averagePayment: summary.paid_transactions
+          ? Number(
+              (
+                summary.total_sales /
+                summary.paid_transactions
+              ).toFixed(2)
+            )
+          : 0,
+
+        chart,
+        transactions,
+        transactionLimit: 100
+      }
+    });
+
+  } catch (error) {
+
+    console.error(
+      'TINTALA sales analytics error:',
+      error.message
+    );
+
+    return res.status(500).json({
+      error: 'Unable to retrieve sales reports.'
+    });
+
+  }
+
+}
+
 
 export function customers(req, res) {
   res.json({

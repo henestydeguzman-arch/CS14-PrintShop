@@ -1,28 +1,15 @@
-
 <!DOCTYPE html>
+
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <meta name="theme-color" content="#18181B">
-
-    <title>System Architecture | TINTALA</title>
-
-    <link rel="preconnect"
-          href="https://fonts.googleapis.com">
-
-    <link rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-          rel="stylesheet">
-
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="#18181B" name="theme-color"/>
+<title>System Architecture | TINTALA</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
 
         /* =====================================
            TINTALA — SYSTEM ARCHITECTURE
@@ -1155,724 +1142,467 @@
 
     </style>
 </head>
-
 <body>
-
-    <!-- HEADER -->
-
-    <header class="topbar">
-
-        <div class="topbar-inner">
-
-            <a href="/" class="brand">
-
-                <div class="brand-logo" aria-hidden="true">
+<!-- HEADER -->
+<header class="topbar">
+<div class="topbar-inner">
+<a class="brand" href="/">
+<div aria-hidden="true" class="brand-logo">
                     T
                 </div>
-
-                <div class="brand-name">
-
-                    <strong>TINTALA.</strong>
-
-                    <small>PRINT STUDIO</small>
-
-                </div>
-
-            </a>
-
-            <nav class="header-nav"
-                 aria-label="Page navigation">
-
-                <a href="/">Home</a>
-
-                <a href="/compare">
+<div class="brand-name">
+<strong>TINTALA.</strong>
+<small>PRINT STUDIO</small>
+</div>
+</a>
+<nav aria-label="Page navigation" class="header-nav">
+<a href="/">Home</a>
+<a href="/compare">
                     Design Comparison
                 </a>
-
-                <a href="/dashboard.html"
-                   class="back-button">
+<a class="back-button" href="/dashboard.html">
                     Back to Workspace ↗
                 </a>
-
-            </nav>
-
-        </div>
-
-    </header>
-
-    <div class="ink-strip" aria-hidden="true">
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
-    </div>
-
-    <main class="architecture">
-
-        <!-- HERO -->
-
-        <section class="hero">
-
-            <div>
-
-                <span class="eyebrow">
+</nav>
+</div>
+</header>
+<div aria-hidden="true" class="ink-strip">
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+</div>
+<main class="architecture">
+<!-- HERO -->
+<section class="hero">
+<div>
+<span class="eyebrow">
                     CS-14 / SYSTEM BLUEPRINT
                 </span>
-
-                <h1>
-                    System<br>
+<h1>
+                    System<br/>
                     Architecture.
                 </h1>
-
-                <p>
+<p>
                     TINTALA is a web-based Print Shop
                     Job Order and Pricing System designed
                     to organize print requests, automate
                     pricing calculations, manage production
-                    queues, and monitor payment transactions.
+                    queues, verify QR claims, and monitor completed payments and historical sales.
                 </p>
-
-                <p>
+<p>
                     The system uses a layered client-server
                     architecture with role-based access,
                     REST API communication, local data
                     storage, and external service integrations.
                 </p>
-
-            </div>
-
-            <div class="hero-art" aria-hidden="true">
-
-                <span></span>
-                <span></span>
-                <span></span>
-                <span>Aa.</span>
-
-            </div>
-
-        </section>
-
-        <!-- SECTION NAVIGATION -->
-
-        <nav class="section-nav"
-             aria-label="Documentation sections">
-
-            <a href="#blueprint">Architecture</a>
-
-            <a href="#roles">User Roles</a>
-
-            <a href="#technologies">Technology Stack</a>
-
-            <a href="#runtime">Runtime Flows</a>
-
-            <a href="#deployment">Deployment</a>
-
-            <a href="#limitations">Limitations</a>
-
-        </nav>
-
-        <!-- ARCHITECTURE -->
-
-        <section id="blueprint">
-
-            <div class="section-heading">
-
-                <span class="section-number">
-                    01 / SYSTEM DESIGN
-                </span>
-
-                <h2>Architecture blueprint</h2>
-
-                <p>
+</div>
+<div aria-hidden="true" class="hero-art">
+<span></span>
+<span></span>
+<span></span>
+<span>Aa.</span>
+</div>
+</section>
+<!-- SECTION NAVIGATION -->
+<nav aria-label="Documentation sections" class="section-nav">
+<a href="#blueprint">Architecture</a>
+<a href="#roles">User Roles</a>
+<a href="#technologies">Technology Stack</a>
+<a href="#runtime">Runtime Flows</a>
+<a href="#database">Database</a>
+<a href="#email-integration">Brevo Email</a><a href="#verification">Testing</a>
+<a href="#deployment">Deployment</a>
+<a href="#limitations">Limitations</a>
+</nav>
+<!-- ARCHITECTURE -->
+<section id="blueprint">
+<div class="section-heading">
+<span class="section-number">01 / SYSTEM DESIGN</span>
+<h2>Architecture blueprint</h2>
+<p>
                     How the major system components
                     communicate and work together.
                 </p>
-
-            </div>
-
-            <div class="legend">
-
-                <span class="status implemented">
+</div>
+<div class="legend">
+<span class="status implemented">
                     Implemented
                 </span>
-
-                <span class="status configuration">
+<span class="status configuration">
                     Configuration Required
                 </span>
-
-                <span class="status testing">
+<span class="status testing">
                     Testing Required
                 </span>
-
-                <span class="status planned">
+<span class="status planned">
                     Planned
                 </span>
-
-            </div>
-
-            <br>
-
-            <div class="blueprint">
-
-                <div class="diagram">
-
-                    <!-- LAYER 1 -->
-
-                    <div class="layer">
-
-                        <p class="layer-label">
+</div>
+<br/>
+<div class="blueprint">
+<div class="diagram">
+<!-- LAYER 1 -->
+<div class="layer">
+<p class="layer-label">
                             LAYER 01 / SYSTEM USERS
                         </p>
-
-                        <div class="role-grid">
-
-                            <div class="role-card role-owner">
-
-                                <strong>Owner</strong>
-
-                                <small>
+<div class="role-grid">
+<div class="role-card role-owner">
+<strong>Owner</strong>
+<small>
                                     Shop management and
                                     operational oversight
                                 </small>
-
-                            </div>
-
-                            <div class="role-card role-staff">
-
-                                <strong>Staff</strong>
-
-                                <small>
+</div>
+<div class="role-card role-staff">
+<strong>Staff</strong>
+<small>
                                     Production and job
                                     status management
                                 </small>
-
-                            </div>
-
-                            <div class="role-card role-customer">
-
-                                <strong>Customer</strong>
-
-                                <small>
+</div>
+<div class="role-card role-customer">
+<strong>Customer</strong>
+<small>
                                     Print requests, tracking
                                     and payments
                                 </small>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="connector">
-
-                        <span>
+</div>
+</div>
+</div>
+<div class="connector">
+<span>
                             HTTP locally / HTTPS in production
                         </span>
-
-                        <svg viewBox="0 0 24 32"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="1.5"
-                             aria-hidden="true">
-
-                            <path d="M12 2v26"/>
-                            <path d="m6 22 6 6 6-6"/>
-
-                        </svg>
-
-                    </div>
-
-                    <!-- LAYER 2 -->
-
-                    <div class="layer frontend-layer">
-
-                        <p class="layer-label">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 32">
+<path d="M12 2v26"></path>
+<path d="m6 22 6 6 6-6"></path>
+</svg>
+</div>
+<!-- LAYER 2 -->
+<div class="layer frontend-layer">
+<p class="layer-label">
                             LAYER 02 / PRESENTATION
                         </p>
-
-                        <h3>CMYK Web Interface</h3>
-
-                        <p>
+<h3>CMYK Web Interface</h3>
+<p>
                             Responsive login interface,
                             role-based dashboard modules,
                             print job form, price estimation,
-                            payment receipt, and documentation.
+                            payment receipts, dedicated QR claim verification, Owner Sales Reports, and documentation.
                         </p>
-
-                        <div class="technology-tags">
-
-                            <span>HTML5</span>
-                            <span>CSS3</span>
-                            <span>JavaScript</span>
-                            <span>Tailwind CSS CDN</span>
-                            <span>CMYK Design System</span>
-
-                        </div>
-
-                    </div>
-
-                    <div class="connector">
-
-                        <span>
+<div class="technology-tags">
+<span>HTML5</span>
+<span>CSS3</span>
+<span>JavaScript</span>
+<span>html5-qrcode</span>
+<span>CMYK Design System</span>
+</div>
+</div>
+<div class="connector">
+<span>
                             REST API / JSON /
                             Multipart FormData
                         </span>
-
-                        <svg viewBox="0 0 24 32"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="1.5"
-                             aria-hidden="true">
-
-                            <path d="M12 2v26"/>
-                            <path d="m6 22 6 6 6-6"/>
-                            <path d="m6 8 6-6 6 6"/>
-
-                        </svg>
-
-                    </div>
-
-                    <!-- LAYER 3 -->
-
-                    <div class="layer layer-cyan">
-
-                        <p class="layer-label">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 32">
+<path d="M12 2v26"></path>
+<path d="m6 22 6 6 6-6"></path>
+<path d="m6 8 6-6 6 6"></path>
+</svg>
+</div>
+<!-- LAYER 3 -->
+<div class="layer layer-cyan">
+<p class="layer-label">
                             LAYER 03 / APPLICATION
                         </p>
-
-                        <h3>Node.js + Express Server</h3>
-
-                        <p>
+<h3>Node.js + Express Server</h3>
+<p>
                             Processes requests, validates
                             user input, enforces permissions,
                             calculates prices, and manages
                             communication with the database
                             and external services.
                         </p>
-
-                        <div class="backend-grid">
-
-                            <div class="backend-component">
-
-                                <strong>
+<div class="backend-grid">
+<div class="backend-component">
+<strong>
                                     Authentication
                                 </strong>
-
-                                <p>
-                                    Session-based login,
-                                    logout and password
-                                    verification.
+<p>
+                                    bcryptjs password verification, session regeneration on login, and session destruction on logout.
                                 </p>
-
-                            </div>
-
-                            <div class="backend-component">
-
-                                <strong>
+</div>
+<div class="backend-component">
+<strong>
                                     Role Authorization
                                 </strong>
-
-                                <p>
+<p>
                                     Restricts access according
                                     to authenticated user roles.
                                 </p>
-
-                            </div>
-
-                            <div class="backend-component">
-
-                                <strong>
+</div>
+<div class="backend-component">
+<strong>
                                     Job Order Controller
                                 </strong>
-
-                                <p>
+<p>
                                     Creates, retrieves and
                                     manages print orders.
                                 </p>
-
-                            </div>
-
-                            <div class="backend-component">
-
-                                <strong>
+</div>
+<div class="backend-component">
+<strong>
                                     Pricing Service
                                 </strong>
-
-                                <p>
+<p>
                                     Calculates printing costs
                                     and binding charges.
                                 </p>
-
-                            </div>
-
-                            <div class="backend-component">
-
-                                <strong>
+</div>
+<div class="backend-component">
+<strong>
                                     File Upload
                                 </strong>
-
-                                <p>
+<p>
                                     Multer handles supported
                                     documents and file limits.
                                 </p>
-
-                            </div>
-
-                            <div class="backend-component">
-
-                                <strong>
+</div>
+<div class="backend-component">
+<strong>
                                     Payment Controller
                                 </strong>
-
-                                <p>
-                                    Checkout sessions,
-                                    webhooks, transaction
-                                    history and receipts.
+<p>
+                                    Hosted checkout creation and reuse, callback token and payment validation, transaction history and receipts.
                                 </p>
-
-                            </div>
-
-                            <div class="backend-component">
-
-                                <strong>
+</div>
+<div class="backend-component">
+<strong>
                                     Email Service
                                 </strong>
-
-                                <p>
-                                    Order and status-change
-                                    notifications.
-                                </p>
-
-                            </div>
-
-                            <div class="backend-component">
-
-                                <strong>
+<p>Nodemailer sends configured order and status-change notifications through Brevo SMTP.</p>
+</div>
+<div class="backend-component">
+<strong>
                                     System Middleware
                                 </strong>
-
-                                <p>
-                                    Request logging,
-                                    security headers,
-                                    and error handling.
+<p>
+                                    Request logging, Helmet headers, login and registration rate limiting, and error handling.
                                 </p>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <!-- DATABASE AND EXTERNAL SERVICES -->
-
-                    <svg class="branch-connector"
-                         viewBox="0 0 800 65"
-                         preserveAspectRatio="none"
-                         fill="none"
-                         aria-hidden="true">
-
-                        <path
-                            d="M400 0V24H195V62
-                               M400 24H605V62"
-                            stroke="#71717A"
-                            stroke-width="1.5"
-                        />
-
-                        <path
-                            d="m190 55 5 7 5-7
-                               m400 0 5 7 5-7"
-                            stroke="#71717A"
-                            stroke-width="1.5"
-                        />
-
-                    </svg>
-
-                    <div class="branch-grid">
-
-                        <!-- LAYER 4 -->
-
-                        <div class="layer layer-magenta">
-
-                            <p class="layer-label">
+</div>
+<div class="backend-component">
+<strong>Claim Verification</strong>
+<p>Checks claim codes, completed payment and Ready status before release.</p>
+</div>
+<div class="backend-component">
+<strong>Sales Analytics</strong>
+<p>Owner-only SQL aggregation of completed PHP payments by reporting period.</p>
+</div>
+</div>
+</div>
+<!-- DATABASE AND EXTERNAL SERVICES -->
+<svg aria-hidden="true" class="branch-connector" fill="none" preserveaspectratio="none" viewbox="0 0 800 65">
+<path d="M400 0V24H195V62
+                               M400 24H605V62" stroke="#71717A" stroke-width="1.5"></path>
+<path d="m190 55 5 7 5-7
+                               m400 0 5 7 5-7" stroke="#71717A" stroke-width="1.5"></path>
+</svg>
+<div class="branch-grid">
+<!-- LAYER 4 -->
+<div class="layer layer-magenta">
+<p class="layer-label">
                                 LAYER 04 / DATA STORAGE
                             </p>
-
-                            <h3>SQLite Database</h3>
-
-                            <p>
-                                Structured relational records
-                                managed through better-sqlite3.
+<h3>SQLite Database</h3>
+<p>
+                                Structured relational records managed through better-sqlite3, with WAL and foreign key enforcement.
                             </p>
-
-                            <div class="component-list">
-
-                                <div class="component-item">
-
-                                    <strong>users</strong>
-
-                                    <small>
+<div class="component-list">
+<div class="component-item">
+<strong>users</strong>
+<small>
                                         Accounts, password
                                         hashes and roles
                                     </small>
-
-                                </div>
-
-                                <div class="component-item">
-
-                                    <strong>job_orders</strong>
-
-                                    <small>
+</div>
+<div class="component-item">
+<strong>job_orders</strong>
+<small>
                                         Printing configuration,
                                         prices and status
                                     </small>
-
-                                </div>
-
-                                <div class="component-item">
-
-                                    <strong>status_logs</strong>
-
-                                    <small>
+</div>
+<div class="component-item">
+<strong>status_logs</strong>
+<small>
                                         Job status history
                                         and responsible users
                                     </small>
-
-                                </div>
-
-                                <div class="component-item">
-
-                                    <strong>
+</div>
+<div class="component-item">
+<strong>
                                         payment_transactions
                                     </strong>
-
-                                    <small>
-                                        Payment references,
-                                        amounts and statuses
+<small>
+                                        Payment references, amounts, statuses and paid_at dates for sales reporting
                                     </small>
-
-                                </div>
-
-                                <div class="component-item">
-
-                                    <strong>
+</div>
+<div class="component-item">
+<strong>
                                         Local File Storage
                                     </strong>
-
-                                    <small>
+<small>
                                         Uploaded PDF and
                                         image files
                                     </small>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <!-- LAYER 5 -->
-
-                        <div class="layer layer-yellow">
-
-                            <p class="layer-label">
+</div>
+</div>
+</div>
+<!-- LAYER 5 -->
+<div class="layer layer-yellow">
+<p class="layer-label">
                                 LAYER 05 / EXTERNAL SERVICES
                             </p>
-
-                            <h3>External Integrations</h3>
-
-                            <p>
+<h3>External Integrations</h3>
+<p>
                                 External services accessed
                                 through the application server.
                             </p>
-
-                            <div class="component-list">
-
-                                <div class="component-item">
-
-                                    <strong>
+<div class="component-list">
+<div class="component-item">
+<strong>
                                         goQR API
                                     </strong>
-
-                                    <small>
+<small>
                                         Generates job claim
                                         QR code images
                                     </small>
-
-                                    <span class="status implemented">
+<span class="status implemented">
                                         Implemented
                                     </span>
-
-                                </div>
-
-                                <div class="component-item">
-
-                                    <strong>
+</div>
+<div class="component-item">
+<strong>
                                         Xendit
                                     </strong>
-
-                                    <small>
+<small>
                                         Hosted checkout,
                                         payment sessions
                                         and webhook events
                                     </small>
-
-                                    <span class="status configuration">
+<span class="status configuration">
                                         Configuration Required
                                     </span>
-
-                                </div>
-
-                                <div class="component-item">
-
-                                    <strong>
-                                        SMTP / Nodemailer
-                                    </strong>
-
-                                    <small>
-                                        Email notifications
-                                        for orders and
-                                        production updates
-                                    </small>
-
-                                    <span class="status testing">
+</div>
+<div class="component-item">
+<strong>Brevo SMTP</strong>
+<small>External email delivery via the application-side Nodemailer library; configured order and production notifications.</small>
+<span class="status testing">
                                         Testing Required
                                     </span>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <p class="diagram-caption">
+</div>
+</div>
+</div>
+</div>
+<p class="diagram-caption">
 
                         Figure 1. TINTALA Layered
                         Client-Server Architecture
 
                     </p>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- USER ROLES -->
-
-        <section id="roles">
-
-            <div class="section-heading">
-
-                <span class="section-number">
-                    02 / ACCESS CONTROL
-                </span>
-
-                <h2>User roles and permissions</h2>
-
-                <p>
+</div>
+</div>
+</section>
+<!-- USER ROLES -->
+<section id="roles">
+<div class="section-heading">
+<span class="section-number">02 / ACCESS CONTROL</span>
+<h2>User roles and permissions</h2>
+<p>
                     Role-based access enforced by the
                     existing server middleware and controllers.
                 </p>
-
-            </div>
-
-            <div class="panel">
-
-                <div class="table-wrap">
-
-                    <table>
-
-                        <thead>
-
-                            <tr>
-                                <th>System Function</th>
-                                <th>Owner</th>
-                                <th>Staff</th>
-                                <th>Customer</th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            <tr>
-                                <td>Access dashboard</td>
-                                <td class="permission-yes">✓</td>
-                                <td class="permission-yes">✓</td>
-                                <td class="permission-yes">✓</td>
-                            </tr>
-
-                            <tr>
-                                <td>Create own print request</td>
-                                <td class="permission-no">—</td>
-                                <td class="permission-no">—</td>
-                                <td class="permission-yes">✓</td>
-                            </tr>
-
-                            <tr>
-                                <td>View job orders</td>
-                                <td>All</td>
-                                <td>All</td>
-                                <td>Own only</td>
-                            </tr>
-
-                            <tr>
-                                <td>View uploaded print files</td>
-                                <td>All</td>
-                                <td>All</td>
-                                <td>Own only</td>
-                            </tr>
-
-                            <tr>
-                                <td>Update production status</td>
-                                <td class="permission-yes">✓</td>
-                                <td class="permission-yes">✓</td>
-                                <td class="permission-no">—</td>
-                            </tr>
-
-                            <tr>
-                                <td>Delete job orders</td>
-                                <td class="permission-yes">✓</td>
-                                <td class="permission-no">—</td>
-                                <td class="permission-no">—</td>
-                            </tr>
-
-                            <tr>
-                                <td>Initiate own payment</td>
-                                <td class="permission-no">—</td>
-                                <td class="permission-no">—</td>
-                                <td class="permission-yes">✓</td>
-                            </tr>
-
-                            <tr>
-                                <td>View payment history</td>
-                                <td>All</td>
-                                <td>All</td>
-                                <td>Own only</td>
-                            </tr>
-
-                            <tr>
-                                <td>Access daily sales API</td>
-                                <td class="permission-yes">✓</td>
-                                <td class="permission-yes">✓</td>
-                                <td class="permission-no">—</td>
-                            </tr>
-
-                            <tr>
-                                <td>Generate claim QR code</td>
-                                <td class="permission-yes">✓</td>
-                                <td class="permission-yes">✓</td>
-                                <td>Own only</td>
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-                <p style="color:#62626B;font-size:11px">
+</div>
+<div class="panel">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>System Function</th>
+<th>Owner</th>
+<th>Staff</th>
+<th>Customer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Access dashboard</td>
+<td class="permission-yes">✓</td>
+<td class="permission-yes">✓</td>
+<td class="permission-yes">✓</td>
+</tr>
+<tr>
+<td>Create own print request</td>
+<td class="permission-no">—</td>
+<td class="permission-no">—</td>
+<td class="permission-yes">✓</td>
+</tr>
+<tr>
+<td>View job orders</td>
+<td>All</td>
+<td>All</td>
+<td>Own only</td>
+</tr>
+<tr>
+<td>View uploaded print files</td>
+<td>All</td>
+<td>All</td>
+<td>Own only</td>
+</tr>
+<tr>
+<td>Update production status</td>
+<td class="permission-yes">✓</td>
+<td class="permission-yes">✓</td>
+<td class="permission-no">—</td>
+</tr>
+<tr>
+<td>Delete eligible unpaid job orders</td>
+<td class="permission-yes">✓</td>
+<td class="permission-no">—</td>
+<td class="permission-no">—</td>
+</tr>
+<tr>
+<td>Initiate own payment</td>
+<td class="permission-no">—</td>
+<td class="permission-no">—</td>
+<td class="permission-yes">✓</td>
+</tr>
+<tr>
+<td>View payment history</td>
+<td>All</td>
+<td>All</td>
+<td>Own only</td>
+</tr>
+<tr>
+<td>Access daily sales API</td>
+<td class="permission-yes">✓</td>
+<td class="permission-yes">✓</td>
+<td class="permission-no">—</td>
+</tr>
+<tr>
+<td>Generate claim QR code</td>
+<td class="permission-yes">✓</td>
+<td class="permission-yes">✓</td>
+<td>Own, paid and Ready only</td> </tr> <tr><td>Cancel job orders</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>Verify claim codes</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>Release paid and Ready orders</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>Advanced sales reports</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>View payment receipts</td><td>All completed</td><td>All completed</td><td>Own completed</td></tr>
+</tbody>
+</table>
+</div>
+<p style="color:#62626B;font-size:11px">
 
                     The matrix describes existing
                     API permissions and primary UI workflows.
@@ -1881,216 +1611,135 @@
                     alone does not enforce authorization.
 
                 </p>
-
-            </div>
-
-        </section>
-
-        <!-- TECHNOLOGY STACK -->
-
-        <section id="technologies">
-
-            <div class="section-heading">
-
-                <span class="section-number">
-                    03 / TECHNOLOGIES
-                </span>
-
-                <h2>Technology stack</h2>
-
-                <p>
+</div>
+</section>
+<!-- TECHNOLOGY STACK -->
+<section id="technologies">
+<div class="section-heading">
+<span class="section-number">03 / TECHNOLOGIES</span>
+<h2>Technology stack</h2>
+<p>
                     Technologies used in the current
                     system implementation.
                 </p>
-
-            </div>
-
-            <div class="stack-grid">
-
-                <article class="stack-card">
-
-                    <h3>HTML, CSS &amp; JavaScript</h3>
-
-                    <p>
+</div>
+<div class="stack-grid">
+<article class="stack-card">
+<h3>HTML, CSS &amp; JavaScript</h3>
+<p>
                         Responsive interfaces, dynamic
                         dashboard content, navigation,
                         form handling and price estimation.
                     </p>
-
-                </article>
-
-                <article class="stack-card">
-
-                    <h3>Node.js</h3>
-
-                    <p>
+</article>
+<article class="stack-card">
+<h3>Node.js</h3>
+<p>
                         JavaScript runtime environment
                         for the application server.
                     </p>
-
-                </article>
-
-                <article class="stack-card">
-
-                    <h3>Express.js</h3>
-
-                    <p>
+</article>
+<article class="stack-card">
+<h3>Express.js</h3>
+<p>
                         HTTP routing, REST API endpoints,
                         middleware and static file delivery.
                     </p>
-
-                </article>
-
-                <article class="stack-card">
-
-                    <h3>SQLite</h3>
-
-                    <p>
+</article>
+<article class="stack-card">
+<h3>SQLite</h3>
+<p>
                         Relational database for accounts,
                         orders, logs and transactions.
                     </p>
-
-                </article>
-
-                <article class="stack-card">
-
-                    <h3>Express Session</h3>
-
-                    <p>
+</article>
+<article class="stack-card">
+<h3>Express Session</h3>
+<p>
                         Session-based authentication
                         and authenticated user context.
                     </p>
-
-                </article>
-
-                <article class="stack-card">
-
-                    <h3>bcryptjs</h3>
-
-                    <p>
+</article>
+<article class="stack-card">
+<h3>bcryptjs</h3>
+<p>
                         Password hashing and password
                         verification during login.
                     </p>
-
-                </article>
-
-                <article class="stack-card">
-
-                    <h3>Multer</h3>
-
-                    <p>
+</article>
+<article class="stack-card">
+<h3>Multer</h3>
+<p>
                         Multipart file upload handling,
                         file type and size validation.
                     </p>
-
-                </article>
-
-                <article class="stack-card">
-
-                    <h3>Xendit &amp; goQR</h3>
-
-                    <p>
-                        Payment session integration
-                        and QR code generation.
-                    </p>
-
-                </article>
-
-                <article class="stack-card">
-
-                    <h3>Nodemailer</h3>
-
-                    <p>
-                        SMTP-based email notifications
-                        for job orders and status updates.
-                    </p>
-
-                </article>
-
-            </div>
-
-        </section>
-
-        <!-- RUNTIME FLOWS -->
-
-        <section id="runtime">
-
-            <div class="section-heading">
-
-                <span class="section-number">
-                    04 / DATA AND REQUEST FLOW
-                </span>
-
-                <h2>System runtime flows</h2>
-
-                <p>
+</article>
+<article class="stack-card"><h3>Xendit</h3><p>Hosted checkout, test-mode payment sessions, and webhook verification.</p></article><article class="stack-card"><h3>goQR API</h3><p>External QR image generation for customer claim codes and order collection.</p></article>
+<article class="stack-card">
+<h3>Nodemailer</h3>
+<p>Node.js email library that sends configured order and production status notifications through SMTP.</p>
+</article><article class="stack-card"><h3>Brevo</h3><p>External SMTP email delivery provider for customer notifications and ready-for-pickup alerts.</p></article>
+<article class="stack-card"><h3>Helmet &amp; express-rate-limit</h3><p>Security headers and rate limits for login and registration.</p></article>
+<article class="stack-card"><h3>html5-qrcode</h3><p>Browser-based QR scanning and image decoding, with manual claim entry available.</p></article>
+<article class="stack-card"><h3>SQL Descriptive Analytics</h3><p>SUM, COUNT, GROUP BY and Philippine-time date filtering; custom HTML/CSS/JavaScript charts.</p></article>
+<article class="stack-card"><h3>node:test</h3><p>Built-in test runner, strict assertions and mocked external API requests.</p></article>
+</div>
+</section>
+<!-- RUNTIME FLOWS -->
+<section id="runtime">
+<div class="section-heading">
+<span class="section-number">04 / DATA AND REQUEST FLOW</span>
+<h2>System runtime flows</h2>
+<p>
                     Step-by-step communication between
                     users, the server and system services.
                 </p>
-
-            </div>
-
-            <div class="flow-grid">
-
-                <!-- FLOW 1 -->
-
-                <article class="flow-card">
-
-                    <h3>Customer submits a print job</h3>
-
-                    <ol class="flow-list">
-
-                        <li>
-
-                            <strong>Authentication</strong>
+</div>
+<div class="flow-grid">
+<!-- FLOW 1 -->
+<article class="flow-card">
+<h3>Customer submits a print job</h3>
+<ol class="flow-list">
+<li>
+<strong>Authentication</strong>
 
                             Customer signs in using
                             <code>POST /api/auth/login</code>.
 
                         </li>
-
-                        <li>
-
-                            <strong>Printing configuration</strong>
+<li>
+<strong>Printing configuration</strong>
 
                             Customer selects a document,
                             paper size, print type,
                             pages, copies and binding.
 
                         </li>
-
-                        <li>
-
-                            <strong>Submit request</strong>
+<li>
+<strong>Submit request</strong>
 
                             The frontend sends multipart
                             form data through
                             <code>POST /api/orders</code>.
 
                         </li>
-
-                        <li>
-
-                            <strong>Validate and calculate</strong>
+<li>
+<strong>Validate and calculate</strong>
 
                             Server validates the request,
                             handles file storage and
                             calculates the final price.
 
                         </li>
-
-                        <li>
-
-                            <strong>Save records</strong>
+<li>
+<strong>Save records</strong>
 
                             SQLite stores the order and
                             its initial status log.
 
                         </li>
-
-                        <li>
-
-                            <strong>Return confirmation</strong>
+<li>
+<strong>Return confirmation</strong>
 
                             Server returns the job code
                             and computed total. Email
@@ -2098,70 +1747,50 @@
                             when enabled.
 
                         </li>
-
-                    </ol>
-
-                </article>
-
-                <!-- FLOW 2 -->
-
-                <article class="flow-card">
-
-                    <h3>Customer payment</h3>
-
-                    <ol class="flow-list">
-
-                        <li>
-
-                            <strong>Select unpaid order</strong>
+</ol>
+</article>
+<!-- FLOW 2 -->
+<article class="flow-card">
+<h3>Customer payment</h3>
+<ol class="flow-list">
+<li>
+<strong>Select unpaid order</strong>
 
                             Customer chooses an eligible
                             job order for payment.
 
                         </li>
+<li>
+<strong>Create checkout</strong>
 
-                        <li>
-
-                            <strong>Create checkout</strong>
-
-                            The server calls Xendit through
+                            The browser requests server-calculated checkout through
 
                             <code>
                                 POST /api/orders/:id/payment-session
                             </code>.
 
                         </li>
-
-                        <li>
-
-                            <strong>Hosted checkout</strong>
+<li>
+<strong>Hosted checkout</strong>
 
                             Customer is redirected to
                             the generated payment URL.
 
                         </li>
+<li>
+<strong>Webhook verification</strong>
 
-                        <li>
-
-                            <strong>Webhook verification</strong>
-
-                            Xendit sends payment information
-                            to the server webhook endpoint.
+                            Xendit sends events to the webhook endpoint. The server verifies the callback token, reference, session ID, amount and currency.
 
                         </li>
+<li>
+<strong>Transaction update</strong>
 
-                        <li>
-
-                            <strong>Transaction update</strong>
-
-                            Verified completion updates
-                            payment_transactions.
+                            Verified completion updates payment_transactions. Duplicate completed events do not overwrite payment records; expiry is recorded separately.
 
                         </li>
-
-                        <li>
-
-                            <strong>Payment receipt</strong>
+<li>
+<strong>Payment receipt</strong>
 
                             A completed transaction can
                             generate a receipt through
@@ -2171,40 +1800,28 @@
                             </code>.
 
                         </li>
-
-                    </ol>
-
-                </article>
-
-                <!-- FLOW 3 -->
-
-                <article class="flow-card">
-
-                    <h3>Staff manages production</h3>
-
-                    <ol class="flow-list">
-
-                        <li>
-
-                            <strong>Staff authentication</strong>
+</ol>
+</article>
+<!-- FLOW 3 -->
+<article class="flow-card">
+<h3>Staff manages production</h3>
+<ol class="flow-list">
+<li>
+<strong>Staff authentication</strong>
 
                             Staff signs in and receives
                             an authenticated session.
 
                         </li>
-
-                        <li>
-
-                            <strong>Load job orders</strong>
+<li>
+<strong>Load job orders</strong>
 
                             The dashboard retrieves
                             accessible order records.
 
                         </li>
-
-                        <li>
-
-                            <strong>Update production status</strong>
+<li>
+<strong>Update production status</strong>
 
                             The frontend sends
 
@@ -2213,226 +1830,190 @@
                             </code>.
 
                         </li>
-
-                        <li>
-
-                            <strong>Validate permission</strong>
+<li>
+<strong>Validate permission</strong>
 
                             Middleware checks whether the
                             user is an owner or staff member.
 
                         </li>
-
-                        <li>
-
-                            <strong>Record changes</strong>
+<li>
+<strong>Record changes</strong>
 
                             The controller updates
                             job_orders and writes
                             a status_logs record.
 
                         </li>
-
-                        <li>
-
-                            <strong>Refresh dashboard</strong>
+<li>
+<strong>Refresh dashboard</strong>
 
                             The updated status appears.
                             Notifications are attempted
                             when enabled.
 
                         </li>
-
-                    </ol>
-
-                </article>
-
-                <!-- FLOW 4 -->
-
-                <article class="flow-card">
-
-                    <h3>Owner monitors operations</h3>
-
-                    <ol class="flow-list">
-
-                        <li>
-
-                            <strong>Owner authentication</strong>
+</ol>
+</article>
+<!-- FLOW 4 -->
+<article class="flow-card">
+<h3>Owner monitors operations</h3>
+<ol class="flow-list">
+<li>
+<strong>Owner authentication</strong>
 
                             The owner accesses the
                             authorized management workspace.
 
                         </li>
-
-                        <li>
-
-                            <strong>Retrieve orders</strong>
+<li>
+<strong>Retrieve orders</strong>
 
                             The server returns accessible
                             job records and payment details.
 
                         </li>
-
-                        <li>
-
-                            <strong>Retrieve daily sales</strong>
+<li>
+<strong>Retrieve sales reports</strong>
 
                             The application requests
 
                             <code>
-                                GET /api/reports/daily-sales
+                                GET /api/reports/sales
                             </code>.
 
                         </li>
+<li>
+<strong>Process records</strong>
 
-                        <li>
-
-                            <strong>Process records</strong>
-
-                            The backend queries and
-                            summarizes stored information.
+                            The backend aggregates completed PHP payments using paid_at in Philippine time, with daily, weekly, monthly, yearly and all-time filters.
 
                         </li>
+<li>
+<strong>Display shop overview</strong>
 
-                        <li>
-
-                            <strong>Display shop overview</strong>
-
-                            The dashboard presents
-                            operational statistics
-                            and available reports.
+                            The Owner dashboard displays revenue, paid orders, transaction counts, average payment, charts and up to 100 recent matching transactions.
 
                         </li>
-
-                    </ol>
-
-                </article>
-
-            </div>
-
-        </section>
-
-        <!-- DEPLOYMENT -->
-
-        <section id="deployment">
-
-            <div class="section-heading">
-
-                <span class="section-number">
-                    05 / BUILD AND DEPLOYMENT
-                </span>
-
-                <h2>Development pipeline</h2>
-
-                <p>
+</ol>
+</article>
+<article class="flow-card"><h3>QR claim verification</h3><ol class="flow-list"><li><strong>Customer retrieves QR</strong>Only the owning customer with a completed payment and Ready order can request the claim image.</li><li><strong>Owner or staff verifies code</strong>Scan using camera or image upload, or enter the code manually in Claim Verification.</li><li><strong>Check eligibility</strong>GET /api/claims/:code returns claim information and eligibility.</li><li><strong>Release order</strong>PUT /api/orders/:id/status validates paid and Ready status and records release.</li><li><strong>Prevent repeat release</strong>Released and cancelled orders cannot be reopened.</li></ol></article>
+<article class="flow-card"><h3>Historical sales analytics</h3><ol class="flow-list"><li><strong>Select period and date</strong>Owner selects Daily, Weekly, Monthly, Yearly or All-Time.</li><li><strong>Authorize request</strong>GET /api/reports/sales checks Owner permissions and validates the query.</li><li><strong>Aggregate payments</strong>SQLite filters completed PHP payments with nonempty payment IDs and valid paid_at dates.</li><li><strong>Group by time</strong>Hourly for daily, daily for weekly/monthly, monthly for yearly/all-time; Philippine time.</li><li><strong>Render report</strong>Custom JavaScript charts and transaction history; demo revenue is not net profit.</li></ol></article>
+</div>
+</section>
+<section id="database">
+<div class="section-heading"><span class="section-number">05 / RELATIONAL DATA</span><h2>Database relationships</h2><p>Four application tables with primary and foreign keys.</p></div>
+<div class="blueprint">
+<div class="backend-grid">
+<div class="layer layer-cyan"><h3>users</h3><p><b>PK:</b> id</p><p>name, email (unique), password_hash, role, created_at</p></div>
+<div class="layer layer-magenta"><h3>job_orders</h3><p><b>PK:</b> id</p><p><b>FK:</b> customer_id, created_by → users.id</p><p>job_code (unique), title, file_name, file_path, paper_size, color_type, pages, copies, binding, unit_price, total_price, status, notes, created_at, updated_at</p></div>
+<div class="layer layer-yellow"><h3>status_logs</h3><p><b>PK:</b> id</p><p><b>FK:</b> job_order_id → job_orders.id; changed_by → users.id</p><p>old_status, new_status, note, created_at</p></div>
+<div class="layer"><h3>payment_transactions</h3><p><b>PK:</b> id</p><p><b>FK:</b> job_order_id → job_orders.id (ON DELETE CASCADE)</p><p>reference_id (unique), session_id (unique), payment_id, payment_link_url, amount, currency, status, created_at, updated_at, paid_at</p></div>
+</div>
+<div class="table-wrap" style="margin-top:24px"><table><thead><tr><th>Parent</th><th>Relationship</th><th>Child</th></tr></thead><tbody>
+<tr><td>users</td><td>1 to many (owns)</td><td>job_orders.customer_id</td></tr>
+<tr><td>users</td><td>1 to many (creates)</td><td>job_orders.created_by</td></tr>
+<tr><td>users</td><td>1 to many (changes)</td><td>status_logs.changed_by</td></tr>
+<tr><td>job_orders</td><td>1 to many</td><td>status_logs.job_order_id</td></tr>
+<tr><td>job_orders</td><td>1 to many</td><td>payment_transactions.job_order_id</td></tr>
+</tbody></table></div>
+<p class="diagram-caption">Figure 2. Relational schema and cardinalities. Sales reports are derived from payment records; no separate analytics table is required.</p>
+</div>
+</section>
+<section id="email-integration">
+<div class="section-heading"><span class="section-number">06 / EMAIL INTEGRATION</span><h2>Brevo email integration</h2><p>Application-side email processing and external SMTP delivery.</p></div>
+<div class="flow-grid">
+<article class="flow-card"><h3>Email notification workflow</h3><ol class="flow-list">
+<li><strong>System event</strong>A new order or relevant production status update triggers the notification logic.</li>
+<li><strong>Email service</strong><code>src/services/emailService.js</code> prepares the configured message and recipient.</li>
+<li><strong>Nodemailer</strong>The Node.js library connects to the configured Brevo SMTP relay.</li>
+<li><strong>Brevo SMTP</strong>The external provider processes the outgoing email for delivery to the recipient.</li>
+<li><strong>Recipient inbox</strong>Delivery must be confirmed separately by checking the inbox.</li>
+</ol></article>
+<article class="flow-card"><h3>Configuration and verification</h3><ol class="flow-list">
+<li><strong>Enable notifications</strong>Configure <code>EMAIL_ENABLED</code> and the verified sender address.</li>
+<li><strong>SMTP settings</strong>Configure <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code> and <code>SMTP_KEY</code> privately.</li>
+<li><strong>Test delivery</strong>Run <code>npm run test:email</code> using the configured test recipient.</li>
+<li><strong>Verification status</strong>Integration is implemented; final end-to-end delivery and hosted SMTP connectivity require separate verification.</li>
+</ol></article></div></section><section id="verification">
+<div class="section-heading"><span class="section-number">07 / VERIFICATION</span><h2>Testing and database integrity</h2><p>Recorded local results on December 8, 2026.</p></div>
+<div class="stack-grid">
+<article class="stack-card"><h3>90 / 90 passed</h3><p>Automated tests covering pricing, API behavior, QR, payment mocks, webhook processing and sales reports. Zero failures.</p></article>
+<article class="stack-card"><h3>Integrity: OK</h3><p>SQLite integrity_check returned ok; foreign_key_check returned no violations.</p></article>
+<article class="stack-card"><h3>126 records retained</h3><p>Record counts matched before and after local server restart: 65 users, 34 orders, 8 payments and 19 status logs.</p></article>
+</div>
+<p class="diagram-caption">Run npm test to reproduce the automated suite. Evidence: docs/test-results.txt and docs/screenshots/test-results.png. Browser behavior, external payment and email delivery, and hosted storage require separate verification.</p>
+</section>
+<!-- DEPLOYMENT -->
+<section id="deployment">
+<div class="section-heading">
+<span class="section-number">08 / BUILD AND DEPLOYMENT</span>
+<h2>Development pipeline</h2>
+<p>
                     Current local development setup
                     and planned production deployment.
                 </p>
-
-            </div>
-
-            <div class="pipeline">
-
-                <article class="pipeline-step">
-
-                    <span class="pipeline-number">01</span>
-
-                    <h3>Local Development</h3>
-
-                    <p>
-                        Run the application locally
-                        using <code>npm run dev</code>.
+</div>
+<div class="pipeline">
+<article class="pipeline-step">
+<span class="pipeline-number">01</span>
+<h3>Local Development</h3>
+<p>
+                        Run locally using <code>npm run dev</code> and verify with <code>npm test</code>.
                     </p>
-
-                    <span class="status implemented">
+<span class="status implemented">
                         Implemented
                     </span>
-
-                </article>
-
-                <article class="pipeline-step">
-
-                    <span class="pipeline-number">02</span>
-
-                    <h3>GitHub</h3>
-
-                    <p>
+</article>
+<article class="pipeline-step">
+<span class="pipeline-number">02</span>
+<h3>GitHub</h3>
+<p>
                         Group-managed repository,
                         feature branches and code review.
                     </p>
-
-                    <span class="status implemented">
+<span class="status implemented">
                         Repository Exists
                     </span>
-
-                </article>
-
-                <article class="pipeline-step">
-
-                    <span class="pipeline-number">03</span>
-
-                    <h3>Render</h3>
-
-                    <p>
-                        Planned application hosting
-                        with environment variables
-                        and persistent storage.
+</article>
+<article class="pipeline-step">
+<span class="pipeline-number">03</span>
+<h3>Render</h3>
+<p>
+                        Planned academic hosting with private environment variables, test-mode payments and storage configuration. Ephemeral storage may reset on redeployment.
                     </p>
-
-                    <span class="status planned">
+<span class="status planned">
                         Deployment Pending
                     </span>
-
-                </article>
-
-                <article class="pipeline-step">
-
-                    <span class="pipeline-number">04</span>
-
-                    <h3>Production URL</h3>
-
-                    <p>
+</article>
+<article class="pipeline-step">
+<span class="pipeline-number">04</span>
+<h3>Public Demo URL</h3>
+<p>
                         HTTPS access, payment callback
                         configuration and final
                         deployment verification.
                     </p>
-
-                    <span class="status testing">
+<span class="status testing">
                         Verification Required
                     </span>
-
-                </article>
-
-            </div>
-
-        </section>
-
-        <!-- LIMITATIONS -->
-
-        <section id="limitations">
-
-            <div class="section-heading">
-
-                <span class="section-number">
-                    06 / IMPLEMENTATION STATUS
-                </span>
-
-                <h2>Current limitations</h2>
-
-                <p>
+</article>
+</div>
+</section>
+<!-- LIMITATIONS -->
+<section id="limitations">
+<div class="section-heading">
+<span class="section-number">09 / IMPLEMENTATION STATUS</span>
+<h2>Current limitations</h2>
+<p>
                     Implemented features and remaining
                     configuration requirements.
                 </p>
-
-            </div>
-
-            <div class="limitations">
-
-                <h3>Development notes</h3>
-
-                <ul>
-
-                    <li>
+</div>
+<div class="limitations">
+<h3>Development notes</h3>
+<ul>
+<li>
 
                         The application currently uses
                         local SQLite storage. Persistent
@@ -2440,25 +2021,19 @@
                         require deployment configuration.
 
                     </li>
+<li>
 
-                    <li>
-
-                        Xendit payment integration is
-                        implemented, but the HTTPS
-                        application base URL and end-to-end
-                        payment verification are required.
+                        Xendit is intended for test-mode payments. HTTPS configuration and final end-to-end sandbox verification are required.
 
                     </li>
-
-                    <li>
+<li>
 
                         Email notifications depend on
                         valid SMTP credentials and
                         email service configuration.
 
                     </li>
-
-                    <li>
+<li>
 
                         The frontend pricing calculator
                         provides an estimate. The backend
@@ -2466,8 +2041,7 @@
                         of final order pricing.
 
                     </li>
-
-                    <li>
+<li>
 
                         Payment status and production
                         status are separate records.
@@ -2476,61 +2050,45 @@
                         as released.
 
                     </li>
-
-                    <li>
+<li>
 
                         Production deployment and a
                         publicly accessible live URL
                         have not yet been verified.
 
                     </li>
+<li>
 
-                    <li>
-
-                        Demonstration records are
-                        intended for development and
-                        system testing.
+                        Demonstration records and test-mode payments are not real financial transactions. Sales reports measure recorded revenue, not net profit.
 
                     </li>
-
-                </ul>
-
-            </div>
-
-        </section>
-
-    </main>
-
-    <!-- FOOTER -->
-
-    <footer class="footer">
-
-        <strong>TINTALA.</strong>
-
-        <p>
+<li>The default session store and rate limits are memory-based. Dedicated CSRF protection and Content Security Policy are not enabled in the current implementation.</li>
+<li>Automatic demo seeding can recreate fictional records on an empty database, but does not recover lost data. Durable storage and backups are needed for production.</li>
+<li>Full payment reconciliation, refund management and concurrent payment recovery are outside the verified scope.</li>
+<li>Automated tests do not constitute a full security audit or guarantee external service availability.</li>
+</ul>
+</div>
+</section>
+</main>
+<!-- FOOTER -->
+<footer class="footer">
+<strong>TINTALA.</strong>
+<p>
             Print Shop Job Order &amp; Pricing System
         </p>
-
-        <div class="footer-swatches" aria-hidden="true">
-
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-
-        </div>
-
-        <p>
+<div aria-hidden="true" class="footer-swatches">
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+</div>
+<p>
             CS-14 · ELEC3 Case Study Project
         </p>
-
-        <p>
-            &copy; 2026 TINTALA.
+<p>
+            © 2026 TINTALA.
             Order. Print. Collect.
         </p>
-
-    </footer>
-
+</footer>
 </body>
-
 </html>

@@ -47,6 +47,11 @@
 
     const icons = {
 
+        claim: `
+    <path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/>
+    <path d="M7 12h10"/>
+`,
+
         overview: `
             <rect x="3" y="3" width="7" height="7" rx="1"/>
             <rect x="14" y="3" width="7" height="7" rx="1"/>
@@ -69,10 +74,17 @@
             <path d="m8 12 3 3 5-6"/>
         `,
 
-        payments: `
-            <rect x="3" y="5" width="18" height="14" rx="2"/>
-            <path d="M3 10h18M7 15h3"/>
-        `
+      payments: `
+    <rect x="3" y="5" width="18" height="14" rx="2"/>
+    <path d="M3 10h18M7 15h3"/>
+`,
+
+sales: `
+    <path d="M3 3v18h18"/>
+    <rect x="7" y="12" width="3" height="6" rx=".5"/>
+    <rect x="12" y="8" width="3" height="10" rx=".5"/>
+    <rect x="17" y="4" width="3" height="14" rx=".5"/>
+`
     };
 
     function icon(name) {
@@ -215,9 +227,17 @@
                 'payment history'
             ]),
 
-            customerOverview: app.querySelector(
-                '#customerOverview'
-            )
+           customerOverview: app.querySelector(
+    '#customerOverview'
+),
+
+sales: app.querySelector(
+    '#salesReportsPanel'
+),
+
+claim: app.querySelector(
+    '#claimVerificationPanel'
+)
         };
     }
 
@@ -329,12 +349,14 @@
 
     const viewLabels = {
 
-        overview: 'Overview',
-        create: 'New Print Job',
-        orders: 'Job Orders',
-        paid: 'Paid Orders',
-        payments: 'Payment History'
-    };
+    overview: 'Overview',
+    create: 'New Print Job',
+    orders: 'Job Orders',
+    paid: 'Paid Orders',
+    payments: 'Payment History',
+    sales: 'Sales Reports',
+    claim: 'Claim Verification'
+};
 
     function updateActiveMenu() {
 
@@ -414,6 +436,18 @@
                 activeView !== 'payments';
         }
 
+        if (modules.sales) {
+    modules.sales.hidden =
+        activeView !== 'sales' ||
+        userRole !== 'owner';
+}
+
+if (modules.claim) {
+    modules.claim.hidden =
+        activeView !== 'claim' ||
+        !['owner', 'staff'].includes(userRole);
+}
+
         if (modules.form) {
             modules.form.hidden =
                 activeView !== 'create';
@@ -459,7 +493,17 @@
 
             paid: Boolean(modules.paid),
 
-            payments: Boolean(modules.payments)
+            payments: Boolean(modules.payments),
+
+sales: (
+    userRole === 'owner' &&
+    Boolean(modules.sales)
+),
+
+claim: (
+    ['owner', 'staff'].includes(userRole) &&
+    Boolean(modules.claim)
+)
         };
 
         if (!available[view]) return;
@@ -482,12 +526,16 @@
 
         applyView();
 
-        closeSidebar();
+if (view === 'sales') {
+    window.TintalaSales?.refresh(modules.sales);
+}
 
-        window.scrollTo({
-            top: 0,
-            behavior: 'auto'
-        });
+closeSidebar();
+
+window.scrollTo({
+    top: 0,
+    behavior: 'auto'
+});
     }
 
     /* =====================================
@@ -579,6 +627,17 @@
             });
         }
 
+        if (
+    ['owner', 'staff'].includes(userRole) &&
+    modules.claim
+) {
+    items.push({
+        view: 'claim',
+        label: 'Claim Verification'
+    });
+}
+
+
         if (modules.payments) {
 
             items.push({
@@ -588,6 +647,16 @@
                 label: 'Payment History'
             });
         }
+
+        if (userRole === 'owner' && modules.sales) {
+
+    items.push({
+
+        view: 'sales',
+
+        label: 'Sales Reports'
+    });
+}
 
         workspaceNav.replaceChildren();
 
@@ -774,11 +843,38 @@ if (systemSection) {
 
         if (!heading) return;
 
-        if (!setupAccount()) return;
+       if (!setupAccount()) return;
 
-        createCustomerOverview();
+createCustomerOverview();
 
-        const modules = getModules();
+// Initialize Sales Reports for Owner accounts only.
+if (userRole === 'owner') {
+
+    const existingSalesPanel = app.querySelector(
+        '#salesReportsPanel'
+    );
+
+    const salesPanel = window.TintalaSales?.mount(app);
+
+    if (
+        !existingSalesPanel &&
+        salesPanel &&
+        activeView === 'sales'
+    ) {
+        window.TintalaSales?.refresh(salesPanel);
+    }
+
+} else {
+
+    app.querySelector('#salesReportsPanel')?.remove();
+
+    if (activeView === 'sales') {
+        activeView = 'overview';
+    }
+
+}
+
+const modules = getModules();
 
         /*
          * After successful order submission,

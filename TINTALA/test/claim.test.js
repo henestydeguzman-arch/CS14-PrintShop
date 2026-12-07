@@ -811,3 +811,836 @@ test(
 
   }
 );
+
+
+// ==========================================
+// ADDITIONAL BUSINESS LOGIC TESTS
+// ==========================================
+
+test('BL-01: Owner can delete an unpaid pending order', async () => {
+
+  const order = createOrder(
+    'TN-TEST-DELETE-UNPAID',
+    'Pending',
+    false
+  );
+
+  const response = await fetch(
+    `${baseUrl}/api/orders/${order.id}`,
+    {
+      method: 'DELETE',
+      headers: { Cookie: ownerCookie }
+    }
+  );
+
+  assert.ok([200, 204].includes(response.status));
+
+  const savedOrder = db.prepare(`
+    SELECT id FROM job_orders WHERE id = ?
+  `).get(order.id);
+
+  assert.equal(savedOrder, undefined);
+
+});
+
+test('BL-02: Owner cannot delete a paid order', async () => {
+
+  const order = createOrder(
+    'TN-TEST-DELETE-PAID',
+    'Pending',
+    true
+  );
+
+  const response = await fetch(
+    `${baseUrl}/api/orders/${order.id}`,
+    {
+      method: 'DELETE',
+      headers: { Cookie: ownerCookie }
+    }
+  );
+
+  assert.equal(response.status, 409);
+
+  assert.ok(
+    db.prepare(`
+      SELECT id FROM job_orders WHERE id = ?
+    `).get(order.id)
+  );
+
+});
+
+test('BL-03: Staff cannot delete job orders', async () => {
+
+  const order = createOrder(
+    'TN-TEST-STAFF-DELETE',
+    'Pending',
+    false
+  );
+
+  const response = await fetch(
+    `${baseUrl}/api/orders/${order.id}`,
+    {
+      method: 'DELETE',
+      headers: { Cookie: staffCookie }
+    }
+  );
+
+  assert.equal(response.status, 403);
+
+});
+
+test('BL-04: Customer cannot delete job orders', async () => {
+
+  const order = createOrder(
+    'TN-TEST-CUSTOMER-DELETE',
+    'Pending',
+    false
+  );
+
+  const response = await fetch(
+    `${baseUrl}/api/orders/${order.id}`,
+    {
+      method: 'DELETE',
+      headers: { Cookie: customerCookie }
+    }
+  );
+
+  assert.equal(response.status, 403);
+
+});
+
+test('BL-05: Staff cannot cancel job orders', async () => {
+
+  const order = createOrder(
+    'TN-TEST-STAFF-CANCEL',
+    'Pending',
+    false
+  );
+
+  const response = await changeStatus(
+    order.id,
+    'Cancelled',
+    staffCookie
+  );
+
+  assert.equal(response.status, 403);
+
+});
+
+test('BL-06: Staff can update printing progress', async () => {
+
+  const order = createOrder(
+    'TN-TEST-STAFF-PROGRESS',
+    'Pending',
+    false
+  );
+
+  const response = await changeStatus(
+    order.id,
+    'Processing',
+    staffCookie
+  );
+
+  assert.equal(response.status, 200);
+
+  const savedOrder = db.prepare(`
+    SELECT status FROM job_orders WHERE id = ?
+  `).get(order.id);
+
+  assert.equal(savedOrder.status, 'Processing');
+
+});
+
+test('BL-07: Owner can cancel an unpaid order', async () => {
+
+  const order = createOrder(
+    'TN-TEST-OWNER-CANCEL',
+    'Pending',
+    false
+  );
+
+  const response = await changeStatus(
+    order.id,
+    'Cancelled',
+    ownerCookie
+  );
+
+  assert.equal(response.status, 200);
+
+  const savedOrder = db.prepare(`
+    SELECT status FROM job_orders WHERE id = ?
+  `).get(order.id);
+
+  assert.equal(savedOrder.status, 'Cancelled');
+
+});
+
+test('BL-08: Cancelled orders cannot be reopened', async () => {
+
+  const order = createOrder(
+    'TN-TEST-REOPEN',
+    'Cancelled',
+    false
+  );
+
+  const response = await changeStatus(
+    order.id,
+    'Pending',
+    ownerCookie
+  );
+
+  assert.equal(response.status, 409);
+
+});
+
+test('BL-09: Daily sales excludes unpaid orders', async () => {
+
+  const beforeResponse = await fetch(
+    `${baseUrl}/api/reports/daily-sales`,
+    {
+      headers: { Cookie: ownerCookie }
+    }
+  );
+
+  assert.equal(beforeResponse.status, 200);
+
+  const beforeSales =
+    (await beforeResponse.json()).data.sales;
+
+  createOrder(
+    'TN-TEST-SALES-UNPAID',
+    'Pending',
+    false
+  );
+
+  createOrder(
+    'TN-TEST-SALES-PAID',
+    'Ready',
+    true
+  );
+
+  const afterResponse = await fetch(
+    `${baseUrl}/api/reports/daily-sales`,
+    {
+      headers: { Cookie: ownerCookie }
+    }
+  );
+
+  assert.equal(afterResponse.status, 200);
+
+  const afterSales =
+    (await afterResponse.json()).data.sales;
+
+  assert.equal(afterSales - beforeSales, 20);
+
+});
+
+test('BL-10: Customer cannot access sales reports', async () => {
+
+  const response = await fetch(
+    `${baseUrl}/api/reports/daily-sales`,
+    {
+      headers: { Cookie: customerCookie }
+    }
+  );
+
+  assert.equal(response.status, 403);
+
+});
+
+test('BL-11: Customer cannot retrieve unpaid claim QR', async () => {
+
+  const order = createOrder(
+    'TN-TEST-QR-UNPAID',
+    'Ready',
+    false
+  );
+
+  const response = await fetch(
+    `${baseUrl}/api/orders/${order.id}/qr`,
+    {
+      headers: { Cookie: customerCookie }
+    }
+  );
+
+  assert.equal(response.status, 409);
+
+});
+
+test('BL-12: Customer cannot retrieve processing claim QR', async () => {
+
+  const order = createOrder(
+    'TN-TEST-QR-PROCESSING',
+    'Processing',
+    true
+  );
+
+  const response = await fetch(
+    `${baseUrl}/api/orders/${order.id}/qr`,
+    {
+      headers: { Cookie: customerCookie }
+    }
+  );
+
+  assert.equal(response.status, 409);
+
+});
+
+
+// ==========================================
+// PAYMENT WEBHOOK INTEGRATION TESTS
+// ==========================================
+
+const TEST_WEBHOOK_TOKEN = 'mock-webhook-token';
+
+function createPendingPayment(code) {
+
+  const order = createOrder(code, 'Pending', false);
+
+  const referenceId = `REF-${code}`;
+  const sessionId = `SESSION-${code}`;
+
+  db.prepare(`
+    INSERT INTO payment_transactions (
+      job_order_id,
+      reference_id,
+      session_id,
+      amount,
+      currency,
+      status
+    )
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(
+    order.id,
+    referenceId,
+    sessionId,
+    20,
+    'PHP',
+    'PENDING'
+  );
+
+  return {
+    orderId: order.id,
+    referenceId,
+    sessionId
+  };
+
+}
+
+function getPayment(referenceId) {
+
+  return db.prepare(`
+    SELECT *
+    FROM payment_transactions
+    WHERE reference_id = ?
+  `).get(referenceId);
+
+}
+
+async function sendWebhook(
+  payment,
+  changes = {},
+  token = TEST_WEBHOOK_TOKEN,
+  event = 'payment_session.completed'
+) {
+
+  process.env.XENDIT_WEBHOOK_TOKEN =
+    TEST_WEBHOOK_TOKEN;
+
+  return fetch(
+    `${baseUrl}/api/webhooks/xendit/payment-session`,
+    {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json',
+        'x-callback-token': token
+      },
+
+      body: JSON.stringify({
+        event,
+
+        data: {
+          reference_id: payment.referenceId,
+          payment_session_id: payment.sessionId,
+          payment_id: `PAY-${payment.referenceId}`,
+          amount: 20,
+          currency: 'PHP',
+          status: 'COMPLETED',
+          ...changes
+        }
+      })
+    }
+  );
+
+}
+
+test('WH-01: Valid webhook completes payment', async () => {
+
+  const payment = createPendingPayment(
+    'TN-WH-SUCCESS'
+  );
+
+  const response = await sendWebhook(payment);
+
+  assert.equal(response.status, 200);
+
+  const saved = getPayment(payment.referenceId);
+
+  assert.equal(saved.status, 'COMPLETED');
+  assert.ok(saved.payment_id);
+  assert.ok(saved.paid_at);
+
+});
+
+test('WH-02: Invalid webhook token is rejected', async () => {
+
+  const payment = createPendingPayment(
+    'TN-WH-TOKEN'
+  );
+
+  const response = await sendWebhook(
+    payment,
+    {},
+    'invalid-token'
+  );
+
+  assert.equal(response.status, 401);
+
+  assert.equal(
+    getPayment(payment.referenceId).status,
+    'PENDING'
+  );
+
+});
+
+test('WH-03: Incorrect payment amount is rejected', async () => {
+
+  const payment = createPendingPayment(
+    'TN-WH-AMOUNT'
+  );
+
+  const response = await sendWebhook(
+    payment,
+    { amount: 999 }
+  );
+
+  assert.equal(response.status, 400);
+
+  assert.equal(
+    getPayment(payment.referenceId).status,
+    'PENDING'
+  );
+
+});
+
+test('WH-04: Incorrect currency is rejected', async () => {
+
+  const payment = createPendingPayment(
+    'TN-WH-CURRENCY'
+  );
+
+  const response = await sendWebhook(
+    payment,
+    { currency: 'USD' }
+  );
+
+  assert.equal(response.status, 400);
+
+  assert.equal(
+    getPayment(payment.referenceId).status,
+    'PENDING'
+  );
+
+});
+
+test('WH-05: Incorrect session ID is rejected', async () => {
+
+  const payment = createPendingPayment(
+    'TN-WH-SESSION'
+  );
+
+  const response = await sendWebhook(
+    payment,
+    { payment_session_id: 'invalid-session' }
+  );
+
+  assert.equal(response.status, 400);
+
+  assert.equal(
+    getPayment(payment.referenceId).status,
+    'PENDING'
+  );
+
+});
+
+test('WH-06: Duplicate webhook does not overwrite payment', async () => {
+
+  const payment = createPendingPayment(
+    'TN-WH-DUPLICATE'
+  );
+
+  const first = await sendWebhook(payment);
+
+  assert.equal(first.status, 200);
+
+  const original = getPayment(payment.referenceId);
+
+  assert.equal(original.status, 'COMPLETED');
+
+  const second = await sendWebhook(
+    payment,
+    { payment_id: 'different-payment-id' }
+  );
+
+  assert.equal(second.status, 200);
+
+  const result = await second.json();
+
+  assert.equal(result.alreadyProcessed, true);
+
+  assert.deepEqual(
+    getPayment(payment.referenceId),
+    original
+  );
+
+});
+
+test('WH-07: Expired webhook updates payment status', async () => {
+
+  const payment = createPendingPayment(
+    'TN-WH-EXPIRED'
+  );
+
+  const response = await sendWebhook(
+    payment,
+    { status: 'EXPIRED' },
+    TEST_WEBHOOK_TOKEN,
+    'payment_session.expired'
+  );
+
+  assert.equal(response.status, 200);
+
+  assert.equal(
+    getPayment(payment.referenceId).status,
+    'EXPIRED'
+  );
+
+});
+
+test('WH-08: Incomplete payment notification is rejected', async () => {
+
+  const payment = createPendingPayment(
+    'TN-WH-INCOMPLETE'
+  );
+
+  const response = await sendWebhook(
+    payment,
+    { payment_id: null }
+  );
+
+  assert.equal(response.status, 400);
+
+  assert.equal(
+    getPayment(payment.referenceId).status,
+    'PENDING'
+  );
+
+});
+
+
+// ==========================================
+// SALES ANALYTICS INTEGRATION TESTS
+// ==========================================
+
+async function getSalesReport(period, date, cookie = ownerCookie) {
+
+  const params = new URLSearchParams({ period });
+
+  if (date) {
+    params.set('date', date);
+  }
+
+  return fetch(
+    `${baseUrl}/api/reports/sales?${params}`,
+    {
+      headers: cookie ? { Cookie: cookie } : {}
+    }
+  );
+
+}
+
+function createHistoricalSale(code, paidAt) {
+
+  const order = createOrder(code, 'Ready', true);
+
+  db.prepare(`
+    UPDATE payment_transactions
+    SET paid_at = ?
+    WHERE job_order_id = ?
+  `).run(paidAt, order.id);
+
+  return order;
+
+}
+
+test('SA-01: Owner can access all reporting periods', async () => {
+
+  for (const period of [
+    'daily',
+    'weekly',
+    'monthly',
+    'yearly',
+    'all'
+  ]) {
+
+    const response = await getSalesReport(period);
+
+    assert.equal(response.status, 200);
+
+    const { data } = await response.json();
+
+    assert.equal(data.period, period);
+    assert.equal(data.timezone, 'Asia/Manila');
+    assert.equal(typeof data.totalSales, 'number');
+    assert.ok(Array.isArray(data.chart));
+    assert.ok(Array.isArray(data.transactions));
+
+  }
+
+});
+
+test('SA-02: Historical daily sales are accurate', async () => {
+
+  createHistoricalSale(
+    'TN-SA-DAILY',
+    '2025-06-11 04:00:00'
+  );
+
+  const response = await getSalesReport(
+    'daily',
+    '2025-06-11'
+  );
+
+  assert.equal(response.status, 200);
+
+  const { data } = await response.json();
+
+  assert.equal(data.totalSales, 20);
+  assert.equal(data.paidTransactions, 1);
+  assert.equal(data.paidOrders, 1);
+  assert.equal(data.averagePayment, 20);
+  assert.equal(data.startDate, '2025-06-11');
+  assert.equal(data.endDate, '2025-06-11');
+
+});
+
+test('SA-03: Weekly sales follow Monday to Sunday', async () => {
+
+  createHistoricalSale(
+    'TN-SA-MONDAY',
+    '2025-06-09 04:00:00'
+  );
+
+  createHistoricalSale(
+    'TN-SA-SUNDAY',
+    '2025-06-15 04:00:00'
+  );
+
+  createHistoricalSale(
+    'TN-SA-NEXTWEEK',
+    '2025-06-16 04:00:00'
+  );
+
+  const response = await getSalesReport(
+    'weekly',
+    '2025-06-12'
+  );
+
+  assert.equal(response.status, 200);
+
+  const { data } = await response.json();
+
+  assert.equal(data.startDate, '2025-06-09');
+  assert.equal(data.endDate, '2025-06-15');
+  assert.equal(data.totalSales, 60);
+  assert.equal(data.paidTransactions, 3);
+
+});
+
+test('SA-04: Monthly sales include only selected month', async () => {
+
+  createHistoricalSale(
+    'TN-SA-JULY',
+    '2025-07-01 04:00:00'
+  );
+
+  const response = await getSalesReport(
+    'monthly',
+    '2025-06-15'
+  );
+
+  assert.equal(response.status, 200);
+
+  const { data } = await response.json();
+
+  assert.equal(data.startDate, '2025-06-01');
+  assert.equal(data.endDate, '2025-06-30');
+  assert.equal(data.totalSales, 80);
+  assert.equal(data.paidTransactions, 4);
+
+});
+
+test('SA-05: Annual sales include all months in selected year', async () => {
+
+  const response = await getSalesReport(
+    'yearly',
+    '2025-06-15'
+  );
+
+  assert.equal(response.status, 200);
+
+  const { data } = await response.json();
+
+  assert.equal(data.startDate, '2025-01-01');
+  assert.equal(data.endDate, '2025-12-31');
+  assert.equal(data.totalSales, 100);
+  assert.equal(data.paidTransactions, 5);
+
+  assert.deepEqual(
+    data.chart.map(row => row.label),
+    ['2025-06', '2025-07']
+  );
+
+});
+
+test('SA-06: All-time sales exclude unpaid orders', async () => {
+
+  const beforeResponse = await getSalesReport('all');
+  assert.equal(beforeResponse.status, 200);
+
+  const before = (await beforeResponse.json()).data;
+
+  createOrder('TN-SA-UNPAID', 'Pending', false);
+  createOrder('TN-SA-PAID', 'Ready', true);
+
+  const afterResponse = await getSalesReport('all');
+  assert.equal(afterResponse.status, 200);
+
+  const after = (await afterResponse.json()).data;
+
+  assert.equal(after.totalSales - before.totalSales, 20);
+
+  assert.equal(
+    after.paidTransactions - before.paidTransactions,
+    1
+  );
+
+});
+
+test('SA-07: Philippine timezone handles midnight correctly', async () => {
+
+  createHistoricalSale(
+    'TN-SA-TIMEZONE',
+    '2025-08-10 16:30:00'
+  );
+
+  const response = await getSalesReport(
+    'daily',
+    '2025-08-11'
+  );
+
+  assert.equal(response.status, 200);
+
+  const { data } = await response.json();
+
+  assert.equal(data.totalSales, 20);
+  assert.equal(data.chart[0].label, '00:00');
+
+});
+
+test('SA-08: Empty reporting period returns zero sales', async () => {
+
+  const response = await getSalesReport(
+    'monthly',
+    '2024-01-01'
+  );
+
+  assert.equal(response.status, 200);
+
+  const { data } = await response.json();
+
+  assert.equal(data.totalSales, 0);
+  assert.equal(data.paidTransactions, 0);
+  assert.equal(data.averagePayment, 0);
+
+  assert.deepEqual(data.chart, []);
+  assert.deepEqual(data.transactions, []);
+
+});
+
+test('SA-09: Invalid reporting period is rejected', async () => {
+
+  const response = await getSalesReport('invalid');
+
+  assert.equal(response.status, 400);
+
+});
+
+test('SA-10: Invalid calendar date is rejected', async () => {
+
+  const response = await getSalesReport(
+    'monthly',
+    '2025-02-30'
+  );
+
+  assert.equal(response.status, 400);
+
+});
+
+test('SA-11: Future reporting date is rejected', async () => {
+
+  const response = await getSalesReport(
+    'monthly',
+    '9999-01-01'
+  );
+
+  assert.equal(response.status, 400);
+
+});
+
+test('SA-12: Staff cannot access advanced sales reports', async () => {
+
+  const response = await getSalesReport(
+    'monthly',
+    null,
+    staffCookie
+  );
+
+  assert.equal(response.status, 403);
+
+});
+
+test('SA-13: Customer cannot access advanced sales reports', async () => {
+
+  const response = await getSalesReport(
+    'monthly',
+    null,
+    customerCookie
+  );
+
+  assert.equal(response.status, 403);
+
+});
+
+test('SA-14: Unauthenticated sales report access is rejected', async () => {
+
+  const response = await getSalesReport(
+    'monthly',
+    null,
+    null
+  );
+
+  assert.equal(response.status, 401);
+
+});

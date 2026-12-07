@@ -1,0 +1,602 @@
+
+/* ==========================================
+   TINTALA — CMYK SALES REPORTS
+========================================== */
+
+.sales-reports-module {
+    --sales-cyan: var(--cmyk-cyan, #00A9D6);
+    --sales-magenta: var(--cmyk-magenta, #E83E8C);
+    --sales-yellow: var(--cmyk-yellow, #FFD43B);
+    --sales-border: rgba(128, 128, 128, .25);
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+    font-family: var(--cmyk-body, sans-serif);
+}
+
+.sales-reports-module [hidden],
+.sales-reports-module[hidden] {
+    display: none !important;
+}
+
+/* ==========================================
+   PAGE HEADER
+========================================== */
+
+.sales-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.sales-eyebrow {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--sales-cyan);
+    margin-bottom: 10px;
+}
+
+.sales-page-heading h1 {
+    font-family: var(--cmyk-heading, sans-serif);
+    font-size: clamp(28px, 3vw, 42px);
+    letter-spacing: -1.8px;
+    line-height: 1.15;
+    margin: 0 0 8px;
+}
+
+.sales-page-heading p {
+    font-size: 13px;
+    opacity: .75;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.sales-demo-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 13px;
+    border: 1px solid var(--sales-yellow);
+    background: rgba(255, 212, 59, .12);
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+/* ==========================================
+   SALES SUMMARY CARDS
+========================================== */
+
+.sales-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.sales-summary-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 13px;
+    min-width: 0;
+    min-height: 145px;
+    padding: 22px 18px;
+    border: 1px solid var(--sales-border);
+    border-top: 4px solid var(--card-accent);
+    border-radius: 8px;
+    background: rgba(128, 128, 128, .035);
+    overflow: hidden;
+    transition: transform .2s ease,
+                box-shadow .2s ease;
+}
+
+.sales-summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .08);
+}
+
+.sales-cyan {
+    --card-accent: var(--sales-cyan);
+}
+
+.sales-magenta {
+    --card-accent: var(--sales-magenta);
+}
+
+.sales-yellow {
+    --card-accent: var(--sales-yellow);
+}
+
+.sales-black {
+    --card-accent: #888891;
+}
+
+.sales-card-label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: .75;
+}
+
+.sales-card-value {
+    display: block;
+    font-family: var(--cmyk-heading, sans-serif);
+    font-size: clamp(19px, 1.7vw, 30px);
+    font-weight: 700;
+    letter-spacing: -.8px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.sales-summary-card small {
+    font-size: 11px;
+    opacity: .65;
+}
+
+/* ==========================================
+   REPORT PANELS
+========================================== */
+
+.sales-reports-module .sales-report-panel {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 24px;
+    border-radius: 10px;
+}
+
+.sales-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.sales-panel-heading h2 {
+    font-family: var(--cmyk-heading, sans-serif);
+    font-size: 22px;
+    letter-spacing: -.6px;
+    margin: 0 0 6px;
+}
+
+.sales-panel-heading p {
+    font-size: 12px;
+    line-height: 1.7;
+    opacity: .7;
+    margin: 0;
+}
+
+#refreshSalesReport {
+    min-height: 38px;
+    padding: 9px 18px;
+    font-size: 12px;
+}
+
+/* ==========================================
+   REPORT FILTERS
+========================================== */
+
+.sales-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 250px));
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid var(--sales-border);
+    background: rgba(128, 128, 128, .04);
+    border-radius: 8px;
+    margin-bottom: 22px;
+}
+
+.sales-filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.sales-filters select,
+.sales-filters input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    padding: 10px 13px;
+    border-radius: 6px;
+    border: 1px solid var(--sales-border);
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color .2s ease;
+}
+
+.sales-filters select:focus,
+.sales-filters input:focus {
+    outline: 2px solid var(--sales-cyan);
+    outline-offset: 2px;
+    border-color: var(--sales-cyan);
+}
+
+.sales-filters input:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.sales-date-range {
+    margin: 0 0 18px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: .75;
+}
+
+/* ==========================================
+   REPORT METRICS
+========================================== */
+
+.sales-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.sales-metrics > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    border: 1px solid var(--sales-border);
+    background: rgba(128, 128, 128, .035);
+    border-radius: 7px;
+    padding: 18px;
+}
+
+.sales-metrics small {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: .7;
+}
+
+.sales-metrics strong {
+    font-family: var(--cmyk-heading, sans-serif);
+    font-size: clamp(18px, 2vw, 28px);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================
+   SALES PERFORMANCE CHART
+========================================== */
+
+.sales-performance-chart {
+    min-width: 0;
+    width: 100%;
+}
+
+.sales-chart-scroll {
+    width: 100%;
+    overflow-x: auto;
+    padding: 15px 0 10px;
+    scrollbar-width: thin;
+}
+
+.sales-chart-bars {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    min-height: 260px;
+    padding: 0 12px;
+}
+
+.sales-chart-column {
+    flex: 1;
+    min-width: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+}
+
+.sales-bar-track {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    max-width: 48px;
+    height: 220px;
+    background: rgba(128, 128, 128, .08);
+    border-radius: 5px 5px 2px 2px;
+    overflow: hidden;
+}
+
+.sales-bar {
+    width: 100%;
+    background: linear-gradient(
+        180deg,
+        var(--sales-cyan),
+        #007FAD
+    );
+    border-radius: 5px 5px 0 0;
+    transition: height .3s ease,
+                opacity .2s ease;
+    cursor: default;
+}
+
+.sales-bar:hover {
+    opacity: .75;
+}
+
+.sales-chart-label {
+    display: block;
+    max-width: 100%;
+    font-size: 10px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.5;
+    opacity: .75;
+}
+
+.sales-chart-legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 11px;
+    margin-top: 20px;
+    opacity: .8;
+}
+
+.sales-chart-legend span {
+    width: 11px;
+    height: 11px;
+    background: var(--sales-cyan);
+    border-radius: 3px;
+}
+
+/* ==========================================
+   TRANSACTION HISTORY
+========================================== */
+
+.sales-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.sales-transaction-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 12px;
+}
+
+.sales-transaction-table thead {
+    background: rgba(128, 128, 128, .08);
+}
+
+.sales-transaction-table th {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    padding: 15px 14px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--sales-border);
+}
+
+.sales-transaction-table td {
+    padding: 16px 14px;
+    border-bottom: 1px solid var(--sales-border);
+    vertical-align: middle;
+}
+
+.sales-transaction-table tbody tr:hover {
+    background: rgba(0, 169, 214, .04);
+}
+
+.sales-transaction-table td strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.sales-transaction-table td small {
+    display: block;
+    font-size: 11px;
+    opacity: .65;
+    overflow-wrap: anywhere;
+}
+
+.sales-amount {
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.sales-paid-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: rgba(22, 163, 74, .12);
+    border: 1px solid rgba(22, 163, 74, .35);
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    color: inherit;
+    white-space: nowrap;
+}
+
+.sales-paid-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #16A34A;
+}
+
+.sales-table-note {
+    margin: 18px 0 0;
+    font-size: 11px;
+    line-height: 1.6;
+    opacity: .65;
+}
+
+/* ==========================================
+   LOADING, EMPTY AND ERROR STATES
+========================================== */
+
+.sales-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 45px 20px;
+    text-align: center;
+    border: 1px dashed var(--sales-border);
+    border-radius: 8px;
+    background: rgba(128, 128, 128, .025);
+}
+
+.sales-empty-state strong {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.sales-empty-state p {
+    font-size: 12px;
+    opacity: .65;
+    margin: 0;
+}
+
+.sales-loading {
+    padding: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: .75;
+    text-align: center;
+}
+
+.sales-error {
+    padding: 15px;
+    border: 1px solid rgba(220, 38, 38, .4);
+    background: rgba(220, 38, 38, .08);
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+#salesReportStatus:empty {
+    display: none;
+}
+
+.sales-disclaimer {
+    margin: 0;
+    padding: 16px 18px;
+    border-left: 3px solid var(--sales-yellow);
+    background: rgba(128, 128, 128, .05);
+    border-radius: 4px;
+    font-size: 11px;
+    line-height: 1.8;
+    opacity: .85;
+}
+
+/* ==========================================
+   RESPONSIVE LAYOUT
+========================================== */
+
+@media (max-width: 1450px) {
+
+    .sales-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 1100px) {
+
+    .sales-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sales-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .sales-reports-module {
+        gap: 18px;
+    }
+
+    .sales-summary-grid {
+        gap: 10px;
+    }
+
+    .sales-summary-card {
+        min-height: 120px;
+        padding: 16px 12px;
+    }
+
+    .sales-card-value {
+        font-size: 21px;
+    }
+
+    .sales-reports-module .sales-report-panel {
+        padding: 16px;
+    }
+
+    .sales-filters {
+        grid-template-columns: 1fr;
+        padding: 14px;
+    }
+
+    .sales-metrics {
+        gap: 10px;
+    }
+
+    .sales-metrics > div {
+        padding: 14px;
+    }
+
+    .sales-panel-heading h2 {
+        font-size: 20px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sales-summary-card,
+    .sales-bar,
+    .sales-filters select,
+    .sales-filters input {
+        transition: none;
+    }
+
+    .sales-summary-card:hover {
+        transform: none;
+    }
+
+}

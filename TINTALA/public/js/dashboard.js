@@ -102,15 +102,28 @@ function getPaymentStatusLabel(status) {
 }
 
 // Only allow checkout redirects to HTTPS Xendit domains.
+
 function getValidPaymentUrl(value) {
   const url = new URL(value);
 
-  const isXenditDomain =
-    url.hostname === 'xendit.co' ||
-    url.hostname.endsWith('.xendit.co');
+  const allowedHosts = [
+    'checkout.xendit.co',
+    'checkout-staging.xendit.co',
+    'xen.to',
+    'dev.xen.to'
+  ];
 
-  if (url.protocol !== 'https:' || !isXenditDomain) {
-    throw new Error('The payment provider returned an invalid checkout URL.');
+  const isValid =
+    url.protocol === 'https:' &&
+    allowedHosts.includes(url.hostname) &&
+    !url.username &&
+    !url.password &&
+    !url.port;
+
+  if (!isValid) {
+    throw new Error(
+      'The payment provider returned an invalid checkout URL.'
+    );
   }
 
   return url.toString();
@@ -232,6 +245,8 @@ async function render() {
 
   const isCustomer = currentUser.role === 'customer';
   const isOwner = currentUser.role === 'owner';
+  const isStaff = currentUser.role === 'staff';
+  const canManageStatus = isOwner || isStaff;
 
   // Load payment transactions for the current user's role.
   const {
@@ -382,6 +397,65 @@ ${!isCustomer ? `
 
 </div>
 
+
+<!-- QR IMAGE UPLOAD -->
+
+<div class="claim-upload-section">
+
+  <div class="claim-upload-heading">
+
+    <div>
+      <span class="claim-modal-eyebrow">
+        ALTERNATIVE SCANNING
+      </span>
+
+      <h3>Upload QR image</h3>
+
+      <p>
+        Select a saved customer QR image
+        to verify the claim code.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn claim-upload-btn"
+      id="uploadClaimQrButton"
+    >
+      Upload QR Image
+    </button>
+
+  </div>
+
+  <input
+    type="file"
+    id="claimQrFileInput"
+    accept="image/png,image/jpeg,image/webp"
+    hidden
+  >
+
+  <div
+    id="claimQrFileReader"
+    class="claim-file-reader"
+    hidden
+  ></div>
+
+  <div
+    id="claimQrUploadMessage"
+    class="claim-upload-message"
+    role="status"
+    aria-live="polite"
+    hidden
+  ></div>
+
+  <small class="claim-upload-hint">
+    Supported formats: PNG, JPG, JPEG and WEBP.
+    Maximum file size: 5 MB.
+  </small>
+
+</div>
+
+
 <div class="claim-scanner-divider">
   <span>OR ENTER CLAIM CODE MANUALLY</span>
 </div>
@@ -526,41 +600,69 @@ ${!isCustomer ? `
                     </td>
                   ` : ''}
 
-                  ${!isCustomer ? `
-                    <td>
-                      ${isOwner ? `
-                        <select
-                          aria-label="Change status"
-                          data-status="${o.id}"
-                          style="padding:7px;border:1px solid #dce4de;border-radius:7px"
-                        >
-                          ${['Pending', 'Processing', 'Ready', 'Released', 'Cancelled']
-                            .map(s => `
-                              <option ${s === o.status ? 'selected' : ''}>
-                                ${s}
-                              </option>
-                            `).join('')}
-                        </select>
 
-                        <button
-    class="btn secondary"
-    data-qr="${Number(o.id)}"
-    data-job-code="${esc(o.job_code)}"
-    type="button"
->
-    View QR
-</button>
+${!isCustomer ? `
+  <td>
 
-                        <button
-                          class="btn danger"
-                          data-delete="${o.id}"
-                          type="button"
-                        >Delete</button>
-                      ` : `
-                        <span class="muted">View only</span>
-                      `}
-                    </td>
-                  ` : ''}
+    ${canManageStatus ? `
+
+      ${!['Released', 'Cancelled'].includes(o.status) ? `
+
+        <select
+          aria-label="Change status"
+          data-status="${o.id}"
+          data-current-status="${esc(o.status)}"
+          style="padding:7px;border:1px solid #dce4de;border-radius:7px"
+        >
+          ${(isOwner
+            ? ['Pending', 'Processing', 'Ready', 'Cancelled']
+            : ['Pending', 'Processing', 'Ready']
+          ).map(s => `
+            <option
+              value="${s}"
+              ${s === o.status ? 'selected' : ''}
+            >
+              ${s}
+            </option>
+          `).join('')}
+        </select>
+
+      ` : `
+        <span class="muted">
+          Status finalized
+        </span>
+      `}
+
+      <button
+        class="btn secondary"
+        data-qr="${Number(o.id)}"
+        data-job-code="${esc(o.job_code)}"
+        type="button"
+      >
+        View QR
+      </button>
+
+      ${(
+        isOwner &&
+        ['Pending', 'Cancelled'].includes(o.status) &&
+        o.payment_status === 'UNPAID'
+      ) ? `
+        <button
+          class="btn danger"
+          data-delete="${o.id}"
+          type="button"
+        >
+          Delete
+        </button>
+      ` : ''}
+
+    ` : `
+      <span class="muted">View only</span>
+    `}
+
+  </td>
+` : ''}
+
                 </tr>
               `;
             }).join('') || `
@@ -1492,12 +1594,19 @@ if (
           { facingMode: 'environment' },
 
           {
-            fps: 10,
-            qrbox: {
-              width: 220,
-              height: 220
-            }
-          },
+  fps: 15,
+  qrbox: (viewfinderWidth, viewfinderHeight) => {
+    const size = Math.floor(
+      Math.min(viewfinderWidth, viewfinderHeight) * 0.85
+    );
+
+    return {
+      width: size,
+      height: size
+    };
+  },
+  disableFlip: false
+},
 
           async decodedText => {
 
@@ -1613,45 +1722,353 @@ if (
 
 
 
+// ==========================================
+// TINTALA — QR IMAGE UPLOAD SCANNER
+// ==========================================
 
-  // Only the owner can change job order status from this dashboard.
-  if (isOwner) {
-    document.querySelectorAll('[data-status]').forEach(el => {
-      el.addEventListener('change', async () => {
-        try {
-          await api(`/api/orders/${el.dataset.status}/status`, {
-            method: 'PUT',
-            body: JSON.stringify({
-              status: el.value
-            })
-          });
+const uploadQrButton =
+  document.getElementById('uploadClaimQrButton');
 
-          await render();
-        } catch (e) {
-          alert(e.message);
+const uploadQrInput =
+  document.getElementById('claimQrFileInput');
+
+const uploadQrReader =
+  document.getElementById('claimQrFileReader');
+
+const uploadQrMessage =
+  document.getElementById('claimQrUploadMessage');
+
+if (
+  uploadQrButton &&
+  uploadQrInput &&
+  uploadQrReader &&
+  uploadQrMessage
+) {
+
+  const fileClaimInput =
+    document.getElementById('claimCodeInput');
+
+  const fileClaimForm =
+    document.getElementById('claimVerifyForm');
+
+  const cameraPanel =
+    document.getElementById('claimScannerPanel');
+
+  const cameraButton =
+    document.getElementById('startClaimScanner');
+
+  const claimVerifyButton =
+    document.getElementById('verifyClaimButton');
+
+  let fileScanning = false;
+
+  function showUploadMessage(message, type) {
+
+    uploadQrMessage.hidden = false;
+
+    uploadQrMessage.className =
+      `claim-upload-message ${type}`;
+
+    uploadQrMessage.textContent = message;
+
+  }
+
+  uploadQrButton.addEventListener('click', () => {
+
+    if (fileScanning) return;
+
+    if (cameraPanel && !cameraPanel.hidden) {
+
+      showUploadMessage(
+        'Stop the camera before uploading a QR image.',
+        'error'
+      );
+
+      return;
+
+    }
+
+    uploadQrInput.click();
+
+  });
+
+  uploadQrInput.addEventListener('change', async () => {
+
+    const file = uploadQrInput.files?.[0];
+
+    if (!file || fileScanning) return;
+
+    if (cameraPanel && !cameraPanel.hidden) {
+
+      showUploadMessage(
+        'Stop the camera before scanning an image.',
+        'error'
+      );
+
+      uploadQrInput.value = '';
+
+      return;
+
+    }
+
+    const allowedTypes = [
+      'image/png',
+      'image/jpeg',
+      'image/webp'
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+
+      showUploadMessage(
+        'Please select a PNG, JPG or WEBP image.',
+        'error'
+      );
+
+      uploadQrInput.value = '';
+
+      return;
+
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+
+      showUploadMessage(
+        'Image size must not exceed 5 MB.',
+        'error'
+      );
+
+      uploadQrInput.value = '';
+
+      return;
+
+    }
+
+    if (typeof Html5Qrcode === 'undefined') {
+
+      showUploadMessage(
+        'QR scanner library is not available.',
+        'error'
+      );
+
+      uploadQrInput.value = '';
+
+      return;
+
+    }
+
+    if (claimVerifyButton?.disabled) {
+
+      showUploadMessage(
+        'Please wait for the current verification to finish.',
+        'error'
+      );
+
+      uploadQrInput.value = '';
+
+      return;
+
+    }
+
+    fileScanning = true;
+
+    uploadQrButton.disabled = true;
+
+    uploadQrButton.textContent =
+      'Scanning Image...';
+
+    if (cameraButton) {
+      cameraButton.disabled = true;
+    }
+
+    uploadQrReader.hidden = false;
+
+    showUploadMessage(
+      'Reading QR code from the selected image...',
+      'loading'
+    );
+
+    let fileScanner = null;
+
+    try {
+
+      fileScanner = new Html5Qrcode(
+        'claimQrFileReader',
+        {
+          formatsToSupport: [
+            Html5QrcodeSupportedFormats.QR_CODE
+          ]
         }
-      });
-    });
+      );
 
-    // Delete job order.
-    document.querySelectorAll('[data-delete]').forEach(button => {
-      button.addEventListener('click', async () => {
-        if (!confirm('Delete this job order? This cannot be undone.')) {
+      // Decode the image locally in the browser.
+      const decodedText = await fileScanner.scanFile(
+        file,
+        false
+      );
+
+      const code = String(decodedText)
+        .trim()
+        .toUpperCase();
+
+      if (!/^[A-Z0-9-]{1,80}$/.test(code)) {
+
+        showUploadMessage(
+          'This image does not contain a valid claim code.',
+          'error'
+        );
+
+        return;
+
+      }
+
+      if (!fileClaimForm?.isConnected) {
+        return;
+      }
+
+      showUploadMessage(
+        `QR detected: ${code}. Checking order details...`,
+        'success'
+      );
+
+      // Reuse the existing claim verification form.
+      fileClaimInput.value = code;
+
+      fileClaimForm.requestSubmit();
+
+    } catch (error) {
+
+      console.error(
+        'QR image scanning failed:',
+        error
+      );
+
+      showUploadMessage(
+        'Unable to read the QR code. Please upload a clearer image.',
+        'error'
+      );
+
+    } finally {
+
+      if (fileScanner) {
+
+        try {
+          fileScanner.clear();
+        } catch (error) {
+          console.warn(error);
+        }
+
+      }
+
+      uploadQrReader.hidden = true;
+
+      uploadQrInput.value = '';
+
+      uploadQrButton.disabled = false;
+
+      uploadQrButton.textContent =
+        'Upload QR Image';
+
+      if (cameraButton) {
+        cameraButton.disabled = false;
+      }
+
+      fileScanning = false;
+
+    }
+
+  });
+
+}
+
+
+
+// Owner and Staff can update printing status.
+if (canManageStatus) {
+
+  document.querySelectorAll('[data-status]').forEach(el => {
+
+    el.addEventListener('change', async () => {
+
+      const previousStatus = el.dataset.currentStatus;
+      const newStatus = el.value;
+
+      if (newStatus === 'Cancelled') {
+
+        if (!confirm('Cancel this job order?')) {
+          el.value = previousStatus;
           return;
         }
 
-        try {
-          await api(`/api/orders/${button.dataset.delete}`, {
-            method: 'DELETE'
-          });
+      }
 
-          await render();
-        } catch (error) {
-          alert(error.message);
-        }
-      });
+      el.disabled = true;
+
+      try {
+
+        await api(`/api/orders/${el.dataset.status}/status`, {
+          method: 'PUT',
+
+          body: JSON.stringify({
+            status: newStatus
+          })
+        });
+
+        await render();
+
+      } catch (error) {
+
+        el.value = previousStatus;
+        alert(error.message);
+
+      } finally {
+
+        el.disabled = false;
+
+      }
+
     });
-  }
+
+  });
+
+}
+
+// Only the Owner can delete eligible job orders.
+if (isOwner) {
+
+  document.querySelectorAll('[data-delete]').forEach(button => {
+
+    button.addEventListener('click', async () => {
+
+      if (!confirm('Delete this job order? This cannot be undone.')) {
+        return;
+      }
+
+      button.disabled = true;
+
+      try {
+
+        await api(`/api/orders/${button.dataset.delete}`, {
+          method: 'DELETE'
+        });
+
+        await render();
+
+      } catch (error) {
+
+        alert(error.message);
+
+      } finally {
+
+        button.disabled = false;
+
+      }
+
+    });
+
+  });
+
+}
+
 }
 
 
