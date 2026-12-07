@@ -8,189 +8,367 @@
 > Case Study 14 — Node.js Application Development
 > Academic Year 2026–2027
 
-## Project Overview
+## 1. Project Overview
 
-TINTALA is a web-based Print Shop Job Order and Pricing System designed to simplify print shop operations by organizing customer requests, automatically calculating printing and binding costs, tracking production progress, and managing payment records.
+TINTALA is a web-based Print Shop Job Order and Pricing System designed to streamline print shop operations through automated pricing, digital job order management, payment processing, production tracking, QR claim verification, and sales analytics.
 
-The system provides separate workspaces for shop owners, staff, and customers. Its interface follows a CMYK-inspired design system that reflects the printing industry while providing a consistent and organized user experience.
+The system provides separate workspaces for owners, staff, and customers. Its interface follows a CMYK-inspired design system that reflects the printing industry while maintaining a consistent and responsive user experience.
 
-**Local application:** http://localhost:3000
+- **Local Application:** http://localhost:3000
+- **Repository:** https://github.com/henestydeguzman-arch/CS14-PrintShop
+- **Deployment Platform:** Render
+- **Public Deployment URL:** Pending deployment and verification
 
-**Deployment target:** Render
-
-**Public deployment:** Pending final verification.
+This project is intended for academic demonstration. Payment transactions use test-mode services and simulated demonstration records.
 
 ---
 
-## Problem Statement
+## 2. Problem Statement
 
-Small print and photocopy shops may experience difficulties in managing customer requests, calculating printing prices consistently, monitoring job orders, and maintaining transaction records during busy operating hours.
+Small print and photocopy shops may experience difficulties in organizing customer requests, calculating printing costs, monitoring production progress, verifying payments, and maintaining sales records.
 
-Manual processes may result in misplaced order information, inconsistent pricing, delayed updates, and difficulty monitoring daily sales.
+Manual processes may lead to misplaced order information, inconsistent pricing, delayed updates, and difficulty tracking business revenue.
 
-TINTALA addresses these concerns through an organized digital workspace for print job management, automated pricing, order tracking, and payment processing.
+TINTALA addresses these concerns by providing an organized digital workspace that integrates print job management, automatic pricing, payment verification, QR-based order collection, and descriptive sales analytics.
 
-## Project Objectives
+## 3. Project Objectives
 
 The system aims to:
 
 1. Provide an organized platform for managing print job orders.
 2. Automatically calculate printing and binding costs.
-3. Provide role-based access for owners, staff, and customers.
-4. Allow customers to configure and monitor their printing requests.
+3. Implement role-based access for owners, staff, and customers.
+4. Allow customers to submit documents and monitor printing requests.
 5. Support digital payment processing and payment receipts.
-6. Provide daily sales and production status summaries.
-7. Improve the user experience through a consistent and responsive interface.
-8. Verify system functionality through automated testing and source code review.
+6. Implement QR-based verification for secure order collection.
+7. Provide daily, weekly, monthly, annual, and all-time sales reports.
+8. Deliver email notifications for relevant order status updates.
+9. Improve user experience through a consistent and responsive interface.
+10. Verify system functionality through automated testing and manual evaluation.
 
 ---
 
-## Intended Users
+## 4. Intended Users and Role Permissions
 
-| User Role | Responsibilities |
-|---|---|
-| Owner | Monitor shop operations, manage job orders, review sales, and access authorized management functions. |
-| Staff | Process customer requests, manage production queues, and update job order statuses. |
-| Customer | Register, submit print requests, configure printing preferences, review prices, make payments, and track orders. |
+### Owner
+
+- Monitor overall shop operations.
+- Manage customer job orders.
+- Update production statuses.
+- Cancel eligible job orders.
+- Delete eligible unpaid orders.
+- Review payment history and receipts.
+- Verify QR claim codes.
+- Release paid and ready orders.
+- Access advanced sales analytics.
+- Review customer records.
+
+### Staff
+
+- View and process job orders.
+- Download authorized printing documents.
+- Update production progress.
+- Verify customer claim codes.
+- Release eligible orders.
+- Review daily sales summaries.
+- Access authorized payment records.
+
+### Customer
+
+- Register and log in.
+- Submit print job requests.
+- Upload printing documents.
+- Configure printing and binding preferences.
+- View automatic price estimates.
+- Complete test-mode digital payments.
+- Track personal job orders.
+- Access payment history and receipts.
+- Generate claim QR codes for paid and ready orders.
+
+### Permission Matrix
+
+| Functionality | Owner | Staff | Customer |
+|---|:---:|:---:|:---:|
+| Login and logout | Yes | Yes | Yes |
+| Public account registration | No | No | Yes |
+| Create authorized job orders | Yes | Yes | Yes |
+| View all job orders | Yes | Yes | No |
+| View personal orders | Yes | Yes | Yes |
+| Update production status | Yes | Yes | No |
+| Cancel orders | Yes | No | No |
+| Delete eligible orders | Yes | No | No |
+| Create payment checkout | No | No | Yes |
+| View all payment records | Yes | Yes | No |
+| View personal payment records | Yes | Yes | Yes |
+| Verify claim codes | Yes | Yes | No |
+| Release eligible orders | Yes | Yes | No |
+| Access daily sales | Yes | Yes | No |
+| Access advanced sales reports | Yes | No | No |
+| List customer records | Yes | Yes | No |
+
+Permissions are enforced through server-side authentication and authorization. Interface visibility is not the sole security mechanism.
 
 ---
 
-## System Features
+## 5. System Features
 
-### Public Home Page
+### 5.1 Authentication
 
-- Dedicated public landing page.
-- Print service information.
-- Printing and binding rates.
-- Step-by-step ordering guide.
-- Frequently asked questions.
-- Login and customer registration.
-- System architecture and design comparison navigation.
-
-### Authentication
-
-- Role-based login.
 - Customer account registration.
-- Password hashing.
+- Password hashing using bcryptjs.
 - Session-based authentication.
-- Role-specific workspaces.
-- Logout functionality.
-- Demonstration accounts for academic testing.
+- Session regeneration after successful login.
+- Role-based access control.
+- Login and registration rate limiting.
+- Secure logout and session destruction.
 
-### Job Order Management
+### 5.2 Job Order Management
 
-- Print document upload.
-- Supported file formats: PDF, JPG, JPEG, and PNG.
-- Paper size selection.
-- Black and white or colored printing.
+- Unique job code generation.
+- Document upload and authorized download.
+- Supported formats: PDF, JPG, JPEG, and PNG.
+- Maximum upload size: 20 MB.
+- Automatic pricing calculation.
+- Paper size and print type selection.
 - Page and copy configuration.
-- Binding selection.
-- Automatic pricing.
-- Job code generation.
+- Binding options.
 - Production status tracking.
+- Status change logs.
+- Protected order deletion.
 
-### Customer Workspace
+Job order statuses:
 
-- Personal dashboard.
-- New print job form.
-- Live price estimation.
-- Job order records.
-- Paid orders.
-- Payment history.
-- Payment receipt access.
+```text
+Pending → Processing → Ready → Released
 
-### Owner and Staff Workspace
+Cancelled — terminal status
+```
 
-- Production overview.
-- Job order queue.
-- Order status management.
-- Daily sales summaries.
-- Authorized customer and order management.
-- Role-based system navigation.
+Released and cancelled orders cannot be reopened through the status update endpoint.
 
-### Payment Processing
+An order must have a verified completed payment and be ready for pickup before it can be released.
 
-- Xendit payment integration.
-- Payment session creation.
-- Payment status synchronization through webhooks.
+### 5.3 Digital Payment Processing
+
+TINTALA integrates Xendit Payment Sessions for hosted checkout.
+
+Features include:
+
+- Server-calculated payment amounts.
+- Customer ownership validation.
+- Hosted payment checkout.
+- Verification of existing payment sessions.
+- Payment session reuse where applicable.
+- Webhook callback token verification.
+- Payment amount and currency validation.
+- Duplicate completed webhook protection.
 - Payment history.
 - Printable payment receipts.
 
-Payment functionality was verified using test-mode transactions. Production payment readiness requires separate verification.
+Payment transaction statuses:
 
-### QR Claim Code
+- PENDING
+- COMPLETED
+- EXPIRED
+- FAILED
 
-The system supports backend-generated QR claim codes through the goQR external service.
+The payment status is stored separately from the production status.
 
-### Technical Documentation
+Payment integration is intended for academic test-mode transactions only.
 
-- System Architecture page.
-- AI Slop vs. Engineered Design comparison page.
-- Desktop and mobile screenshot evidence.
-- Automated testing records.
+### 5.4 QR Claim Verification
+
+The system generates QR claim codes using the goQR external API.
+
+Customers can retrieve their claim QR code only when:
+
+1. They own the associated job order.
+2. Payment has been completed and verified.
+3. The job order is marked Ready.
+
+Owners and staff have a dedicated Claim Verification workspace supporting:
+
+- Camera-based QR scanning.
+- QR image upload.
+- Manual claim code entry.
+- Order eligibility verification.
+- Authorized order release.
+
+Previously released orders cannot be released again.
+
+### 5.5 Email Notifications
+
+Nodemailer and Brevo SMTP support email notifications for relevant order events.
+
+Email functionality depends on valid SMTP credentials, provider availability, and the EMAIL_ENABLED configuration.
+
+Successful external email delivery must be verified separately from automated tests.
+
+### 5.6 Sales Analytics
+
+TINTALA implements Descriptive Analytics using SQL aggregation and time-based data grouping.
+
+The Owner Sales Reports module provides:
+
+- Daily sales.
+- Weekly sales.
+- Monthly sales.
+- Annual sales.
+- All-time sales.
+- Historical date filtering.
+- Completed payment count.
+- Number of paid orders.
+- Average payment amount.
+- Dynamic sales performance charts.
+- Completed transaction history.
+
+Reporting periods:
+
+| Period | Coverage |
+|---|---|
+| Daily | Selected calendar date |
+| Weekly | Monday through Sunday |
+| Monthly | Selected calendar month |
+| Yearly | January through December of the selected year |
+| All-Time | All recorded eligible payments through the current date |
+
+Sales reports use Philippine time (Asia/Manila, UTC+8).
+
+Revenue is calculated from completed PHP payment records with valid stored payment identifiers and payment dates.
+
+Pending, failed, expired, and unpaid transactions are excluded from revenue calculations.
+
+SQL functions used include:
+
+- SUM() — total revenue.
+- COUNT() — number of completed payments.
+- COUNT(DISTINCT ...) — number of paid orders.
+- GROUP BY — time-based sales aggregation.
+- WHERE — payment and date filtering.
+- strftime() — calendar and time grouping.
+
+Charts are custom-built using Vanilla JavaScript, HTML, and CSS without an external charting library.
+
+The interface retrieves current database information when opened, refreshed, or filtered. It does not implement continuous real-time streaming or predictive analytics.
+
+The transaction history displays up to the latest 100 matching records. Revenue totals include all eligible matching payments.
+
+Reported revenue includes completed demonstration and test-mode payments. It does not represent actual cash revenue or net profit.
+
+### 5.7 User Interface
+
+- CMYK-inspired visual identity.
+- Dedicated public landing page.
+- Role-specific workspace navigation.
+- Organized printing configuration forms.
+- Dynamic price estimation.
+- Loading skeletons.
+- Empty and error states.
+- Payment status indicators.
+- Printable receipts.
+- Dedicated Claim Verification module.
+- Owner-only Sales Reports module.
+- Responsive desktop and mobile layouts.
 
 ---
 
-## Technology Stack
+## 6. Technology Stack
 
 | Layer | Technology |
 |---|---|
 | Programming Language | JavaScript |
 | Runtime | Node.js 22+ |
 | Backend Framework | Express.js 4 |
-| Database | SQLite with better-sqlite3 |
-| Frontend | HTML, CSS, JavaScript |
+| Database | SQLite |
+| Database Driver | better-sqlite3 |
+| Frontend | HTML, CSS, Vanilla JavaScript |
 | UI Design | CMYK custom design system |
-| Authentication | bcryptjs and express-session |
-| Security Middleware | Helmet |
+| Authentication | bcryptjs |
+| Session Management | express-session |
+| Security Headers | Helmet |
+| Rate Limiting | express-rate-limit |
 | File Upload | Multer |
-| Email Transport | Nodemailer |
 | Payment Provider | Xendit |
-| QR Code Service | goQR |
-| Testing | Node.js built-in test runner and assertions |
+| QR Generation | goQR |
+| QR Reading | html5-qrcode |
+| Email Transport | Nodemailer |
+| SMTP Provider | Brevo |
+| Sales Analytics | SQL aggregation and descriptive analytics |
+| Testing | node:test and node:assert/strict |
 | Version Control | Git and GitHub |
-| Deployment Target | Render |
+| Deployment Platform | Render |
 
 ---
 
-## System Architecture
+## 7. System Architecture
 
-TINTALA follows a client-server architecture with separated routes, controllers, middleware, services, and database access.
+TINTALA follows a modular client-server architecture.
 
-### Application Flow
+The application separates interface components, REST API routes, authentication middleware, controllers, services, and database operations.
 
-```text
-User
-  |
-  v
-Web Browser
-  |
-  v
-HTML / CSS / JavaScript Interface
-  |
-  v
-Express REST API
-  |
-  v
-Authentication and Middleware
-  |
-  v
-Controllers and Services
-  |
-  v
-SQLite Database
+```mermaid
+flowchart TD
+    U[Owner / Staff / Customer]
+    UI[CMYK Web Interface]
+    API[Express REST API]
+    MW[Authentication and Middleware]
+    CT[Application Controllers]
+    SV[Application Services]
+    DB[(SQLite Database)]
+    FS[Uploaded Document Storage]
+    XP[Xendit Payment API]
+    QR[goQR API]
+    EM[Brevo SMTP]
+
+    U --> UI
+    UI --> API
+    API --> MW
+    MW --> CT
+    CT --> DB
+    CT --> SV
+    CT --> FS
+    SV --> XP
+    SV --> QR
+    SV --> EM
+    XP -->|Verified webhook| API
 ```
 
-External services support QR generation, payment processing, and email delivery.
+### Architecture Components
 
-For additional architecture documentation, see:
+| Component | Responsibility |
+|---|---|
+| Frontend | Interface, navigation, forms, charts, and user interaction |
+| Routes | HTTP endpoint definitions and access restrictions |
+| Middleware | Authentication, authorization, request logging, rate limiting, and error handling |
+| Controllers | Job orders, users, payment transactions, and reports |
+| Services | Pricing calculations, external QR generation, payment sessions, and email |
+| Database | Persistent application records and relationships |
+| File Storage | Uploaded printing documents |
+
+### Sales Analytics Flow
+
+```mermaid
+flowchart TD
+    A[Owner selects reporting period]
+    B[GET /api/reports/sales]
+    C[Owner authorization]
+    D[Validate reporting period and date]
+    E[Filter completed payment records]
+    F[SQL aggregation]
+    G[JSON response]
+    H[Render summary cards and charts]
+
+    A --> B --> C --> D --> E --> F --> G --> H
+```
+
+Additional architecture documentation:
 
 - [System Architecture](docs/architecture.html)
 - Application route: `/architecture`
 
 ---
 
-## Project Structure
+## 8. Project Structure
 
 ```text
 TINTALA/
@@ -204,7 +382,20 @@ TINTALA/
 |
 |-- public/
 |   |-- css/
+|   |   |-- cmyk-theme.css
+|   |   |-- cmyk-dashboard.css
+|   |   |-- cmyk-navigation.css
+|   |   |-- cmyk-order.css
+|   |   |-- cmyk-payment.css
+|   |   |-- cmyk-qr.css
+|   |   |-- cmyk-sales.css
+|   |   |-- other interface styles
 |   |-- js/
+|   |   |-- dashboard.js
+|   |   |-- navigation.js
+|   |   |-- sales.js
+|   |   |-- empty-state.js
+|   |   |-- vendor/
 |   |-- images/
 |   |   |-- comparison/
 |   |-- index.html
@@ -216,11 +407,26 @@ TINTALA/
 |
 |-- src/
 |   |-- controllers/
+|   |   |-- authController.js
+|   |   |-- jobController.js
+|   |   |-- paymentController.js
 |   |-- db/
+|   |   |-- database.js
+|   |   |-- seed.js
 |   |-- middleware/
+|   |   |-- auth.js
+|   |   |-- errors.js
+|   |   |-- logger.js
+|   |   |-- rateLimiter.js
 |   |-- routes/
+|   |   |-- api.js
 |   |-- services/
+|   |   |-- emailService.js
+|   |   |-- pricing.js
+|   |   |-- qr.js
+|   |   |-- xenditService.js
 |   |-- utils/
+|   |   |-- async.js
 |   |-- app.js
 |   |-- server.js
 |
@@ -228,27 +434,148 @@ TINTALA/
 |   |-- api.test.js
 |   |-- pricing.test.js
 |   |-- qr.test.js
+|   |-- claim.test.js
+|   |-- payment.test.js
 |   |-- comparison.test.js
 |   |-- before-comparison.test.js
 |
 |-- docs/
 |   |-- architecture.html
+|   |-- QR_WORKFLOW.md
+|   |-- test-results.txt
+|   |-- screenshots/
 |   |-- test-results/
 |
 |-- scripts/
 |-- package.json
+|-- package-lock.json
 |-- .env.example
 |-- .gitignore
 |-- README.md
 ```
 
-Generated databases, dependencies, private environment files, and customer-uploaded documents are excluded from the intended source repository.
+Generated databases, uploaded documents, dependencies, and private environment files should not be committed to the source repository.
 
 ---
 
-## Pricing Calculation
+## 9. Database Design
 
-The backend pricing service is located in:
+TINTALA uses SQLite with Write-Ahead Logging and foreign key enforcement.
+
+Default database location:
+
+`data/tintala.sqlite`
+
+Default uploaded document directory:
+
+`data/uploads/job-orders/`
+
+### Entity Relationship Diagram
+
+```mermaid
+erDiagram
+    USERS ||--o{ JOB_ORDERS : owns
+    USERS ||--o{ JOB_ORDERS : creates
+    USERS ||--o{ STATUS_LOGS : changes
+    JOB_ORDERS ||--o{ STATUS_LOGS : records
+    JOB_ORDERS ||--o{ PAYMENT_TRANSACTIONS : receives
+
+    USERS {
+        INTEGER id PK
+        TEXT name
+        TEXT email UK
+        TEXT password_hash
+        TEXT role
+        TEXT created_at
+    }
+
+    JOB_ORDERS {
+        INTEGER id PK
+        TEXT job_code UK
+        INTEGER customer_id FK
+        INTEGER created_by FK
+        TEXT title
+        TEXT file_name
+        TEXT file_path
+        TEXT paper_size
+        TEXT color_type
+        INTEGER pages
+        INTEGER copies
+        TEXT binding
+        REAL unit_price
+        REAL total_price
+        TEXT status
+        TEXT notes
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    STATUS_LOGS {
+        INTEGER id PK
+        INTEGER job_order_id FK
+        INTEGER changed_by FK
+        TEXT old_status
+        TEXT new_status
+        TEXT note
+        TEXT created_at
+    }
+
+    PAYMENT_TRANSACTIONS {
+        INTEGER id PK
+        INTEGER job_order_id FK
+        TEXT reference_id UK
+        TEXT session_id UK
+        TEXT payment_id
+        TEXT payment_link_url
+        REAL amount
+        TEXT currency
+        TEXT status
+        TEXT created_at
+        TEXT updated_at
+        TEXT paid_at
+    }
+```
+
+### Database Tables
+
+| Table | Purpose |
+|---|---|
+| users | User accounts, hashed passwords, and roles |
+| job_orders | Printing requests, pricing, documents, and production status |
+| status_logs | Records of production status changes |
+| payment_transactions | Checkout sessions, payment identifiers, amounts, and payment status |
+
+A job order may have multiple payment attempts and status logs.
+
+Sales analytics is derived from existing payment records without requiring a separate reporting table.
+
+### Database Integrity Verification
+
+Local verification conducted on December 8, 2026.
+
+| Verification | Result |
+|---|---|
+| SQLite integrity_check | OK |
+| Foreign key violations | 0 |
+| Record counts after restart | Retained |
+
+### Database Persistence Results
+
+| Table | Before Restart | After Restart |
+|---|---:|---:|
+| users | 65 | 65 |
+| job_orders | 34 | 34 |
+| payment_transactions | 8 | 8 |
+| status_logs | 19 | 19 |
+| Total | 126 | 126 |
+
+These results demonstrate local record count retention across a server restart. They do not establish persistence across redeployments on an ephemeral hosting platform.
+
+---
+
+## 10. Pricing Calculation
+
+The authoritative pricing service is located in:
 
 `src/services/pricing.js`
 
@@ -261,7 +588,7 @@ The backend pricing service is located in:
 | Letter | PHP 2.00 | PHP 10.00 |
 | Legal | PHP 3.00 | PHP 15.00 |
 
-Printing rates are calculated per page.
+Rates are calculated per printed page.
 
 ### Binding Rates
 
@@ -285,101 +612,203 @@ Total Price =
 Printing Cost + Binding Cost
 ```
 
+### Example Calculation
+
+A4 black and white printing:
+
+- Pages: 10
+- Copies: 2
+- Binding: Soft binding
+
+```text
+Printing Cost = 2 × 1 × 10 × 2
+              = PHP 40.00
+
+Binding Cost  = 35 × 2
+              = PHP 70.00
+
+Total Price   = PHP 110.00
+```
+
 ### Input Validation
 
 - Paper size must be supported.
 - Print type must be supported.
-- Pages must be a whole number between 1 and 1,000.
-- Copies must be a whole number between 1 and 500.
-- Binding type must be supported.
+- Binding option must be supported.
+- Page count must be an integer from 1 to 1,000.
+- Copy count must be an integer from 1 to 500.
+- Inherited object properties are rejected as pricing options.
 
-The frontend displays an estimated price, while the backend determines the authoritative order total.
+The frontend displays an estimate, while the backend calculates the authoritative total.
 
 ---
 
-## Course Topics Map
+## 11. Course Topics Map
 
 | Course Topic | Implementation |
 |---|---|
-| Variables, constants, and data types | `src/services/pricing.js` |
-| Operators and conditionals | `calculatePrice()` |
-| Loops and arrays | `src/db/seed.js` |
-| Objects and object methods | `PAPER_RATES` and `summarizeSales()` |
-| Functions and return values | `calculatePrice()` |
-| Arrow functions and callbacks | `public/js/dashboard.js` |
-| Node.js callback API | `src/middleware/logger.js` |
-| Async/await and Promises | Authentication controllers and QR service |
-| Promise chaining | QR request handling in the dashboard |
-| Error handling | `src/middleware/errors.js` |
-| Input validation | Job order controller and pricing service |
-| ES Modules | JavaScript source modules and `package.json` |
-| npm scripts | `package.json` |
-| File system and path modules | Database directory and file handling |
-| REST APIs and HTTP methods | `src/routes/api.js` |
-| Middleware | `src/app.js` and `src/middleware/` |
-| External API integration | goQR and Xendit |
-| Automated testing | `test/` |
-| Git and GitHub | Repository collaboration and feature branches |
+| Variables and constants | Pricing service |
+| Operators and conditionals | Pricing calculation and validation |
+| Loops and arrays | Database seed and interface rendering |
+| Objects and object methods | Pricing rates and report summaries |
+| Functions and return values | Pricing and service functions |
+| Arrow functions | Dashboard and navigation scripts |
+| Callbacks | File upload and session handling |
+| Promises and async/await | External API services |
+| Error handling | Controllers and errors middleware |
+| Input validation | Authentication, pricing, and job controllers |
+| ES Modules | Backend source files |
+| npm scripts | package.json |
+| File system and path modules | Document and database storage |
+| REST API development | src/routes/api.js |
+| HTTP methods and status codes | REST API controllers |
+| Middleware | Authentication and request processing |
+| External API integration | Xendit and goQR |
+| Database integration | SQLite and better-sqlite3 |
+| Data aggregation | Sales analytics |
+| Automated testing | node:test |
+| Version control | Git and GitHub |
 
 ---
 
-## RESTful API
+## 12. RESTful API Documentation
 
-The application uses REST endpoints for authentication, job orders, reports, QR generation, and payments.
+API base path:
 
-JSON is used for most requests and responses. Document upload requests may use multipart form data, while QR endpoints return image data.
+`/api`
 
-### Authentication
+Most endpoints return JSON. File downloads and QR generation return binary data.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/login` | Sign in |
-| POST | `/api/auth/register` | Register a customer account |
-| POST | `/api/auth/logout` | Sign out |
-| GET | `/api/auth/me` | Retrieve current session |
+Authenticated requests use a session cookie.
 
-### Job Orders
+### Authentication Endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/orders` | List authorized job orders |
-| GET | `/api/orders/:id` | Retrieve a specific job order |
-| POST | `/api/orders` | Submit a print job |
-| PUT | `/api/orders/:id/status` | Update production status |
-| DELETE | `/api/orders/:id` | Delete an authorized job order |
-| GET | `/api/orders/:id/qr` | Retrieve QR claim code |
+| Method | Endpoint | Description | Request Body | Example Result | Access |
+|---|---|---|---|---|---|
+| POST | /api/auth/register | Register a customer | name, email, password | Customer account created | Public |
+| POST | /api/auth/login | Authenticate user | email, password | User session | Public |
+| POST | /api/auth/logout | End session | None | Logout confirmation | Public |
+| GET | /api/auth/me | Retrieve current session | None | {"user":null} | Public |
 
-### Management and Reports
+### Job Order Endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/customers` | List customers |
-| GET | `/api/reports/daily-sales` | Retrieve daily sales summary |
+| Method | Endpoint | Description | Request Body | Example Result | Access |
+|---|---|---|---|---|---|
+| GET | /api/orders | List authorized orders | None | Order collection | Authenticated |
+| GET | /api/orders/:id | Retrieve order | None | Order record | Authorized user |
+| POST | /api/orders | Create print job | Order fields and optional multipart upload | Created order | Authenticated |
+| PUT | /api/orders/:id/status | Update status | status, note | Updated order | Owner, Staff |
+| DELETE | /api/orders/:id | Delete eligible order | None | 204 No Content | Owner |
+| GET | /api/orders/:id/file | Download document | None | File response | Authorized user |
+| GET | /api/orders/:id/qr | Generate claim QR | None | PNG image | Authorized user |
+| GET | /api/claims/:code | Verify claim code | None | Claim eligibility information | Owner, Staff |
 
-### Payments
+Customer access is restricted to authorized personal records.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/payments` | Retrieve authorized payment records |
-| POST | `/api/orders/:id/payment-session` | Create a payment session |
-| POST | `/api/webhooks/xendit/payment-session` | Receive verified payment session events |
+Staff cannot cancel or delete orders. Release and deletion operations are subject to additional business rules.
 
-Management operations are subject to server-side authentication and role authorization.
+### Payment Endpoints
 
-For complete and authoritative endpoint definitions, refer to `src/routes/api.js`.
+| Method | Endpoint | Description | Request Body | Example Result | Access |
+|---|---|---|---|---|---|
+| POST | /api/orders/:id/payment-session | Create or reuse checkout | None required for amount | Payment URL and session ID | Owning customer |
+| GET | /api/payments | Retrieve payment history | None | Payment collection | Authorized user |
+| GET | /api/payments/:id/receipt | Retrieve completed payment receipt | None | Receipt record | Authorized user |
+| POST | /api/webhooks/xendit/payment-session | Process payment event | Xendit event payload | Processing acknowledgement | Verified callback token |
 
-### HTTP Responses
+### Management Endpoints
+
+| Method | Endpoint | Description | Request Body | Example Result | Access |
+|---|---|---|---|---|---|
+| GET | /api/customers | List customers | None | Customer collection | Owner, Staff |
+| GET | /api/reports/daily-sales | Daily revenue and order summary | None | Daily report | Owner, Staff |
+| GET | /api/reports/sales | Advanced sales analytics | None; period and date query parameters | Sales report | Owner |
+
+### Sales Analytics Query Examples
+
+```text
+GET /api/reports/sales?period=daily
+
+GET /api/reports/sales?period=weekly
+
+GET /api/reports/sales?period=monthly
+
+GET /api/reports/sales?period=yearly
+
+GET /api/reports/sales?period=all
+
+GET /api/reports/sales?period=monthly&date=2026-11-01
+```
+
+### Example Login Request
+
+```json
+{
+  "email": "customer01@tintala.demo",
+  "password": "YOUR_DEMO_PASSWORD"
+}
+```
+
+### Example Status Update Request
+
+```json
+{
+  "status": "Processing",
+  "note": "Printing is in progress."
+}
+```
+
+### Example Payment Session Response
+
+Illustrative response:
+
+```json
+{
+  "paymentUrl": "https://checkout.xendit.co/example",
+  "sessionId": "example-session",
+  "reused": false
+}
+```
+
+### Example Sales Analytics Response
+
+Illustrative response for a month without completed payments:
+
+```json
+{
+  "data": {
+    "period": "monthly",
+    "selectedDate": "2025-01-01",
+    "startDate": "2025-01-01",
+    "endDate": "2025-01-31",
+    "timezone": "Asia/Manila",
+    "totalSales": 0,
+    "paidTransactions": 0,
+    "paidOrders": 0,
+    "averagePayment": 0,
+    "chart": [],
+    "transactions": [],
+    "transactionLimit": 100
+  }
+}
+```
+
+### HTTP Status Codes
 
 | Status | Description |
 |---|---|
 | 200 | Successful request |
 | 201 | Resource created |
-| 204 | Successful deletion without response body |
+| 204 | Successful deletion |
 | 400 | Invalid request |
-| 401 | Authentication required |
+| 401 | Authentication required or invalid authorization token |
 | 403 | Access denied |
 | 404 | Resource not found |
+| 409 | Resource state conflict |
+| 429 | Too many requests |
 | 500 | Internal server error |
+| 502 | External payment service error |
+| 503 | Payment session verification unavailable |
 
 Standard error response:
 
@@ -389,46 +818,76 @@ Standard error response:
 }
 ```
 
+The authoritative endpoint definitions are maintained in:
+
+`src/routes/api.js`
+
 ---
 
-## External API Integration
+## 13. External API Integration
+
+### Xendit Payment Sessions
+
+Website: https://www.xendit.co/
+
+Backend service:
+
+`src/services/xenditService.js`
+
+Controller:
+
+`src/controllers/paymentController.js`
+
+The application creates hosted checkout sessions using server-calculated amounts and retrieves existing payment session information when applicable.
+
+Verified webhook events update stored payment records.
+
+Webhook endpoint:
+
+`/api/webhooks/xendit/payment-session`
+
+Only test-mode credentials should be used for academic demonstration.
 
 ### goQR
 
 Website: https://goqr.me/api/
 
-Used to generate QR claim codes for print job orders.
-
 Backend service:
 
 `src/services/qr.js`
 
-### Xendit
+Used to generate QR images from unique print job codes.
 
-Website: https://www.xendit.co/
-
-Used for payment session creation and payment status synchronization.
-
-The payment workflow requires appropriate development credentials, callback token verification, and a reachable webhook endpoint.
-
-The payment integration was tested in development/test mode.
+Authorization and claim eligibility checks are performed by TINTALA.
 
 ### Brevo and Nodemailer
 
-Brevo SMTP and Nodemailer support configured email delivery.
+Backend service:
 
-Email delivery depends on valid SMTP configuration. Successful delivery must be verified separately.
+`src/services/emailService.js`
+
+Used to support email notifications through configured SMTP credentials.
+
+Successful delivery depends on the external service and hosting environment.
 
 ---
 
-## Installation and Setup
+## 14. Installation and Setup
 
 ### Prerequisites
 
-- Node.js 22 or newer
-- npm
-- Git
-- A supported web browser
+- Node.js 22 or newer.
+- npm.
+- Git.
+- Supported web browser.
+- Development credentials for optional external services.
+
+### Clone Repository
+
+```bash
+git clone https://github.com/henestydeguzman-arch/CS14-PrintShop.git
+cd CS14-PrintShop/TINTALA
+```
 
 ### Install Dependencies
 
@@ -436,15 +895,15 @@ Email delivery depends on valid SMTP configuration. Successful delivery must be 
 npm install
 ```
 
-### Configure Environment Variables
+### Create Environment File
 
-For Windows PowerShell:
+Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-For Linux or macOS:
+Linux or macOS:
 
 ```bash
 cp .env.example .env
@@ -452,19 +911,19 @@ cp .env.example .env
 
 Only create the environment file if one does not already exist.
 
-Configure the required development settings using `.env.example` as a reference.
+Configure private credentials locally.
 
-Do not commit private environment variables or service credentials.
+### Initialize Demonstration Database
 
-### Initialize Demonstration Data
-
-For a new local demonstration database:
+For a new, empty academic demonstration database:
 
 ```bash
 npm run seed
 ```
 
-Do not run the seed command against a database containing important records without reviewing the seed script and creating a backup.
+The seed script is designed to avoid replacing an existing populated database.
+
+Create a backup before performing database maintenance.
 
 ### Start Development Server
 
@@ -474,74 +933,129 @@ npm run dev
 
 Open:
 
-```text
 http://localhost:3000
-```
 
-### Presentation Mode
+### Start Application
 
 ```bash
 npm start
 ```
 
+The start command uses environment variables provided by the runtime.
+
+For local development using the .env file, use `npm run dev`.
+
+### npm Scripts
+
+| Command | Purpose |
+|---|---|
+| npm install | Install application dependencies |
+| npm start | Start application |
+| npm run dev | Start development server with file watching |
+| npm run seed | Initialize demonstration records |
+| npm test | Run current automated test suite |
+| npm run test:claim | Run claim and related integration tests |
+| npm run test:before | Run original baseline tests |
+| npm run test:compare | Run comparative pricing tests |
+| npm run test:email | Test configured email delivery |
+
 ### Application Pages
 
 | Page | Route |
 |---|---|
-| Home Page | `/` |
-| Login | `/login.html` |
-| Customer Registration | `/register.html` |
-| Workspace | `/dashboard.html` |
-| System Architecture | `/architecture` |
-| Design Comparison | `/compare` |
+| Public Home Page | / |
+| Login | /login.html |
+| Customer Registration | /register.html |
+| Workspace | /dashboard.html |
+| Architecture | /architecture |
+| Design Comparison | /compare |
+| Receipt Page | /receipt.html |
+
+Sales Reports and Claim Verification are role-specific modules within the workspace.
 
 ---
 
-## Environment Configuration
+## 15. Environment Configuration
+
+The `.env.example` file documents the supported configuration variables.
 
 | Variable | Purpose |
 |---|---|
-| `PORT` | Application server port |
-| `SESSION_SECRET` | Secret used for session signing |
-| `APP_BASE_URL` | Application base URL |
-| `XENDIT_SECRET_KEY` | Payment provider authentication |
-| `XENDIT_WEBHOOK_TOKEN` | Payment webhook verification |
-
-Additional SMTP settings must follow the current environment configuration and `.env.example`.
+| PORT | Application listening port |
+| NODE_ENV | Runtime environment |
+| SESSION_SECRET | Private session signing secret |
+| TRUST_PROXY | Enable configured reverse proxy trust |
+| APP_BASE_URL | Public application base URL |
+| DATA_DIR | Database storage directory |
+| DB_FILE | SQLite database filename |
+| UPLOAD_DIR | Uploaded document directory |
+| ALLOW_DEMO_SEED | Enable automatic demo initialization when appropriate |
+| DEMO_PASSWORD | Configurable demonstration account password |
+| XENDIT_SECRET_KEY | Private test-mode Xendit API key |
+| XENDIT_WEBHOOK_TOKEN | Private webhook verification token |
+| EMAIL_ENABLED | Enable email notifications |
+| SMTP_HOST | SMTP server hostname |
+| SMTP_PORT | SMTP server port |
+| SMTP_USER | SMTP authentication username |
+| SMTP_KEY | Private SMTP authentication credential |
+| EMAIL_FROM_NAME | Email sender display name |
+| EMAIL_FROM_ADDRESS | Email sender address |
+| OWNER_NOTIFICATION_EMAIL | Owner notification recipient |
+| EMAIL_TEST_TO | Recipient used for email testing |
 
 ### Security Precautions
 
-- Never commit `.env`.
-- Never publish payment provider secret keys.
-- Never publish SMTP credentials.
-- Use strong, private session secrets.
-- Use test-mode payment credentials during demonstrations.
-- Rotate credentials if they have been exposed.
-- Restrict access to customer-uploaded files.
+- Never commit the actual .env file.
+- Never publish private API credentials.
+- Use a strong, private session secret.
+- Rotate credentials that have been exposed.
+- Use test-mode payment credentials.
 - Do not commit databases containing personal information.
+- Do not publish customer-uploaded files.
+- Configure reverse proxy trust according to the hosting environment.
 
 ---
 
-## Database and Demonstration Accounts
+## 16. Demonstration Dataset
 
-The application uses SQLite.
+The updated seed script generates fictional demonstration data for an empty database.
 
-Default database location:
+### Seed Records
 
-`data/tintala.sqlite`
-
-The original seed dataset contains fictional demonstration records.
-
-| Record Type | Original Seed Count |
+| Record Type | Count |
 |---|---:|
 | Owner accounts | 20 |
 | Staff accounts | 20 |
 | Customer accounts | 20 |
-| Job orders | 24 |
+| Total users | 60 |
+| Job orders | 32 |
+| Simulated completed payments | 24 |
+| Status logs | 80 |
+| Sample PDF documents | 32 |
 
-Actual database counts may change as new accounts and orders are created.
+### Job Order Distribution
 
-### Demo Accounts
+| Production Status | Seed Count |
+|---|---:|
+| Pending | 8 |
+| Processing | 8 |
+| Ready | 8 |
+| Released | 8 |
+
+Demonstration payment records are simulated and do not represent actual financial transactions.
+
+### Verified Local Database Counts
+
+| Role | Existing Accounts |
+|---|---:|
+| Owner | 20 |
+| Staff | 20 |
+| Customer | 25 |
+| Total | 65 |
+
+All three roles meet the minimum requirement of 20 sample accounts per role.
+
+### Demonstration Accounts
 
 | Role | Email |
 |---|---|
@@ -549,27 +1063,31 @@ Actual database counts may change as new accounts and orders are created.
 | Staff | staff01@tintala.demo |
 | Customer | customer01@tintala.demo |
 
-Demonstration password:
+Default local demonstration password:
 
 `TintalaDemo123!`
 
-These accounts are intended only for controlled academic demonstrations. Do not enable publicly accessible privileged demo accounts in a production environment.
+The actual password may be overridden by the DEMO_PASSWORD configuration.
+
+Public demonstration deployments should contain fictional data only and use controlled access to privileged accounts.
 
 ---
 
-## UI/UX Design System
+## 17. UI/UX Design System
 
 TINTALA uses a CMYK-inspired visual identity.
 
-| Design Token | Color |
+### Design Tokens
+
+| Token | Color |
 |---|---|
-| Cyan | `#00A9D6` |
-| Magenta | `#E83E8C` |
-| Yellow | `#FFD43B` |
-| Ink Black | `#18181B` |
-| Paper Background | `#F5F3EE` |
-| White | `#FFFFFF` |
-| Muted Text | `#62626B` |
+| Cyan | #00A9D6 |
+| Magenta | #E83E8C |
+| Yellow | #FFD43B |
+| Ink Black | #18181B |
+| Paper Background | #F5F3EE |
+| White | #FFFFFF |
+| Muted Text | #62626B |
 
 ### Typography
 
@@ -579,258 +1097,366 @@ TINTALA uses a CMYK-inspired visual identity.
 ### Design Enhancements
 
 - Dedicated public landing page.
-- Improved login and registration interfaces.
-- Role-based workspace navigation.
-- Customer-focused sidebar.
-- Organized job order form.
-- Live printing price estimation.
+- Redesigned login and registration interfaces.
+- Role-specific workspace navigation.
+- Improved print job configuration.
+- Live price estimation.
 - Loading skeletons.
 - Meaningful empty states.
 - Payment status indicators.
-- Printable receipt interface.
+- Printable receipts.
+- Dedicated QR verification workspace.
+- Custom sales charts and reporting filters.
 - Responsive layouts.
 - Improved architecture and comparison pages.
 
-Technical documentation links are available through the public Home Page. The customer sidebar focuses on print ordering and payment-related tasks.
+The Claim Verification module is separated from job orders, payment history, and sales reports to reduce redundant interface elements.
 
 ---
 
-## AI Slop vs. Engineered Design
+## 18. AI Slop vs. Engineered Design
 
 ### Baseline Preservation
 
-The original AI-generated TINTALA source was preserved before manual enhancements.
-
-The baseline is stored in:
+The original AI-generated implementation is preserved in:
 
 `ai-slop/`
 
-This directory serves as a reference for source review, visual comparison, and reproducible testing.
+It serves as a baseline for source comparison, visual evaluation, and reproducible testing.
 
-The original baseline is not intended for public deployment.
-
-### Comparison Methodology
-
-The comparison uses:
-
-1. The original AI-generated project.
-2. The enhanced TINTALA implementation.
-3. Desktop and mobile screenshot evidence.
-4. Source code inspection.
-5. Equivalent automated test cases.
-6. Documented engineering decisions.
+The baseline is not intended for public deployment.
 
 ### Selected Feature
 
 Print Job Order Configuration and Automatic Price Calculation.
 
+### Comparison Methodology
+
+1. Preserve the original AI-generated implementation.
+2. Review the baseline source code.
+3. Identify interface and implementation limitations.
+4. Apply engineered improvements.
+5. Capture equivalent desktop and mobile screenshots.
+6. Execute comparable automated tests.
+7. Document actual results and engineering decisions.
+
 ### Desktop Comparison
 
 | Before — Original AI | After — Engineered |
 |---|---|
-| ![Original desktop interface](public/images/comparison/before-desktop.png) | ![Engineered desktop interface](public/images/comparison/after-desktop.png) |
+| ![Original desktop](public/images/comparison/before-desktop.png) | ![Engineered desktop](public/images/comparison/after-desktop.png) |
 
 ### Mobile Comparison
 
 | Before — Original AI | After — Engineered |
 |---|---|
-| ![Original mobile interface](public/images/comparison/before-mobile.png) | ![Engineered mobile interface](public/images/comparison/after-mobile.png) |
+| ![Original mobile](public/images/comparison/before-mobile.png) | ![Engineered mobile](public/images/comparison/after-mobile.png) |
 
 Comparison viewport targets:
 
-- Desktop: 1440 × 900
-- Mobile: 390 × 844
+- Desktop: 1440 × 900.
+- Mobile: 390 × 844.
 
 ### Engineering Quality Comparison
 
 | Criterion | Original AI Baseline | Engineered TINTALA |
 |---|---|---|
-| Code Structure | Existing modular controllers, services, and middleware. | Retained modular backend with additional dedicated UI styles and scripts. |
-| Readability | Functional source code with descriptive service names. | Organized interface components and documented design sections. |
-| Validation | Existing pricing and numerical input validation. | Original validation retained with expanded verification and interface feedback. |
-| Error Handling | Existing API validation and not-found responses. | Existing behavior retained with additional visual feedback. |
-| Security | Existing authentication and role middleware. | Existing controls retained alongside additional application features; full security audit remains separate. |
-| Accessibility | Original interface without recorded formal accessibility audit. | Focus indicators, ARIA attributes, accessible controls, and reduced-motion styles. |
-| Responsiveness | Original desktop and mobile interface evidence. | Adaptive layouts and responsive navigation. |
-| Performance | No controlled benchmark recorded. | Loading feedback improved; no measured speed improvement claimed. |
-| Tests | Eight existing tests and ten equivalent comparison tests passed. | Eighteen test executions passed, including expanded pricing coverage. |
-| Documentation | Original project documentation. | Enhanced architecture, screenshot evidence, comparison page, and test records. |
+| Code Structure | Existing modular implementation | Expanded modular services and interface components |
+| Pricing | Functional pricing calculation | Preserved formula with strengthened validation |
+| Input Validation | Existing supported option and numeric checks | Explicit supported-property and boundary validation |
+| Navigation | Original workspace interface | Role-specific module navigation |
+| Security | Existing login and role middleware | Additional session and rate-limiting controls |
+| Payments | Baseline implementation | Expanded checkout and webhook verification |
+| QR Collection | Original QR generation | Dedicated claim verification and release protection |
+| Sales Reporting | Daily sales summary | Historical and descriptive sales analytics |
+| Error Handling | Existing error responses | Expanded validation and interface feedback |
+| Responsiveness | Original layouts | Improved responsive components |
+| Testing | Original and comparative tests | Expanded current suite of 90 tests |
+| Documentation | Original project documentation | Architecture, ERD, APIs, and verification records |
 
-### Pricing Integrity Verification
+### Pricing Integrity
 
-A SHA-256 file hash comparison confirmed that the original and current pricing service files are identical.
+The original pricing formula and supported printing rates were retained.
 
-```powershell
-(Get-FileHash ai-slop/src/services/pricing.js).Hash -eq (Get-FileHash src/services/pricing.js).Hash
-```
+The current pricing service includes additional validation changes. Therefore, the original and current source files are not claimed to be identical.
 
-Actual result:
+An earlier hash comparison was recorded before the validation changes. It should not be interpreted as proof that the final source files remain identical.
 
-```text
-True
-```
+Functional consistency is demonstrated through equivalent pricing test cases and regression testing.
 
-This demonstrates that the original pricing algorithm was preserved.
-
-The engineering improvements focus on the user interface, navigation, additional system features, documentation, and expanded testing rather than changing an already functional pricing algorithm.
+No unmeasured performance improvement, complete security certification, or formal accessibility certification is claimed.
 
 ---
 
-## Automated Testing
+## 19. Automated Testing
 
 TINTALA uses the Node.js built-in test runner and strict assertions.
 
-### Original Automated Test Coverage
+Tests cover business logic, REST API behavior, external API mocking, payment verification, QR claim restrictions, and descriptive sales analytics.
 
-- API validation and not-found responses.
-- Black and white printing calculation.
-- Negative page count rejection.
-- Maximum supported page count.
-- Binding cost per copy.
-- Sales and status summaries.
-- Successful QR service responses.
-- Unsuccessful QR service responses.
+### Final Recorded Test Results
 
-### Verified Testing Results
+Testing conducted on December 8, 2026.
 
-Testing was conducted on December 5, 2026.
+| Test Group | Passed | Failed |
+|---|---:|---:|
+| Previous automated test suite | 37 | 0 |
+| Additional pricing and sales regression tests | 8 | 0 |
+| Xendit mocked service tests | 11 | 0 |
+| Business logic integration tests | 12 | 0 |
+| Payment webhook tests | 8 | 0 |
+| Sales analytics tests | 14 | 0 |
+| Total | 90 | 0 |
 
-| Test Suite | Before | After |
+**Recorded passing rate: 100%.**
+
+### Coverage Categories
+
+- Positive business logic tests.
+- Negative validation tests.
+- Boundary value tests.
+- Successful and rejected asynchronous operations.
+- REST API response status codes.
+- Mocked external QR requests.
+- Mocked external payment requests.
+- Payment webhook verification.
+- Role-based access restrictions.
+- Order deletion protection.
+- Production status restrictions.
+- QR claim eligibility.
+- Historical sales calculations.
+- Philippine timezone conversion.
+- Invalid reporting period and date validation.
+
+### Sales Analytics Verification
+
+| Test Case | Recorded Result |
+|---|---|
+| All reporting periods | PASS |
+| Historical daily sales | PASS |
+| Monday-to-Sunday weekly sales | PASS |
+| Monthly sales filtering | PASS |
+| Annual sales filtering | PASS |
+| All-time sales computation | PASS |
+| Philippine timezone boundary | PASS |
+| Empty reporting periods | PASS |
+| Invalid reporting period | PASS |
+| Invalid calendar date | PASS |
+| Future reporting date | PASS |
+| Staff access restriction | PASS |
+| Customer access restriction | PASS |
+| Unauthenticated access restriction | PASS |
+
+### Run Current Tests
+
+```bash
+npm test
+```
+
+### Save Test Evidence
+
+```powershell
+npm test 2>&1 | Tee-Object -FilePath docs/test-results.txt
+```
+
+### Final Testing Evidence
+
+- [Current test results](docs/test-results.txt)
+- [Test result screenshot](docs/screenshots/test-results.png)
+
+![Automated testing evidence](docs/screenshots/test-results.png)
+
+### Historical Baseline Comparison
+
+The original recorded comparison was conducted on December 5, 2026.
+
+| Test Suite | Original | Engineered at Comparison |
 |---|---:|---:|
 | Original automated tests | 8/8 | 8/8 |
 | Equivalent comparative pricing tests | 10/10 | 10/10 |
-| Total passed | 18/18 | 18/18 |
-| Failed | 0 | 0 |
-| Success rate | 100% | 100% |
+| Total | 18/18 | 18/18 |
 
-The counts represent the original and additional test executions for each version.
+These historical comparison results are preserved separately from the expanded current test suite.
 
-### Comparative Pricing Test Results
+### Comparative Pricing Tests
 
 | ID | Test Case | Expected Result | Before | After |
 |---|---|---|---|---|
-| TC-01 | A4 black and white, 10 pages, 2 copies | PHP 40.00 | PASS | PASS |
-| TC-02 | A3 colored, 10 pages, 2 copies | PHP 400.00 | PASS | PASS |
-| TC-03 | A4 black and white with soft binding | PHP 110.00 | PASS | PASS |
+| TC-01 | Standard A4 black and white | PHP 40.00 | PASS | PASS |
+| TC-02 | A3 colored printing | PHP 400.00 | PASS | PASS |
+| TC-03 | Soft binding per copy | PHP 110.00 | PASS | PASS |
 | TC-04 | Zero pages | Rejected | PASS | PASS |
 | TC-05 | Negative copies | Rejected | PASS | PASS |
 | TC-06 | Decimal page count | Rejected | PASS | PASS |
 | TC-07 | Invalid paper size | Rejected | PASS | PASS |
-| TC-08 | Invalid binding option | Rejected | PASS | PASS |
-| TC-09 | Page count above 1,000 | Rejected | PASS | PASS |
-| TC-10 | Copy count above 500 | Rejected | PASS | PASS |
+| TC-08 | Invalid binding | Rejected | PASS | PASS |
+| TC-09 | Pages above 1,000 | Rejected | PASS | PASS |
+| TC-10 | Copies above 500 | Rejected | PASS | PASS |
 
-### Run Engineered Tests
-
-```bash
-node --test test/api.test.js test/pricing.test.js test/qr.test.js test/comparison.test.js
-```
-
-### Run Original Baseline Tests
+### Run Historical Comparison
 
 ```bash
-node --test ai-slop/test/api.test.js ai-slop/test/pricing.test.js ai-slop/test/qr.test.js
+npm run test:before
+npm run test:compare
 ```
 
-### Run Original Comparative Pricing Tests
-
-```bash
-node --test test/before-comparison.test.js
-```
-
-The baseline database is isolated under `ai-slop/data/`.
-
-### Testing Evidence
-
-Recorded test outputs:
+Historical evidence:
 
 - [Original system tests](docs/test-results/before-test-results.txt)
 - [Original comparative tests](docs/test-results/before-comparison-results.txt)
 - [Engineered system tests](docs/test-results/engineered-test-results.txt)
 - [Engineered comparative tests](docs/test-results/engineered-comparison-results.txt)
 
-### Testing Interpretation
+### Testing Limitations
 
-Both implementations passed the equivalent automated pricing cases.
+Automated tests verify selected functions and API behavior.
 
-The results demonstrate functional preservation while the application interface and system features were enhanced.
-
-These tests do not constitute a complete security audit, accessibility certification, payment certification, or controlled performance benchmark.
+Mocked tests do not independently certify external provider availability, live payment delivery, actual email delivery, browser rendering, or production deployment readiness.
 
 ---
 
-## Deployment
+## 20. Deployment
 
-Target platform: Render.
+Target hosting platform: Render.
 
-Suggested configuration:
+### Suggested Deployment Configuration
 
 | Setting | Value |
 |---|---|
 | Runtime | Node.js |
-| Build Command | `npm install` |
-| Start Command | `npm start` |
+| Root Directory | TINTALA |
+| Build Command | npm install |
+| Start Command | npm start |
+| NODE_ENV | production |
 
-Configure environment variables through the hosting provider's environment settings.
+The root directory assumes the Git repository contains the TINTALA project folder.
 
-SQLite persistence and uploaded document storage must be considered when deploying to an ephemeral hosting environment.
+Configure all required private environment variables through the hosting provider.
 
-For durable deployment, use appropriate persistent storage or a supported hosted database.
+### Deployment Requirements
 
-A temporary ngrok tunnel may be used for controlled development webhook testing. It should not be treated as a permanent production deployment.
+- Configure a strong SESSION_SECRET.
+- Configure reverse proxy trust appropriately.
+- Set APP_BASE_URL to the deployed HTTPS URL.
+- Configure test-mode Xendit credentials.
+- Configure the Xendit webhook endpoint.
+- Configure demonstration data initialization when required.
+- Verify uploaded document storage.
+- Verify database behavior across service restarts.
+- Verify external QR and payment services.
+- Verify email delivery where supported.
+- Test all three role-specific workspaces.
+
+### Storage Considerations
+
+SQLite and uploaded documents require persistent filesystem storage for durable deployment.
+
+On ephemeral hosting, locally stored data may be lost after instance replacement or redeployment.
+
+Automatic demo initialization can recreate fictional demonstration records when the database is empty, but it is not a substitute for durable storage or backups.
+
+### Public Deployment Status
+
+Pending final deployment and live verification.
+
+The final application URL must be added to this README and the repository information after successful deployment.
 
 ---
 
-## Security and Known Limitations
+## 21. Security and Known Limitations
 
-- Payment verification was conducted in test mode.
-- Production payment processing requires further verification.
-- External APIs require network connectivity.
-- SMTP delivery depends on valid provider configuration.
-- SQLite and uploaded files require persistent storage in production.
-- Full accessibility and security audits remain separate activities.
-- Automated tests cover selected functions and API behavior, not every possible application workflow.
-- Public demo credentials must not be used in production.
+### Implemented Security Controls
+
+- bcryptjs password hashing.
+- Server-side role authorization.
+- Session regeneration after login.
+- Session destruction during logout.
+- HTTP-only session cookies.
+- SameSite cookie configuration.
+- Secure session cookies in production.
+- Helmet security headers.
+- Authentication rate limiting.
+- Parameterized SQL queries.
+- File type and size restrictions.
+- Authorized document downloads.
+- Server-side pricing validation.
+- Payment webhook token verification.
+- Payment amount and currency validation.
+- Customer order ownership checks.
+- Protected job deletion.
+- QR claim eligibility checks.
+
+### Known Limitations
+
+- Payment processing is intended for test-mode demonstration.
+- Completed demo payments are included in displayed demo revenue.
+- Sales analytics measures revenue, not net profit.
+- Sales forecasting and predictive analytics are not implemented.
+- Detailed sales history is limited to the latest 100 matching transactions.
+- External API and SMTP services require network connectivity.
+- Email delivery depends on provider and hosting configuration.
+- Local SQLite and uploaded documents require durable storage in production.
+- The default session store is memory-based.
+- Dedicated CSRF protection is not implemented.
+- Content Security Policy is not enabled in the current Helmet configuration.
+- Full payment reconciliation and refund management are outside the current scope.
+- Automated testing does not cover every possible concurrent payment or recovery scenario.
+- A full security audit and formal accessibility evaluation have not been conducted.
+
+The current application is intended as an academic case study, not a certified production financial platform.
 
 ---
 
-## AI Usage Disclosure
+## 22. AI Usage Disclosure
 
-ChatGPT was used as an AI-assisted development tool for interface design, code suggestions, troubleshooting, test preparation, and technical documentation.
+ChatGPT was used as an AI-assisted development tool for:
+
+- Initial implementation suggestions.
+- Interface design.
+- Feature development.
+- Troubleshooting.
+- Automated test preparation.
+- Technical documentation.
 
 The original AI-generated implementation was preserved for comparison.
 
-Manual development activities included reviewing proposed changes, integrating interface components, testing system behavior, verifying pricing consistency, and documenting actual results.
+Manual development activities included reviewing suggested code, integrating application modules, evaluating interface behavior, verifying database integrity, executing automated tests, and documenting actual results.
 
-AI-generated suggestions were not treated as automatically correct. Automated tests and manual verification were used to assess selected implementation behavior.
+AI-generated suggestions were evaluated through source inspection and testing rather than being accepted as automatically correct.
 
 Additional AI tools used by other group members should be disclosed according to their actual usage.
 
 ---
 
-## Contributors
+## 23. Contributors
 
 Case Study 14 Development Team
 
-| Member | GitHub Username | Actual Contribution |
-|---|---|---|
-| To be completed | To be completed | Project leadership |
-| To be completed | To be completed | Backend development |
-| To be completed | To be completed | Database and API integration |
-| To be completed | To be completed | UI/UX design and development |
-| To be completed | To be completed | Testing and documentation |
+The following Git author identifiers were observed in the repository history:
 
-Replace these entries with the actual team members and verified contributions before submission.
+- Mattzacarias
+- cyvenjohn
+- henestydeguzman-arch
+
+Git author identifiers do not independently establish the identities or complete contributions of individual team members.
+
+| Member Name | GitHub Username | Actual Contribution |
+|---|---|---|
+| To be completed | To be completed | To be verified |
+| To be completed | To be completed | To be verified |
+| To be completed | To be completed | To be verified |
+
+Replace these entries with the actual team roster and verified individual contributions before submission.
 
 ---
 
-## Engineering Reflection
+## 24. Engineering Reflection
 
-TINTALA demonstrates how AI-assisted development can be supported by manual review, domain-specific design decisions, structured development, and reproducible testing.
+TINTALA demonstrates how AI-assisted development can be improved through manual source review, domain-specific design decisions, modular development, and reproducible testing.
 
-The original implementation already provided functional pricing behavior. Rather than replacing correct functionality unnecessarily, the enhanced implementation preserved the pricing service while improving the user interface, navigation, application features, and documentation.
+The original pricing formula was retained while validation, interface organization, security controls, payment verification, QR claim processing, sales analytics, and documentation were enhanced.
 
-The project emphasizes responsible AI-assisted development through evidence-based comparison and verification.
+The project emphasizes responsible AI-assisted development through evidence-based comparison and functional verification.
 
 ---
 

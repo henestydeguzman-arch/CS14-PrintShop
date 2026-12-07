@@ -20,6 +20,7 @@ import {
   getOrderFile,
   listOrders,
   salesReport,
+  salesAnalytics,
   updateStatus,
   verifyClaimCode
 } from '../controllers/jobController.js';
@@ -37,6 +38,11 @@ import {
 } from '../middleware/auth.js';
 
 import { getQrImage } from '../services/qr.js';
+
+import {
+  loginLimiter,
+  registrationLimiter
+} from '../middleware/rateLimiter.js';
 
 const router = Router();
 
@@ -119,9 +125,17 @@ function handleUpload(req, res, next) {
 
 // Authentication
 
-router.post('/auth/register', register);
+router.post(
+  '/auth/register',
+  registrationLimiter,
+  register
+);
 
-router.post('/auth/login', login);
+router.post(
+  '/auth/login',
+  loginLimiter,
+  login
+);
 
 router.post('/auth/logout', logout);
 
@@ -209,29 +223,110 @@ router.get(
   salesReport
 );
 
+// Advanced sales reports — Owner only.
+router.get(
+  '/reports/sales',
+  requireRole('owner'),
+  salesAnalytics
+);
+
 // QR code.
-router.get('/orders/:id/qr', requireLogin, async (req, res, next) => {
-  try {
-    const id = Number(req.params.id);
 
-    const order = req.session.user.role === 'customer'
-      ? db.prepare(
-          'SELECT * FROM job_orders WHERE id = ? AND customer_id = ?'
-        ).get(id, req.session.user.id)
-      : db.prepare(
-          'SELECT * FROM job_orders WHERE id = ?'
-        ).get(id);
+// ==========================================
+// TINTALA — SECURE QR CLAIM GENERATION
+// ==========================================
 
-    if (!order) {
-      return res.status(404).json({
-        error: 'Job order not found.'
-      });
+router.get(
+  '/orders/:id/qr',
+  requireLogin,
+  async (req, res, next) => {
+
+    try {
+
+      const id = Number(req.params.id);
+      const user = req.session.user;
+
+      // Validate job order ID.
+      if (!Number.isSafeInteger(id) || id < 1) {
+
+        return res.status(400).json({
+          error: 'Invalid job order ID.'
+        });
+
+      }
+
+      // Customers may access only their own orders.
+      const order = user.role === 'customer'
+        ? db.prepare(`
+            SELECT *
+            FROM job_orders
+            WHERE id = ?
+              AND customer_id = ?
+          `).get(id, user.id)
+
+        : db.prepare(`
+            SELECT *
+            FROM job_orders
+            WHERE id = ?
+          `).get(id);
+
+      if (!order) {
+
+        return res.status(404).json({
+          error: 'Job order not found.'
+        });
+
+      }
+
+      // Customer claim QR is available only
+      // after payment and printing are completed.
+      if (user.role === 'customer') {
+
+        const completedPayment = db.prepare(`
+          SELECT id
+          FROM payment_transactions
+          WHERE job_order_id = ?
+            AND status = 'COMPLETED'
+            AND payment_id IS NOT NULL
+            AND TRIM(payment_id) <> ''
+          LIMIT 1
+        `).get(order.id);
+
+        if (!completedPayment) {
+
+          return res.status(409).json({
+            error: 'Payment must be verified before accessing the claim QR code.'
+          });
+
+        }
+
+        if (order.status !== 'Ready') {
+
+          return res.status(409).json({
+            error: 'The claim QR code is available only when the order is ready for pickup.'
+          });
+
+        }
+
+      }
+
+      // Generate QR only after authorization.
+      const qrImage = await getQrImage(
+        order.job_code
+      );
+
+      res.set('Cache-Control', 'private, no-store');
+
+      return res.type('png').send(qrImage);
+
+    } catch (error) {
+
+      next(error);
+
     }
 
-    res.type('png').send(await getQrImage(order.job_code));
-  } catch (error) {
-    next(error);
   }
-});
+);
+
 
 export default router;

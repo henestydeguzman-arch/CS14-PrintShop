@@ -774,3 +774,9 @@
     }
 
 }
+
+/* Claim Verification module visibility */
+
+#claimVerificationPanel[hidden] {
+    display: none !important;
+}

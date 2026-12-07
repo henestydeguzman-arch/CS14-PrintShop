@@ -227,23 +227,32 @@ export async function login(req, res, next) {
             });
         }
 
-        req.session.user = {
+        // Generate a new session ID after successful login.
+await new Promise((resolve, reject) => {
+    req.session.regenerate(error => {
+        if (error) return reject(error);
+        resolve();
+    });
+});
 
-            id: user.id,
+req.session.user = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role
+};
 
-            name: user.name,
+// Save the authenticated session before responding.
+await new Promise((resolve, reject) => {
+    req.session.save(error => {
+        if (error) return reject(error);
+        resolve();
+    });
+});
 
-            email: user.email,
-
-            role: user.role
-
-        };
-
-        res.json({
-
-            user: req.session.user
-
-        });
+return res.json({
+    user: req.session.user
+});
 
     } catch (error) {
 
@@ -257,14 +266,23 @@ export async function login(req, res, next) {
    EXISTING LOGOUT
 ========================================== */
 
-export function logout(req, res) {
+export function logout(req, res, next) {
 
-    req.session.destroy(() => {
+    req.session.destroy(error => {
 
-        res.json({
+        if (error) {
+            return next(error);
+        }
 
+        res.clearCookie('tintala.sid', {
+            path: '/',
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: process.env.NODE_ENV === 'production'
+        });
+
+        return res.json({
             message: 'You have been logged out.'
-
         });
 
     });

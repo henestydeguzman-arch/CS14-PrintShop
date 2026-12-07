@@ -245,6 +245,8 @@ async function render() {
 
   const isCustomer = currentUser.role === 'customer';
   const isOwner = currentUser.role === 'owner';
+  const isStaff = currentUser.role === 'staff';
+  const canManageStatus = isOwner || isStaff;
 
   // Load payment transactions for the current user's role.
   const {
@@ -598,41 +600,69 @@ ${!isCustomer ? `
                     </td>
                   ` : ''}
 
-                  ${!isCustomer ? `
-                    <td>
-                      ${isOwner ? `
-                        <select
-                          aria-label="Change status"
-                          data-status="${o.id}"
-                          style="padding:7px;border:1px solid #dce4de;border-radius:7px"
-                        >
-                          ${['Pending', 'Processing', 'Ready', 'Released', 'Cancelled']
-                            .map(s => `
-                              <option ${s === o.status ? 'selected' : ''}>
-                                ${s}
-                              </option>
-                            `).join('')}
-                        </select>
 
-                        <button
-    class="btn secondary"
-    data-qr="${Number(o.id)}"
-    data-job-code="${esc(o.job_code)}"
-    type="button"
->
-    View QR
-</button>
+${!isCustomer ? `
+  <td>
 
-                        <button
-                          class="btn danger"
-                          data-delete="${o.id}"
-                          type="button"
-                        >Delete</button>
-                      ` : `
-                        <span class="muted">View only</span>
-                      `}
-                    </td>
-                  ` : ''}
+    ${canManageStatus ? `
+
+      ${!['Released', 'Cancelled'].includes(o.status) ? `
+
+        <select
+          aria-label="Change status"
+          data-status="${o.id}"
+          data-current-status="${esc(o.status)}"
+          style="padding:7px;border:1px solid #dce4de;border-radius:7px"
+        >
+          ${(isOwner
+            ? ['Pending', 'Processing', 'Ready', 'Cancelled']
+            : ['Pending', 'Processing', 'Ready']
+          ).map(s => `
+            <option
+              value="${s}"
+              ${s === o.status ? 'selected' : ''}
+            >
+              ${s}
+            </option>
+          `).join('')}
+        </select>
+
+      ` : `
+        <span class="muted">
+          Status finalized
+        </span>
+      `}
+
+      <button
+        class="btn secondary"
+        data-qr="${Number(o.id)}"
+        data-job-code="${esc(o.job_code)}"
+        type="button"
+      >
+        View QR
+      </button>
+
+      ${(
+        isOwner &&
+        ['Pending', 'Cancelled'].includes(o.status) &&
+        o.payment_status === 'UNPAID'
+      ) ? `
+        <button
+          class="btn danger"
+          data-delete="${o.id}"
+          type="button"
+        >
+          Delete
+        </button>
+      ` : ''}
+
+    ` : `
+      <span class="muted">View only</span>
+    `}
+
+  </td>
+` : ''}
+
                 </tr>
               `;
             }).join('') || `
@@ -1951,44 +1981,94 @@ if (
 }
 
 
-  // Only the owner can change job order status from this dashboard.
-  if (isOwner) {
-    document.querySelectorAll('[data-status]').forEach(el => {
-      el.addEventListener('change', async () => {
-        try {
-          await api(`/api/orders/${el.dataset.status}/status`, {
-            method: 'PUT',
-            body: JSON.stringify({
-              status: el.value
-            })
-          });
 
-          await render();
-        } catch (e) {
-          alert(e.message);
-        }
-      });
-    });
+// Owner and Staff can update printing status.
+if (canManageStatus) {
 
-    // Delete job order.
-    document.querySelectorAll('[data-delete]').forEach(button => {
-      button.addEventListener('click', async () => {
-        if (!confirm('Delete this job order? This cannot be undone.')) {
+  document.querySelectorAll('[data-status]').forEach(el => {
+
+    el.addEventListener('change', async () => {
+
+      const previousStatus = el.dataset.currentStatus;
+      const newStatus = el.value;
+
+      if (newStatus === 'Cancelled') {
+
+        if (!confirm('Cancel this job order?')) {
+          el.value = previousStatus;
           return;
         }
 
-        try {
-          await api(`/api/orders/${button.dataset.delete}`, {
-            method: 'DELETE'
-          });
+      }
 
-          await render();
-        } catch (error) {
-          alert(error.message);
-        }
-      });
+      el.disabled = true;
+
+      try {
+
+        await api(`/api/orders/${el.dataset.status}/status`, {
+          method: 'PUT',
+
+          body: JSON.stringify({
+            status: newStatus
+          })
+        });
+
+        await render();
+
+      } catch (error) {
+
+        el.value = previousStatus;
+        alert(error.message);
+
+      } finally {
+
+        el.disabled = false;
+
+      }
+
     });
-  }
+
+  });
+
+}
+
+// Only the Owner can delete eligible job orders.
+if (isOwner) {
+
+  document.querySelectorAll('[data-delete]').forEach(button => {
+
+    button.addEventListener('click', async () => {
+
+      if (!confirm('Delete this job order? This cannot be undone.')) {
+        return;
+      }
+
+      button.disabled = true;
+
+      try {
+
+        await api(`/api/orders/${button.dataset.delete}`, {
+          method: 'DELETE'
+        });
+
+        await render();
+
+      } catch (error) {
+
+        alert(error.message);
+
+      } finally {
+
+        button.disabled = false;
+
+      }
+
+    });
+
+  });
+
+}
+
 }
 
 

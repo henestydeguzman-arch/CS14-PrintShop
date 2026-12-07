@@ -2,7 +2,10 @@
 import crypto from 'node:crypto';
 
 import db from '../db/database.js';
-import { createHostedSession } from '../services/xenditService.js';
+import {
+  createHostedSession,
+  getHostedSession
+} from '../services/xenditService.js';
 
 // Retrieve a job order together with its customer information.
 const getOrderForPayment = db.prepare(`
@@ -79,11 +82,11 @@ export async function createPaymentSession(req, res) {
       });
     }
 
-    if (order.status === 'Cancelled') {
-      return res.status(400).json({
-        error: 'Cancelled job orders cannot be paid.'
-      });
-    }
+    if (['Cancelled', 'Released'].includes(order.status)) {
+  return res.status(409).json({
+    error: 'Cancelled or released job orders cannot be paid.'
+  });
+}
 
     // Prevent another payment session if this order is already paid.
     const completedPayment = db.prepare(`
@@ -102,40 +105,166 @@ export async function createPaymentSession(req, res) {
 
     const baseUrl = getAppBaseUrl();
 
-    // Check for an existing recent pending payment session.
-    // This also prevents duplicate sessions when the first
-    // checkout request is still being processed.
-    const recentSession = db.prepare(`
-      SELECT
-        id,
-        payment_link_url,
-        session_id
+
+// Check existing pending payment sessions.
+const pendingSession = db.prepare(`
+  SELECT *
+  FROM payment_transactions
+  WHERE job_order_id = ?
+    AND status = 'PENDING'
+  ORDER BY id DESC
+  LIMIT 1
+`).get(order.id);
+
+if (pendingSession) {
+
+  // Prevent another checkout while creation is in progress.
+  if (
+    !pendingSession.session_id ||
+    !pendingSession.payment_link_url
+  ) {
+
+    return res.status(409).json({
+      error: 'An existing payment session is awaiting confirmation. Please contact support if this persists.'
+    });
+
+  }
+
+  let remoteSession;
+
+  try {
+
+    remoteSession = await getHostedSession(
+      pendingSession.session_id
+    );
+
+  } catch (error) {
+
+    console.error(
+      'Payment session verification failed:',
+      error.message
+    );
+
+    return res.status(503).json({
+      error: 'Unable to verify your existing payment session. Please try again later.'
+    });
+
+  }
+
+  // Validate the session against the local transaction.
+  if (
+    remoteSession.reference_id !==
+      pendingSession.reference_id ||
+
+    remoteSession.currency !==
+      pendingSession.currency ||
+
+    !Number.isFinite(Number(remoteSession.amount)) ||
+
+    Math.round(Number(remoteSession.amount) * 100) !==
+      Math.round(Number(pendingSession.amount) * 100)
+  ) {
+
+    return res.status(409).json({
+      error: 'Payment session details do not match. Please contact support.'
+    });
+
+  }
+
+  // Reuse an active checkout.
+  if (remoteSession.status === 'ACTIVE') {
+
+    const currentPayment = db.prepare(`
+      SELECT status
       FROM payment_transactions
-      WHERE job_order_id = ?
-        AND status = 'PENDING'
-        AND created_at >= datetime('now', '-25 minutes')
-      ORDER BY id DESC
-      LIMIT 1
-    `).get(order.id);
+      WHERE id = ?
+    `).get(pendingSession.id);
 
-    if (recentSession) {
-      // Reuse the existing session if Xendit already returned it.
-      if (
-        recentSession.payment_link_url &&
-        recentSession.session_id
-      ) {
-        return res.json({
-          paymentUrl: recentSession.payment_link_url,
-          sessionId: recentSession.session_id,
-          reused: true
-        });
-      }
+    if (currentPayment?.status !== 'PENDING') {
 
-      // Another request may still be creating the checkout session.
       return res.status(409).json({
-        error: 'Your payment session is still being prepared. Please try again shortly.'
+        error: 'Payment status has changed. Please refresh your dashboard.'
       });
+
     }
+
+    return res.json({
+      paymentUrl: pendingSession.payment_link_url,
+      sessionId: pendingSession.session_id,
+      reused: true
+    });
+
+  }
+
+  // Do not create another checkout for a completed session.
+  // The authenticated webhook remains responsible for
+  // recording successful payments.
+  if (remoteSession.status === 'COMPLETED') {
+
+    return res.status(409).json({
+      error: 'Your payment has been completed and is awaiting verification. Please refresh your payment history.'
+    });
+
+  }
+
+  // Allow a retry only after confirmed expiration
+  // or cancellation by the payment provider.
+  if (
+    ['EXPIRED', 'CANCELED'].includes(
+      remoteSession.status
+    )
+  ) {
+
+    db.prepare(`
+      UPDATE payment_transactions
+      SET
+        status = ?,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+        AND status = 'PENDING'
+    `).run(
+      remoteSession.status === 'EXPIRED'
+        ? 'EXPIRED'
+        : 'FAILED',
+
+      pendingSession.id
+    );
+
+  }
+
+  // Recheck payment state after the external API request.
+  const currentTransaction = db.prepare(`
+    SELECT id
+    FROM payment_transactions
+    WHERE job_order_id = ?
+      AND status IN ('PENDING', 'COMPLETED')
+    LIMIT 1
+  `).get(order.id);
+
+  if (currentTransaction) {
+
+    return res.status(409).json({
+      error: 'An existing payment transaction is still active or completed. Please refresh your dashboard.'
+    });
+
+  }
+
+}
+
+// Recheck the order before creating a new checkout.
+const currentOrder = getOrderForPayment.get(order.id);
+
+if (
+  !currentOrder ||
+  ['Cancelled', 'Released'].includes(currentOrder.status) ||
+  Number(currentOrder.total_price) !== Number(order.total_price)
+) {
+
+  return res.status(409).json({
+    error: 'Job order details have changed. Please refresh your dashboard.'
+  });
+
+}
 
     const amount = Number(Number(order.total_price).toFixed(2));
 
