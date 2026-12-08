@@ -17,7 +17,8 @@ The system provides separate workspaces for owners, staff, and customers. Its in
 - **Local Application:** http://localhost:3000
 - **Repository:** https://github.com/henestydeguzman-arch/CS14-PrintShop
 - **Deployment Platform:** Render
-- **Public Deployment URL:** Pending deployment and verification
+- **Public Deployment URL:** [https://cs14-printshop.onrender.com](https://cs14-printshop.onrender.com)
+- **Deployment Status:** Live (Render Free)
 
 This project is intended for academic demonstration. Payment transactions use test-mode services and simulated demonstration records.
 
@@ -198,10 +199,14 @@ Previously released orders cannot be released again.
 
 ### 5.5 Email Notifications
 
-Nodemailer and Brevo SMTP support email notifications for relevant order events.
+TINTALA supports email notifications for relevant order events through two configurable email transports:
 
-Email functionality depends on valid SMTP credentials, provider availability, and the EMAIL_ENABLED configuration.
+- Nodemailer with Brevo SMTP for local development.
+- Brevo Transactional Email API over HTTPS for cloud deployment.
 
+The EMAIL_PROVIDER configuration determines which transport is used. Email functionality depends on valid credentials, sender authorization, provider availability, and the EMAIL_ENABLED configuration.
+
+The Brevo HTTPS API integration was successfully tested locally and on the live Render deployment on December 8, 2026.
 Successful external email delivery must be verified separately from automated tests.
 
 ### 5.6 Sales Analytics
@@ -292,7 +297,9 @@ Reported revenue includes completed demonstration and test-mode payments. It doe
 | QR Generation | goQR |
 | QR Reading | html5-qrcode |
 | Email Transport | Nodemailer |
-| SMTP Provider | Brevo |
+| Email Service Provider | Brevo |
+| Local Email Transport | Nodemailer (SMTP) |
+| Cloud Email Transport | Brevo Transactional Email API (HTTPS) |
 | Sales Analytics | SQL aggregation and descriptive analytics |
 | Testing | node:test and node:assert/strict |
 | Version Control | Git and GitHub |
@@ -318,7 +325,7 @@ flowchart TD
     FS[Uploaded Document Storage]
     XP[Xendit Payment API]
     QR[goQR API]
-    EM[Brevo SMTP]
+    EM["Brevo Email Service (SMTP / HTTPS API)"]
 
     U --> UI
     UI --> API
@@ -860,13 +867,20 @@ Used to generate QR images from unique print job codes.
 
 Authorization and claim eligibility checks are performed by TINTALA.
 
-### Brevo and Nodemailer
+### Brevo Email API and Nodemailer
 
 Backend service:
 
 `src/services/emailService.js`
 
-Used to support email notifications through configured SMTP credentials.
+Used to support transactional email notifications through configurable SMTP and HTTPS API transports.
+
+- Local development uses Nodemailer with Brevo SMTP.
+- Cloud deployment uses the Brevo Transactional Email API over HTTPS.
+- The HTTPS transport avoids the SMTP connection timeout encountered on Render Free.
+- API credentials are stored securely through environment variables.
+- Email failures are handled separately from core job order operations.
+- Successful API responses return a message ID for logging and verification.
 
 Successful delivery depends on the external service and hosting environment.
 
@@ -1002,6 +1016,8 @@ The `.env.example` file documents the supported configuration variables.
 | EMAIL_FROM_ADDRESS | Email sender address |
 | OWNER_NOTIFICATION_EMAIL | Owner notification recipient |
 | EMAIL_TEST_TO | Recipient used for email testing |
+| EMAIL_PROVIDER | Email transport selector: smtp or brevo-api |
+| BREVO_API_KEY | Private Brevo API credential for HTTPS email requests |
 
 ### Security Precautions
 
@@ -1317,51 +1333,103 @@ Mocked tests do not independently certify external provider availability, live p
 
 ## 20. Deployment
 
-Target hosting platform: Render.
+TINTALA is successfully deployed as a publicly accessible web application using Render's Free hosting plan.
 
-### Suggested Deployment Configuration
+### Public Deployment
 
-| Setting | Value |
+- **Application Name:** TINTALA — Print Shop Job Order and Pricing System
+- **Live URL:** https://cs14-printshop.onrender.com
+- **Hosting Platform:** Render
+- **Deployment Status:** Live
+- **Hosting Plan:** Free
+- **Deployment Region:** Singapore
+- **Deployment Branch:** main
+- **Deployment Method:** GitHub Auto-Deploy
+
+### Deployment Configuration
+
+| Configuration | Value |
 |---|---|
+| Service Type | Web Service |
 | Runtime | Node.js |
+| Node.js Version | 22.17.0 |
 | Root Directory | TINTALA |
 | Build Command | npm install |
 | Start Command | npm start |
-| NODE_ENV | production |
-
-The root directory assumes the Git repository contains the TINTALA project folder.
-
-Configure all required private environment variables through the hosting provider.
+| Database | SQLite |
+| Payment Provider | Xendit Test Mode |
+| QR Code Generation | goQR API |
+| QR Code Scanner | html5-qrcode |
+| Cloud Email Provider | Brevo Transactional Email API |
+| Email Transport | HTTPS |
 
 ### Deployment Requirements
 
-- Configure a strong SESSION_SECRET.
-- Configure reverse proxy trust appropriately.
-- Set APP_BASE_URL to the deployed HTTPS URL.
-- Configure test-mode Xendit credentials.
-- Configure the Xendit webhook endpoint.
-- Configure demonstration data initialization when required.
-- Verify uploaded document storage.
-- Verify database behavior across service restarts.
-- Verify external QR and payment services.
-- Verify email delivery where supported.
-- Test all three role-specific workspaces.
+- Node.js runtime and required npm dependencies.
+- Secure session configuration.
+- Environment variables configured through the Render Dashboard.
+- Valid Xendit test-mode credentials and webhook configuration.
+- Valid Brevo API key with transactional email permissions.
+- Verified email sender configuration.
+- SQLite database initialization and automatic demonstration data seeding.
 
-### Storage Considerations
+Sensitive credentials are excluded from the repository and configured through environment variables.
 
-SQLite and uploaded documents require persistent filesystem storage for durable deployment.
+### Cloud Email Configuration
 
-On ephemeral hosting, locally stored data may be lost after instance replacement or redeployment.
+The deployed application uses the following email configuration:
 
-Automatic demo initialization can recreate fictional demonstration records when the database is empty, but it is not a substitute for durable storage or backups.
+| Variable | Value |
+|---|---|
+| EMAIL_ENABLED | true |
+| EMAIL_PROVIDER | brevo-api |
+| BREVO_API_KEY | Secure environment variable |
+| EMAIL_FROM_NAME | TINTALA |
+| EMAIL_FROM_ADDRESS | Verified sender email address |
+
+Nodemailer SMTP remains available for local development by setting EMAIL_PROVIDER to smtp.
+
+The HTTPS email integration was introduced to resolve SMTP connection timeouts encountered during deployment on Render Free.
+
+### Deployment Verification
+
+| Verification | Result |
+|---|---|
+| Public application deployment | Successful |
+| Automatic database seeding | Successful |
+| Customer workspace | Manually tested |
+| Staff workspace | Manually tested |
+| Owner workspace | Manually tested |
+| Job order submission | Manually tested |
+| Xendit hosted payment checkout | Tested in test mode |
+| Payment webhook integration | Tested in test mode |
+| QR generation and claim verification | Manually tested |
+| Sales analytics | Manually tested |
+| Local Brevo HTTPS API | Successful |
+| Live Brevo HTTPS API submission | Successful |
+| Automated regression tests | 90 passed, 0 failed |
+
+The live Brevo API integration was verified through successful message ID responses recorded in the Render application logs on December 8, 2026.
+
+### Hosting Limitations
+
+The application is hosted using Render's Free plan for academic demonstration purposes.
+
+- The application may spin down during periods of inactivity.
+- Initial requests after inactivity may experience startup delays.
+- SQLite database files and uploaded documents are stored on an ephemeral filesystem.
+- Locally stored records and uploaded documents may be lost after instance replacement or redeployment.
+- Automatic database seeding restores fictional demonstration records when the database is empty, but does not recover previously submitted records.
+- Payment processing uses Xendit Test Mode and does not involve real financial transactions.
+- External integrations remain dependent on third-party service availability.
+
+Persistent storage and additional production infrastructure would be required for long-term commercial operation.
 
 ### Public Deployment Status
 
-Pending final deployment and live verification.
+Successfully deployed and accessible at:
 
-The final application URL must be added to this README and the repository information after successful deployment.
-
----
+https://cs14-printshop.onrender.com
 
 ## 21. Security and Known Limitations
 
@@ -1393,7 +1461,9 @@ The final application URL must be added to this README and the repository inform
 - Sales analytics measures revenue, not net profit.
 - Sales forecasting and predictive analytics are not implemented.
 - Detailed sales history is limited to the latest 100 matching transactions.
-- External API and SMTP services require network connectivity.
+- External APIs and email services require network connectivity and valid provider credentials.
+- The deployed application uses Brevo HTTPS API instead of SMTP to avoid cloud hosting SMTP connection timeouts.
+- Render Free uses ephemeral storage and may experience startup delays after inactivity.
 - Email delivery depends on provider and hosting configuration.
 - Local SQLite and uploaded documents require durable storage in production.
 - The default session store is memory-based.
