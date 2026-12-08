@@ -7,9 +7,10 @@ import path from 'node:path';
 import db, { uploadDir } from '../db/database.js';
 
 import {
-    register,
-    login,
-    logout
+  register,
+  login,
+  logout,
+  demoLogin
 } from '../controllers/authController.js';
 
 import {
@@ -135,6 +136,12 @@ router.post(
   '/auth/login',
   loginLimiter,
   login
+);
+
+router.post(
+  '/auth/demo-login',
+  loginLimiter,
+  demoLogin
 );
 
 router.post('/auth/logout', logout);
