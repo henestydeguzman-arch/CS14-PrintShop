@@ -60,7 +60,10 @@ const allowedTypes = {
   '.pdf': ['application/pdf'],
   '.jpg': ['image/jpeg'],
   '.jpeg': ['image/jpeg'],
-  '.png': ['image/png']
+  '.png': ['image/png'],
+  '.docx': [
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  ]
 };
 
 const storage = multer.diskStorage({
@@ -93,7 +96,7 @@ const upload = multer({
       !acceptedMimeTypes.includes(file.mimetype)
     ) {
       return callback(
-        new Error('Only PDF, JPG, JPEG, and PNG files are allowed.')
+        new Error('Only PDF, DOCX, JPG, JPEG, and PNG files are allowed.')
       );
     }
 
