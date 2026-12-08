@@ -1381,7 +1381,7 @@
 <strong>
                                     Email Service
                                 </strong>
-<p>Nodemailer sends configured order and status-change notifications through Brevo SMTP.</p>
+<p>The configurable email service sends order and status-change notifications through Nodemailer SMTP for local development or the Brevo HTTPS API for cloud deployment.</p>
 </div>
 <div class="backend-component">
 <strong>
@@ -1483,24 +1483,27 @@
                                     </span>
 </div>
 <div class="component-item">
-<strong>
-                                        Xendit
-                                    </strong>
-<small>
-                                        Hosted checkout,
-                                        payment sessions
-                                        and webhook events
-                                    </small>
-<span class="status configuration">
-                                        Configuration Required
-                                    </span>
+<strong>Xendit</strong>
+<p>
+    Hosted checkout, test-mode payment sessions,
+    and verified webhook processing on Render.
+</p>
+<span class="status implemented">
+    Test Mode Verified
+</span>
+
 </div>
 <div class="component-item">
-<strong>Brevo SMTP</strong>
-<small>External email delivery via the application-side Nodemailer library; configured order and production notifications.</small>
-<span class="status testing">
-                                        Testing Required
-                                    </span>
+<strong>Brevo Email API / SMTP</strong>
+<p>
+    Transactional email notifications using Nodemailer
+    SMTP for local development and the Brevo HTTPS API
+    for live Render deployment.
+</p>
+<span class="status implemented">
+    Live API Verified
+</span>
+
 </div>
 </div>
 </div>
@@ -1677,8 +1680,9 @@
 <article class="stack-card"><h3>Xendit</h3><p>Hosted checkout, test-mode payment sessions, and webhook verification.</p></article><article class="stack-card"><h3>goQR API</h3><p>External QR image generation for customer claim codes and order collection.</p></article>
 <article class="stack-card">
 <h3>Nodemailer</h3>
-<p>Node.js email library that sends configured order and production status notifications through SMTP.</p>
-</article><article class="stack-card"><h3>Brevo</h3><p>External SMTP email delivery provider for customer notifications and ready-for-pickup alerts.</p></article>
+<p>Node.js email library that supports configured order and production status notifications through SMTP during local development.</p>
+</article>
+<article class="stack-card"><h3>Brevo</h3><p>External transactional email provider supporting SMTP for local development and HTTPS API delivery for Render cloud deployment, including customer notifications and ready-for-pickup alerts.</p></article>
 <article class="stack-card"><h3>Helmet &amp; express-rate-limit</h3><p>Security headers and rate limits for login and registration.</p></article>
 <article class="stack-card"><h3>html5-qrcode</h3><p>Browser-based QR scanning and image decoding, with manual claim entry available.</p></article>
 <article class="stack-card"><h3>SQL Descriptive Analytics</h3><p>SUM, COUNT, GROUP BY and Philippine-time date filtering; custom HTML/CSS/JavaScript charts.</p></article>
@@ -1921,20 +1925,23 @@
 </div>
 </section>
 <section id="email-integration">
-<div class="section-heading"><span class="section-number">06 / EMAIL INTEGRATION</span><h2>Brevo email integration</h2><p>Application-side email processing and external SMTP delivery.</p></div>
+<div class="section-heading"><span class="section-number">06 / EMAIL INTEGRATION</span><h2>Brevo email integration</h2><p>Configurable transactional email processing through local SMTP and cloud HTTPS API transports.</p>
 <div class="flow-grid">
 <article class="flow-card"><h3>Email notification workflow</h3><ol class="flow-list">
 <li><strong>System event</strong>A new order or relevant production status update triggers the notification logic.</li>
 <li><strong>Email service</strong><code>src/services/emailService.js</code> prepares the configured message and recipient.</li>
-<li><strong>Nodemailer</strong>The Node.js library connects to the configured Brevo SMTP relay.</li>
-<li><strong>Brevo SMTP</strong>The external provider processes the outgoing email for delivery to the recipient.</li>
+<li><strong>Email provider selection</strong>The EMAIL_PROVIDER setting selects Nodemailer SMTP or the Brevo HTTPS API.</li>
+<li><strong>Local SMTP transport</strong>Nodemailer connects to the configured Brevo SMTP relay during local development.</li>
+<li><strong>Cloud HTTPS transport</strong>The deployed application submits authenticated email requests to the Brevo Transactional Email API over HTTPS.</li>
+<li><strong>Brevo email processing</strong>The external provider accepts outgoing email requests and returns a message ID for verification.</li>
 <li><strong>Recipient inbox</strong>Delivery must be confirmed separately by checking the inbox.</li>
 </ol></article>
 <article class="flow-card"><h3>Configuration and verification</h3><ol class="flow-list">
 <li><strong>Enable notifications</strong>Configure <code>EMAIL_ENABLED</code> and the verified sender address.</li>
-<li><strong>SMTP settings</strong>Configure <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code> and <code>SMTP_KEY</code> privately.</li>
+<li><strong>SMTP settings</strong>Configure <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code> and <code>SMTP_KEY</code> privately for local development.</li>
+<li><strong>HTTPS API settings</strong>Configure <code>EMAIL_PROVIDER=brevo-api</code> and a secure <code>BREVO_API_KEY</code> with transactional email permissions for cloud deployment.</li>
 <li><strong>Test delivery</strong>Run <code>npm run test:email</code> using the configured test recipient.</li>
-<li><strong>Verification status</strong>Integration is implemented; final end-to-end delivery and hosted SMTP connectivity require separate verification.</li>
+<li><strong>Verification status</strong>Local SMTP sending, local HTTPS API submission, and live Render HTTPS API submission have been successfully tested. The live integration returned successful Brevo message IDs on December 8, 2026. Actual inbox delivery requires separate confirmation.</li>
 </ol></article></div></section><section id="verification">
 <div class="section-heading"><span class="section-number">07 / VERIFICATION</span><h2>Testing and database integrity</h2><p>Recorded local results on December 8, 2026.</p></div>
 <div class="stack-grid">
@@ -1942,7 +1949,11 @@
 <article class="stack-card"><h3>Integrity: OK</h3><p>SQLite integrity_check returned ok; foreign_key_check returned no violations.</p></article>
 <article class="stack-card"><h3>126 records retained</h3><p>Record counts matched before and after local server restart: 65 users, 34 orders, 8 payments and 19 status logs.</p></article>
 </div>
-<p class="diagram-caption">Run npm test to reproduce the automated suite. Evidence: docs/test-results.txt and docs/screenshots/test-results.png. Browser behavior, external payment and email delivery, and hosted storage require separate verification.</p>
+<p class="diagram-caption">Run npm test to reproduce the automated suite. Evidence: docs/test-results.txt and docs/screenshots/test-results.png. Separate manual checks covered the deployed application,
+Xendit test-mode integration, QR claim verification,
+and Brevo HTTPS API submission.
+Actual inbox delivery and durable hosted storage
+are not established by the automated test suite.</p>
 </section>
 <!-- DEPLOYMENT -->
 <section id="deployment">
@@ -1951,7 +1962,7 @@
 <h2>Development pipeline</h2>
 <p>
                     Current local development setup
-                    and planned production deployment.
+                  and live academic cloud deployment.
                 </p>
 </div>
 <div class="pipeline">
@@ -1980,23 +1991,34 @@
 <span class="pipeline-number">03</span>
 <h3>Render</h3>
 <p>
-                        Planned academic hosting with private environment variables, test-mode payments and storage configuration. Ephemeral storage may reset on redeployment.
+                      Live academic hosting on Render Free in the Singapore region using Node.js 22.17.0, private environment variables, Xendit Test Mode, Brevo HTTPS API, and automatic SQLite demonstration data seeding.
+<br><br>
+<strong>Live Application:</strong>
+<a href="https://cs14-printshop.onrender.com" target="_blank" rel="noopener noreferrer">cs14-printshop.onrender.com</a>
+<br><br>
+The free hosting plan uses ephemeral storage and may reset database records and uploaded files during instance replacement or redeployment.
                     </p>
-<span class="status planned">
-                        Deployment Pending
-                    </span>
+<span class="status implemented">
+    Successfully Deployed - Live
+</span>
 </article>
 <article class="pipeline-step">
-<span class="pipeline-number">04</span>
-<h3>Public Demo URL</h3>
-<p>
-                        HTTPS access, payment callback
-                        configuration and final
-                        deployment verification.
-                    </p>
-<span class="status testing">
-                        Verification Required
-                    </span>
+    <span class="pipeline-number">04</span>
+    <h3>Public Demo URL</h3>
+    <p>
+        Public HTTPS access, configured Xendit
+        test-mode payment callbacks, and successful
+        Brevo HTTPS API submission.
+        <br><br>
+        <a href="https://cs14-printshop.onrender.com"
+           target="_blank"
+           rel="noopener noreferrer">
+            Open TINTALA Live
+        </a>
+    </p>
+    <span class="status implemented">
+        Live and Verified
+    </span>
 </article>
 </div>
 </section>
@@ -2015,22 +2037,30 @@
 <ul>
 <li>
 
-                        The application currently uses
-                        local SQLite storage. Persistent
-                        hosted database and upload storage
-                        require deployment configuration.
+                       The deployed application uses SQLite and local
+upload storage on Render Free's ephemeral filesystem.
+Database records and uploaded files may be lost
+during instance replacement or redeployment.
+Persistent storage is required for durable operation.
 
                     </li>
 <li>
 
-                        Xendit is intended for test-mode payments. HTTPS configuration and final end-to-end sandbox verification are required.
+                       Xendit hosted checkout and payment webhooks have
+been tested in the deployed environment using Test Mode.
+The application does not process real financial
+transactions and is intended for academic demonstration.
 
                     </li>
 <li>
 
-                        Email notifications depend on
-                        valid SMTP credentials and
-                        email service configuration.
+Email notifications depend on valid provider
+credentials, authorized sender configuration,
+and external service availability.
+Local development supports Nodemailer SMTP,
+while Render deployment uses the Brevo HTTPS API.
+Successful API submission does not independently
+guarantee inbox delivery.
 
                     </li>
 <li>
@@ -2052,9 +2082,12 @@
                     </li>
 <li>
 
-                        Production deployment and a
-                        publicly accessible live URL
-                        have not yet been verified.
+                     The application is publicly accessible through
+Render Free for academic demonstration.
+Inactivity may cause the service to spin down,
+resulting in slower initial requests.
+Additional infrastructure and security hardening
+are required for commercial production use.
 
                     </li>
 <li>
