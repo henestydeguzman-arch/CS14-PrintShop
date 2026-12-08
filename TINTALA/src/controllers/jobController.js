@@ -440,7 +440,7 @@ export function createOrder(req, res) {
     }
 
     const finalFileName = String(
-      fileName || uploadedFile?.originalname || ''
+      uploadedFile?.originalname || fileName || ''
     ).trim();
 
     if (!finalFileName) {
@@ -596,7 +596,28 @@ export function getOrderFile(req, res) {
     });
   }
 
-  res.download(absolutePath, path.basename(order.file_name), error => {
+  const storedExtension = path.extname(absolutePath).toLowerCase();
+
+  let downloadName = path.win32.basename(
+    String(order.file_name || order.job_code || 'document')
+  );
+
+  const allowedDownloadExtensions = [
+    '.pdf',
+    '.docx',
+    '.jpg',
+    '.jpeg',
+    '.png'
+  ];
+
+  if (
+    allowedDownloadExtensions.includes(storedExtension) &&
+    path.extname(downloadName).toLowerCase() !== storedExtension
+  ) {
+    downloadName = `${path.parse(downloadName).name}${storedExtension}`;
+  }
+
+  res.download(absolutePath, downloadName, error => {
     if (error && !res.headersSent) {
       res.status(500).json({
         error: 'Unable to download the uploaded file.'

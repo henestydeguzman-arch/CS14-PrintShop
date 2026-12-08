@@ -1,240 +1,240 @@
 ﻿
 > tintala-print-shop-system@1.0.0 test
-> node --test test/api.test.js test/pricing.test.js test/qr.test.js test/comparison.test.js test/claim.test.js test/payment.test.js test/demo-login.test.js
+> node --test test/api.test.js test/pricing.test.js test/qr.test.js test/comparison.test.js test/claim.test.js test/payment.test.js test/demo-login.test.js test/document.test.js
 
 TAP version 13
-# POST /api/auth/login 200 59ms
-# POST /api/orders 400 9ms
-# GET /api/orders/99999999 404 6ms
+# POST /api/auth/login 200 155ms
+# POST /api/orders 400 14ms
+# GET /api/orders/99999999 404 57ms
 # Subtest: API responds with validation and not-found errors
 ok 1 - API responds with validation and not-found errors
   ---
-  duration_ms: 231.3456
+  duration_ms: 854.2624
   type: 'test'
   ...
-# POST /api/auth/login 200 48ms
-# POST /api/auth/login 200 15ms
-# POST /api/auth/login 200 23ms
-# POST /api/auth/login 200 14ms
-# GET /api/claims/TN-TEST-READY 200 9ms
+# POST /api/auth/login 200 94ms
+# POST /api/auth/login 200 47ms
+# POST /api/auth/login 200 32ms
+# POST /api/auth/login 200 145ms
+# GET /api/claims/TN-TEST-READY 200 455ms
 # Subtest: QR-01: Owner verifies paid and ready claim
 ok 2 - QR-01: Owner verifies paid and ready claim
   ---
-  duration_ms: 284.4279
+  duration_ms: 1282.2725
   type: 'test'
   ...
-# GET /api/claims/INVALID%40CODE! 400 3ms
+# GET /api/claims/INVALID%40CODE! 400 4ms
 # Subtest: QR-02: Invalid claim format returns 400
 ok 3 - QR-02: Invalid claim format returns 400
   ---
-  duration_ms: 13.0517
+  duration_ms: 62.6713
   type: 'test'
   ...
-# GET /api/claims/TN-NOT-FOUND 404 2ms
+# GET /api/claims/TN-NOT-FOUND 404 140ms
 # Subtest: QR-03: Unknown claim code returns 404
 ok 4 - QR-03: Unknown claim code returns 404
   ---
-  duration_ms: 7.8384
+  duration_ms: 202.7147
   type: 'test'
   ...
-# GET /api/claims/TN-TEST-READY 401 2ms
+# GET /api/claims/TN-TEST-READY 401 12ms
 # Subtest: QR-04: Unauthenticated verification returns 401
 ok 5 - QR-04: Unauthenticated verification returns 401
   ---
-  duration_ms: 14.2485
+  duration_ms: 76.5471
   type: 'test'
   ...
-# GET /api/claims/TN-TEST-READY 403 2ms
+# GET /api/claims/TN-TEST-READY 403 9ms
 # Subtest: QR-05: Customer verification returns 403
 ok 6 - QR-05: Customer verification returns 403
   ---
-  duration_ms: 11.056
+  duration_ms: 56.2244
   type: 'test'
   ...
-# GET /api/claims/TN-TEST-STAFF 200 3ms
+# GET /api/claims/TN-TEST-STAFF 200 56ms
 # Subtest: QR-06: Staff can verify customer claims
 ok 7 - QR-06: Staff can verify customer claims
   ---
-  duration_ms: 8.9978
+  duration_ms: 94.1195
   type: 'test'
   ...
 # TINTALA notification not sent: Email notifications are disabled.
-# PUT /api/orders/1/status 200 6ms
+# PUT /api/orders/1/status 200 12ms
 # Subtest: QR-07: Owner releases paid and ready order
 ok 8 - QR-07: Owner releases paid and ready order
   ---
-  duration_ms: 15.4317
+  duration_ms: 46.4989
   type: 'test'
   ...
-# PUT /api/orders/2/status 409 5ms
+# PUT /api/orders/2/status 409 6ms
 # Subtest: QR-08: Unpaid order cannot be released
 ok 9 - QR-08: Unpaid order cannot be released
   ---
-  duration_ms: 12.9783
+  duration_ms: 165.2698
   type: 'test'
   ...
-# PUT /api/orders/3/status 409 3ms
+# PUT /api/orders/3/status 409 17ms
 # Subtest: QR-09: Processing order cannot be released
 ok 10 - QR-09: Processing order cannot be released
   ---
-  duration_ms: 9.133
+  duration_ms: 62.3219
   type: 'test'
   ...
-# PUT /api/orders/5/status 409 2ms
+# PUT /api/orders/5/status 409 11ms
 # Subtest: QR-10: Duplicate release is rejected
 ok 11 - QR-10: Duplicate release is rejected
   ---
-  duration_ms: 7.9558
+  duration_ms: 89.3655
   type: 'test'
   ...
-# PUT /api/orders/4/status 409 2ms
+# PUT /api/orders/4/status 409 4ms
 # Subtest: QR-11: Cancelled order cannot be released
 ok 12 - QR-11: Cancelled order cannot be released
   ---
-  duration_ms: 8.7461
+  duration_ms: 41.5798
   type: 'test'
   ...
-# GET /api/orders/6/qr 404 4ms
+# GET /api/orders/6/qr 404 12ms
 # Subtest: QR-12: Customer cannot access another customer QR
 ok 13 - QR-12: Customer cannot access another customer QR
   ---
-  duration_ms: 8.5399
+  duration_ms: 137.657
   type: 'test'
   ...
-# GET /api/claims/TN-TEST-RELEASED 200 4ms
+# GET /api/claims/TN-TEST-RELEASED 200 33ms
 # Subtest: QR-13: Released claim is no longer eligible
 ok 14 - QR-13: Released claim is no longer eligible
   ---
-  duration_ms: 15.8329
+  duration_ms: 105.3234
   type: 'test'
   ...
 # Subtest: QR-14: Released status cannot be reversed
 ok 15 - QR-14: Released status cannot be reversed
   ---
-  duration_ms: 18.7717
+  duration_ms: 13.7475
   type: 'test'
   ...
-# PUT /api/orders/5/status 409 8ms
+# PUT /api/orders/5/status 409 7ms
 # Subtest: QR-15: Customer cannot release orders
 ok 16 - QR-15: Customer cannot release orders
   ---
-  duration_ms: 14.8968
+  duration_ms: 21.0799
   type: 'test'
   ...
 # Subtest: QR-16: Release creates a correct audit log
 ok 17 - QR-16: Release creates a correct audit log
   ---
-  duration_ms: 0.684
+  duration_ms: 1.1976
   type: 'test'
   ...
-# PUT /api/orders/7/status 403 11ms
+# PUT /api/orders/7/status 403 37ms
 # TINTALA notification not sent: Email notifications are disabled.
-# PUT /api/orders/7/status 200 6ms
+# PUT /api/orders/7/status 200 5ms
 # Subtest: QR-17: Staff can release an eligible order
 ok 18 - QR-17: Staff can release an eligible order
   ---
-  duration_ms: 19.1613
+  duration_ms: 68.3083
   type: 'test'
   ...
-# PUT /api/orders/2/status 401 2ms
+# PUT /api/orders/2/status 401 6ms
 # Subtest: QR-18: Unauthenticated release returns 401
 ok 19 - QR-18: Unauthenticated release returns 401
   ---
-  duration_ms: 10.4626
+  duration_ms: 57.597
   type: 'test'
   ...
-# GET /api/orders/1/qr 404 7ms
+# GET /api/orders/1/qr 404 12ms
 # Subtest: QR-19: Other customer cannot view private QR
 ok 20 - QR-19: Other customer cannot view private QR
   ---
-  duration_ms: 16.0871
+  duration_ms: 21.7176
   type: 'test'
   ...
 # DELETE /api/orders/8 204 4ms
 # Subtest: BL-01: Owner can delete an unpaid pending order
 ok 21 - BL-01: Owner can delete an unpaid pending order
   ---
-  duration_ms: 12.4817
+  duration_ms: 22.0318
   type: 'test'
   ...
 # Subtest: BL-02: Owner cannot delete a paid order
 ok 22 - BL-02: Owner cannot delete a paid order
   ---
-  duration_ms: 7.415
+  duration_ms: 24.9688
   type: 'test'
   ...
-# DELETE /api/orders/9 409 8ms
+# DELETE /api/orders/9 409 24ms
 # Subtest: BL-03: Staff cannot delete job orders
 ok 23 - BL-03: Staff cannot delete job orders
   ---
-  duration_ms: 11.1483
+  duration_ms: 27.7726
   type: 'test'
   ...
-# DELETE /api/orders/10 403 7ms
+# DELETE /api/orders/10 403 11ms
 # Subtest: BL-04: Customer cannot delete job orders
 ok 24 - BL-04: Customer cannot delete job orders
   ---
-  duration_ms: 8.6315
+  duration_ms: 10.5148
   type: 'test'
   ...
-# DELETE /api/orders/11 403 4ms
+# DELETE /api/orders/11 403 11ms
 # Subtest: BL-05: Staff cannot cancel job orders
 ok 25 - BL-05: Staff cannot cancel job orders
   ---
-  duration_ms: 8.9623
+  duration_ms: 12.1795
   type: 'test'
   ...
-# PUT /api/orders/12/status 403 5ms
+# PUT /api/orders/12/status 403 14ms
 # TINTALA notification not sent: Email notifications are disabled.
 # Subtest: BL-06: Staff can update printing progress
 ok 26 - BL-06: Staff can update printing progress
   ---
-  duration_ms: 13.802
+  duration_ms: 17.5373
   type: 'test'
   ...
-# PUT /api/orders/13/status 200 10ms
+# PUT /api/orders/13/status 200 38ms
 # TINTALA notification not sent: Email notifications are disabled.
 # Subtest: BL-07: Owner can cancel an unpaid order
 ok 27 - BL-07: Owner can cancel an unpaid order
   ---
-  duration_ms: 11.7621
+  duration_ms: 43.4397
   type: 'test'
   ...
-# PUT /api/orders/14/status 200 7ms
+# PUT /api/orders/14/status 200 11ms
 # Subtest: BL-08: Cancelled orders cannot be reopened
 ok 28 - BL-08: Cancelled orders cannot be reopened
   ---
-  duration_ms: 9.5949
+  duration_ms: 9.5893
   type: 'test'
   ...
-# PUT /api/orders/15/status 409 5ms
-# GET /api/reports/daily-sales 200 3ms
-# GET /api/reports/daily-sales 200 5ms
+# PUT /api/orders/15/status 409 14ms
+# GET /api/reports/daily-sales 200 37ms
+# GET /api/reports/daily-sales 200 13ms
 # Subtest: BL-09: Daily sales excludes unpaid orders
 ok 29 - BL-09: Daily sales excludes unpaid orders
   ---
-  duration_ms: 14.7295
+  duration_ms: 78.2002
   type: 'test'
   ...
-# GET /api/reports/daily-sales 403 1ms
+# GET /api/reports/daily-sales 403 5ms
 # Subtest: BL-10: Customer cannot access sales reports
 ok 30 - BL-10: Customer cannot access sales reports
   ---
-  duration_ms: 4.0367
+  duration_ms: 28.3585
   type: 'test'
   ...
-# GET /api/orders/18/qr 409 1ms
+# GET /api/orders/18/qr 409 10ms
 # Subtest: BL-11: Customer cannot retrieve unpaid claim QR
 ok 31 - BL-11: Customer cannot retrieve unpaid claim QR
   ---
-  duration_ms: 5.4279
+  duration_ms: 24.2591
   type: 'test'
   ...
-# GET /api/orders/19/qr 409 2ms
+# GET /api/orders/19/qr 409 9ms
 # Subtest: BL-12: Customer cannot retrieve processing claim QR
 ok 32 - BL-12: Customer cannot retrieve processing claim QR
   ---
-  duration_ms: 8.9764
+  duration_ms: 21.6668
   type: 'test'
   ...
 # TINTALA payment completed: REF-TN-WH-SUCCESS
@@ -242,486 +242,602 @@ ok 32 - BL-12: Customer cannot retrieve processing claim QR
 # Subtest: WH-01: Valid webhook completes payment
 ok 33 - WH-01: Valid webhook completes payment
   ---
-  duration_ms: 11.6436
+  duration_ms: 57.1459
   type: 'test'
   ...
-# POST /api/webhooks/xendit/payment-session 401 2ms
+# POST /api/webhooks/xendit/payment-session 401 4ms
 # Subtest: WH-02: Invalid webhook token is rejected
 ok 34 - WH-02: Invalid webhook token is rejected
   ---
-  duration_ms: 8.7978
+  duration_ms: 13.8158
   type: 'test'
   ...
-# POST /api/webhooks/xendit/payment-session 400 3ms
+# POST /api/webhooks/xendit/payment-session 400 2ms
 # Subtest: WH-03: Incorrect payment amount is rejected
 ok 35 - WH-03: Incorrect payment amount is rejected
   ---
-  duration_ms: 11.0739
+  duration_ms: 16.2139
   type: 'test'
   ...
-# POST /api/webhooks/xendit/payment-session 400 0ms
+# POST /api/webhooks/xendit/payment-session 400 14ms
 # Subtest: WH-04: Incorrect currency is rejected
 ok 36 - WH-04: Incorrect currency is rejected
   ---
-  duration_ms: 53.2908
+  duration_ms: 26.6626
   type: 'test'
   ...
-# POST /api/webhooks/xendit/payment-session 400 0ms
+# POST /api/webhooks/xendit/payment-session 400 2ms
 # Subtest: WH-05: Incorrect session ID is rejected
 ok 37 - WH-05: Incorrect session ID is rejected
   ---
-  duration_ms: 4.1604
+  duration_ms: 33.4124
   type: 'test'
   ...
 # TINTALA payment completed: REF-TN-WH-DUPLICATE
+# POST /api/webhooks/xendit/payment-session 200 5ms
 # POST /api/webhooks/xendit/payment-session 200 2ms
-# POST /api/webhooks/xendit/payment-session 200 1ms
 # Subtest: WH-06: Duplicate webhook does not overwrite payment
 ok 38 - WH-06: Duplicate webhook does not overwrite payment
   ---
-  duration_ms: 21.763
+  duration_ms: 57.9775
   type: 'test'
   ...
 # TINTALA payment session expired: REF-TN-WH-EXPIRED
-# POST /api/webhooks/xendit/payment-session 200 2ms
+# POST /api/webhooks/xendit/payment-session 200 3ms
 # Subtest: WH-07: Expired webhook updates payment status
 ok 39 - WH-07: Expired webhook updates payment status
   ---
-  duration_ms: 10.9594
+  duration_ms: 32.501
   type: 'test'
   ...
-# POST /api/webhooks/xendit/payment-session 400 5ms
+# POST /api/webhooks/xendit/payment-session 400 1ms
 # Subtest: WH-08: Incomplete payment notification is rejected
 ok 40 - WH-08: Incomplete payment notification is rejected
   ---
-  duration_ms: 19.721
+  duration_ms: 33.5785
   type: 'test'
   ...
-# GET /api/reports/sales?period=daily 200 8ms
-# GET /api/reports/sales?period=weekly 200 2ms
-# GET /api/reports/sales?period=monthly 200 3ms
-# GET /api/reports/sales?period=yearly 200 5ms
-# GET /api/reports/sales?period=all 200 4ms
+# GET /api/reports/sales?period=daily 200 12ms
+# GET /api/reports/sales?period=weekly 200 13ms
+# GET /api/reports/sales?period=monthly 200 9ms
+# GET /api/reports/sales?period=yearly 200 21ms
+# GET /api/reports/sales?period=all 200 13ms
 # Subtest: SA-01: Owner can access all reporting periods
 ok 41 - SA-01: Owner can access all reporting periods
   ---
-  duration_ms: 61.701
+  duration_ms: 172.4522
   type: 'test'
   ...
-# GET /api/reports/sales?period=daily&date=2025-06-11 200 5ms
+# GET /api/reports/sales?period=daily&date=2025-06-11 200 10ms
 # Subtest: SA-02: Historical daily sales are accurate
 ok 42 - SA-02: Historical daily sales are accurate
   ---
-  duration_ms: 12.801
+  duration_ms: 88.2522
   type: 'test'
   ...
-# GET /api/reports/sales?period=weekly&date=2025-06-12 200 4ms
+# GET /api/reports/sales?period=weekly&date=2025-06-12 200 15ms
 # Subtest: SA-03: Weekly sales follow Monday to Sunday
 ok 43 - SA-03: Weekly sales follow Monday to Sunday
   ---
-  duration_ms: 26.3112
+  duration_ms: 38.6716
   type: 'test'
   ...
-# GET /api/reports/sales?period=monthly&date=2025-06-15 200 6ms
+# GET /api/reports/sales?period=monthly&date=2025-06-15 200 11ms
 # Subtest: SA-04: Monthly sales include only selected month
 ok 44 - SA-04: Monthly sales include only selected month
   ---
-  duration_ms: 13.3563
+  duration_ms: 33.6529
   type: 'test'
   ...
-# GET /api/reports/sales?period=yearly&date=2025-06-15 200 6ms
+# GET /api/reports/sales?period=yearly&date=2025-06-15 200 16ms
 # Subtest: SA-05: Annual sales include all months in selected year
 ok 45 - SA-05: Annual sales include all months in selected year
   ---
-  duration_ms: 12.5022
+  duration_ms: 83.8798
   type: 'test'
   ...
-# GET /api/reports/sales?period=all 200 8ms
-# GET /api/reports/sales?period=all 200 5ms
+# GET /api/reports/sales?period=all 200 9ms
+# GET /api/reports/sales?period=all 200 12ms
 # Subtest: SA-06: All-time sales exclude unpaid orders
 ok 46 - SA-06: All-time sales exclude unpaid orders
   ---
-  duration_ms: 27.539
+  duration_ms: 38.4672
   type: 'test'
   ...
-# GET /api/reports/sales?period=daily&date=2025-08-11 200 4ms
+# GET /api/reports/sales?period=daily&date=2025-08-11 200 11ms
 # Subtest: SA-07: Philippine timezone handles midnight correctly
 ok 47 - SA-07: Philippine timezone handles midnight correctly
   ---
-  duration_ms: 11.9406
+  duration_ms: 68.1297
   type: 'test'
   ...
 # GET /api/reports/sales?period=monthly&date=2024-01-01 200 5ms
 # Subtest: SA-08: Empty reporting period returns zero sales
 ok 48 - SA-08: Empty reporting period returns zero sales
   ---
-  duration_ms: 9.8735
+  duration_ms: 24.7286
   type: 'test'
   ...
-# GET /api/reports/sales?period=invalid 400 1ms
+# GET /api/reports/sales?period=invalid 400 4ms
 # Subtest: SA-09: Invalid reporting period is rejected
 ok 49 - SA-09: Invalid reporting period is rejected
   ---
-  duration_ms: 6.5563
+  duration_ms: 16.3321
   type: 'test'
   ...
-# GET /api/reports/sales?period=monthly&date=2025-02-30 400 4ms
+# GET /api/reports/sales?period=monthly&date=2025-02-30 400 17ms
 # Subtest: SA-10: Invalid calendar date is rejected
 ok 50 - SA-10: Invalid calendar date is rejected
   ---
-  duration_ms: 13.497
+  duration_ms: 32.4393
   type: 'test'
   ...
-# GET /api/reports/sales?period=monthly&date=9999-01-01 400 5ms
+# GET /api/reports/sales?period=monthly&date=9999-01-01 400 15ms
 # Subtest: SA-11: Future reporting date is rejected
 ok 51 - SA-11: Future reporting date is rejected
   ---
-  duration_ms: 8.9505
+  duration_ms: 32.4594
   type: 'test'
   ...
-# GET /api/reports/sales?period=monthly 403 2ms
+# GET /api/reports/sales?period=monthly 403 15ms
 # Subtest: SA-12: Staff cannot access advanced sales reports
 ok 52 - SA-12: Staff cannot access advanced sales reports
   ---
-  duration_ms: 5.4872
+  duration_ms: 23.4299
   type: 'test'
   ...
-# GET /api/reports/sales?period=monthly 403 2ms
+# GET /api/reports/sales?period=monthly 403 3ms
 # Subtest: SA-13: Customer cannot access advanced sales reports
 ok 53 - SA-13: Customer cannot access advanced sales reports
   ---
-  duration_ms: 7.7803
+  duration_ms: 32.1194
   type: 'test'
   ...
-# GET /api/reports/sales?period=monthly 401 1ms
+# GET /api/reports/sales?period=monthly 401 3ms
 # Subtest: SA-14: Unauthenticated sales report access is rejected
 ok 54 - SA-14: Unauthenticated sales report access is rejected
   ---
-  duration_ms: 8.6867
+  duration_ms: 71.1187
   type: 'test'
   ...
 # Subtest: Engineered Pricing ΓÇö Comparative Test Cases
     # Subtest: TC-01: Standard A4 black and white printing
     ok 1 - TC-01: Standard A4 black and white printing
       ---
-      duration_ms: 2.0683
+      duration_ms: 3.6501
       type: 'test'
       ...
     # Subtest: TC-02: A3 colored printing
     ok 2 - TC-02: A3 colored printing
       ---
-      duration_ms: 0.4382
+      duration_ms: 0.4116
       type: 'test'
       ...
     # Subtest: TC-03: Includes soft binding per copy
     ok 3 - TC-03: Includes soft binding per copy
       ---
-      duration_ms: 0.2946
+      duration_ms: 0.4172
       type: 'test'
       ...
     # Subtest: TC-04: Rejects zero pages
     ok 4 - TC-04: Rejects zero pages
       ---
-      duration_ms: 0.8331
+      duration_ms: 1.2611
       type: 'test'
       ...
     # Subtest: TC-05: Rejects negative copies
     ok 5 - TC-05: Rejects negative copies
       ---
-      duration_ms: 0.3239
+      duration_ms: 0.5189
       type: 'test'
       ...
     # Subtest: TC-06: Rejects decimal page count
     ok 6 - TC-06: Rejects decimal page count
       ---
-      duration_ms: 0.3085
+      duration_ms: 0.463
       type: 'test'
       ...
     # Subtest: TC-07: Rejects invalid paper size
     ok 7 - TC-07: Rejects invalid paper size
       ---
-      duration_ms: 0.3209
+      duration_ms: 0.5299
       type: 'test'
       ...
     # Subtest: TC-08: Rejects invalid binding option
     ok 8 - TC-08: Rejects invalid binding option
       ---
-      duration_ms: 0.7013
+      duration_ms: 0.7069
       type: 'test'
       ...
     # Subtest: TC-09: Rejects page count above 1000
     ok 9 - TC-09: Rejects page count above 1000
       ---
-      duration_ms: 0.5868
+      duration_ms: 0.8748
       type: 'test'
       ...
     # Subtest: TC-10: Rejects copy count above 500
     ok 10 - TC-10: Rejects copy count above 500
       ---
-      duration_ms: 0.8093
+      duration_ms: 1.1221
       type: 'test'
       ...
     1..10
 ok 55 - Engineered Pricing ΓÇö Comparative Test Cases
   ---
-  duration_ms: 10.0899
+  duration_ms: 125.6935
   type: 'suite'
   ...
-# POST /api/auth/demo-login 200 66ms
+# POST /api/auth/demo-login 200 60ms
 # Subtest: DL-01: Sample Owner login succeeds
 ok 56 - DL-01: Sample Owner login succeeds
   ---
-  duration_ms: 231.645
+  duration_ms: 245.6119
   type: 'test'
   ...
-# POST /api/auth/demo-login 200 14ms
+# POST /api/auth/demo-login 200 11ms
 # Subtest: DL-02: Sample Staff login succeeds
 ok 57 - DL-02: Sample Staff login succeeds
   ---
-  duration_ms: 27.2073
+  duration_ms: 37.1103
   type: 'test'
   ...
-# POST /api/auth/demo-login 200 7ms
+# POST /api/auth/demo-login 200 10ms
 # Subtest: DL-03: Sample Customer login succeeds
 ok 58 - DL-03: Sample Customer login succeeds
   ---
-  duration_ms: 17.0442
+  duration_ms: 27.6606
   type: 'test'
   ...
-# POST /api/auth/demo-login 400 2ms
+# POST /api/auth/demo-login 400 6ms
 # Subtest: DL-04: Invalid demo role is rejected
 ok 59 - DL-04: Invalid demo role is rejected
   ---
-  duration_ms: 14.334
+  duration_ms: 32.0522
   type: 'test'
   ...
-# POST /api/auth/demo-login 400 2ms
+# POST /api/auth/demo-login 400 13ms
 # Subtest: DL-05: Missing demo role is rejected
 ok 60 - DL-05: Missing demo role is rejected
   ---
-  duration_ms: 12.2496
+  duration_ms: 34.8882
   type: 'test'
   ...
-# POST /api/auth/demo-login 403 1ms
+# POST /api/auth/demo-login 403 3ms
 # Subtest: DL-06: Disabled public demo access is rejected
 ok 61 - DL-06: Disabled public demo access is rejected
   ---
-  duration_ms: 7.8914
+  duration_ms: 47.5256
   type: 'test'
   ...
 # POST /api/auth/demo-login 403 2ms
 # Subtest: DL-07: Disabled demo seeding is rejected
 ok 62 - DL-07: Disabled demo seeding is rejected
   ---
-  duration_ms: 7.7926
+  duration_ms: 15.9711
   type: 'test'
   ...
-# POST /api/auth/demo-login 404 1ms
+# POST /api/auth/demo-login 404 2ms
 # Subtest: DL-08: Unavailable demo account returns 404
 ok 63 - DL-08: Unavailable demo account returns 404
   ---
-  duration_ms: 6.8086
+  duration_ms: 13.455
   type: 'test'
   ...
-# POST /api/auth/demo-login 401 9ms
+# POST /api/auth/demo-login 401 8ms
 # Subtest: DL-09: Incorrect configured password is rejected
 ok 64 - DL-09: Incorrect configured password is rejected
   ---
-  duration_ms: 23.476
+  duration_ms: 31.6105
   type: 'test'
   ...
-# POST /api/auth/demo-login 200 15ms
-# GET /api/auth/me 200 11ms
+# POST /api/auth/demo-login 200 13ms
+# GET /api/auth/me 200 6ms
 # Subtest: DL-10: Demo login creates an authenticated session
 ok 65 - DL-10: Demo login creates an authenticated session
   ---
-  duration_ms: 53.3779
+  duration_ms: 38.672
+  type: 'test'
+  ...
+# POST /api/auth/login 200 252ms
+# POST /api/auth/login 200 39ms
+# POST /api/auth/login 200 35ms
+# POST /api/auth/login 200 29ms
+# TINTALA notification not sent: Email notifications are disabled.
+# POST /api/orders 201 164ms
+# GET /api/orders/1/file 200 23ms
+# GET /api/orders/1/file 200 22ms
+# GET /api/orders/1/file 200 29ms
+# Subtest: DOC-01: preserves filename and SHA-256 for .docx upload/download
+ok 66 - DOC-01: preserves filename and SHA-256 for .docx upload/download
+  ---
+  duration_ms: 1315.4954
+  type: 'test'
+  ...
+# TINTALA notification not sent: Email notifications are disabled.
+# POST /api/orders 201 1414ms
+# GET /api/orders/2/file 200 59ms
+# GET /api/orders/2/file 200 16ms
+# GET /api/orders/2/file 200 29ms
+# Subtest: DOC-02: preserves filename and SHA-256 for .pdf upload/download
+ok 67 - DOC-02: preserves filename and SHA-256 for .pdf upload/download
+  ---
+  duration_ms: 2921.4538
+  type: 'test'
+  ...
+# TINTALA notification not sent: Email notifications are disabled.
+# POST /api/orders 201 54ms
+# GET /api/orders/3/file 200 46ms
+# GET /api/orders/3/file 200 24ms
+# GET /api/orders/3/file 200 37ms
+# Subtest: DOC-03: preserves filename and SHA-256 for .jpg upload/download
+ok 68 - DOC-03: preserves filename and SHA-256 for .jpg upload/download
+  ---
+  duration_ms: 291.2184
+  type: 'test'
+  ...
+# TINTALA notification not sent: Email notifications are disabled.
+# POST /api/orders 201 68ms
+# GET /api/orders/4/file 200 41ms
+# GET /api/orders/4/file 200 22ms
+# GET /api/orders/4/file 200 34ms
+# Subtest: DOC-04: preserves filename and SHA-256 for .jpeg upload/download
+ok 69 - DOC-04: preserves filename and SHA-256 for .jpeg upload/download
+  ---
+  duration_ms: 247.9379
+  type: 'test'
+  ...
+# TINTALA notification not sent: Email notifications are disabled.
+# POST /api/orders 201 72ms
+# GET /api/orders/5/file 200 94ms
+# GET /api/orders/5/file 200 116ms
+# GET /api/orders/5/file 200 77ms
+# Subtest: DOC-05: preserves filename and SHA-256 for .png upload/download
+ok 70 - DOC-05: preserves filename and SHA-256 for .png upload/download
+  ---
+  duration_ms: 614.7143
+  type: 'test'
+  ...
+# TINTALA notification not sent: Email notifications are disabled.
+# POST /api/orders 201 86ms
+# GET /api/orders/6/file 200 21ms
+# Subtest: DOC-06: repairs missing extension on a legacy record
+ok 71 - DOC-06: repairs missing extension on a legacy record
+  ---
+  duration_ms: 193.2103
+  type: 'test'
+  ...
+# TINTALA notification not sent: Email notifications are disabled.
+# POST /api/orders 201 76ms
+# GET /api/orders/7/file 200 25ms
+# Subtest: DOC-07: corrects a legacy filename with the wrong extension
+ok 72 - DOC-07: corrects a legacy filename with the wrong extension
+  ---
+  duration_ms: 201.1753
+  type: 'test'
+  ...
+# TINTALA notification not sent: Email notifications are disabled.
+# POST /api/orders 201 26ms
+# GET /api/orders/8/file 404 13ms
+# Subtest: DOC-08: another customer cannot download a private file
+ok 73 - DOC-08: another customer cannot download a private file
+  ---
+  duration_ms: 110.5528
+  type: 'test'
+  ...
+# TINTALA notification not sent: Email notifications are disabled.
+# POST /api/orders 201 35ms
+# GET /api/orders/9/file 401 3ms
+# Subtest: DOC-09: unauthenticated download is rejected
+ok 74 - DOC-09: unauthenticated download is rejected
+  ---
+  duration_ms: 99.0438
+  type: 'test'
+  ...
+# POST /api/orders 400 20ms
+# Subtest: DOC-10: rejects unsupported file extension
+ok 75 - DOC-10: rejects unsupported file extension
+  ---
+  duration_ms: 100.6331
+  type: 'test'
+  ...
+# POST /api/orders 400 6ms
+# Subtest: DOC-11: rejects mismatched extension and MIME declaration
+ok 76 - DOC-11: rejects mismatched extension and MIME declaration
+  ---
+  duration_ms: 48.2478
+  type: 'test'
+  ...
+# POST /api/orders 400 1442ms
+# Subtest: DOC-12: rejects uploads larger than 20 MB
+ok 77 - DOC-12: rejects uploads larger than 20 MB
+  ---
+  duration_ms: 2186.0675
   type: 'test'
   ...
 # Xendit session creation failed: { message: 'Invalid payment request.' }
 # Subtest: PAY-01: Successfully creates hosted checkout
-ok 66 - PAY-01: Successfully creates hosted checkout
+ok 78 - PAY-01: Successfully creates hosted checkout
   ---
-  duration_ms: 55.7193
+  duration_ms: 223.836
   type: 'test'
   ...
 # Subtest: PAY-02: Rejects unsuccessful payment API response
-ok 67 - PAY-02: Rejects unsuccessful payment API response
+ok 79 - PAY-02: Rejects unsuccessful payment API response
   ---
-  duration_ms: 3.4006
+  duration_ms: 22.8778
   type: 'test'
   ...
 # Subtest: PAY-03: Rejects incomplete checkout response
-ok 68 - PAY-03: Rejects incomplete checkout response
+ok 80 - PAY-03: Rejects incomplete checkout response
   ---
-  duration_ms: 1.3338
+  duration_ms: 5.5119
   type: 'test'
   ...
 # Subtest: PAY-04: Handles network failure
-ok 69 - PAY-04: Handles network failure
+ok 81 - PAY-04: Handles network failure
   ---
-  duration_ms: 1.0445
+  duration_ms: 5.5277
   type: 'test'
   ...
 # Subtest: PAY-05: Retrieves an active payment session
-ok 70 - PAY-05: Retrieves an active payment session
+ok 82 - PAY-05: Retrieves an active payment session
   ---
-  duration_ms: 1.7575
+  duration_ms: 6.283
   type: 'test'
   ...
 # Subtest: PAY-06: Retrieves a completed payment session
-ok 71 - PAY-06: Retrieves a completed payment session
+ok 83 - PAY-06: Retrieves a completed payment session
   ---
-  duration_ms: 1.4006
+  duration_ms: 5.1889
   type: 'test'
   ...
 # Subtest: PAY-07: Retrieves an expired payment session
-ok 72 - PAY-07: Retrieves an expired payment session
+ok 84 - PAY-07: Retrieves an expired payment session
   ---
-  duration_ms: 1.2966
+  duration_ms: 15.6362
   type: 'test'
   ...
 # Subtest: PAY-08: Retrieves a cancelled payment session
-ok 73 - PAY-08: Retrieves a cancelled payment session
+ok 85 - PAY-08: Retrieves a cancelled payment session
   ---
-  duration_ms: 1.6881
+  duration_ms: 3.6443
   type: 'test'
   ...
 # Subtest: PAY-09: Rejects invalid payment session ID
-ok 74 - PAY-09: Rejects invalid payment session ID
+ok 86 - PAY-09: Rejects invalid payment session ID
   ---
-  duration_ms: 2.7154
+  duration_ms: 13.5276
   type: 'test'
   ...
 # Subtest: PAY-10: Rejects unavailable session status API
-ok 75 - PAY-10: Rejects unavailable session status API
+ok 87 - PAY-10: Rejects unavailable session status API
   ---
-  duration_ms: 2.694
+  duration_ms: 11.8296
   type: 'test'
   ...
 # Subtest: PAY-11: Rejects unknown payment session status
-ok 76 - PAY-11: Rejects unknown payment session status
+ok 88 - PAY-11: Rejects unknown payment session status
   ---
-  duration_ms: 3.9505
+  duration_ms: 7.0451
   type: 'test'
   ...
 # Subtest: calculatePrice
     # Subtest: computes black and white A4 printing
     ok 1 - computes black and white A4 printing
       ---
-      duration_ms: 1.7071
+      duration_ms: 32.4771
       type: 'test'
       ...
     # Subtest: rejects negative page count
     ok 2 - rejects negative page count
       ---
-      duration_ms: 1.1035
+      duration_ms: 13.8777
       type: 'test'
       ...
     # Subtest: accepts maximum supported page count
     ok 3 - accepts maximum supported page count
       ---
-      duration_ms: 0.4519
+      duration_ms: 0.4834
       type: 'test'
       ...
     # Subtest: includes binding per copy
     ok 4 - includes binding per copy
       ---
-      duration_ms: 0.4664
+      duration_ms: 1.1268
       type: 'test'
       ...
     1..4
-ok 77 - calculatePrice
+ok 89 - calculatePrice
   ---
-  duration_ms: 6.8894
+  duration_ms: 70.0906
   type: 'suite'
   ...
 # Subtest: summarizes sales and statuses
-ok 78 - summarizes sales and statuses
+ok 90 - summarizes sales and statuses
   ---
-  duration_ms: 1.7435
+  duration_ms: 8.1598
   type: 'test'
   ...
 # Subtest: Pricing validation and boundaries
     # Subtest: rejects inherited paper size properties
     ok 1 - rejects inherited paper size properties
       ---
-      duration_ms: 0.8463
+      duration_ms: 10.6674
       type: 'test'
       ...
     # Subtest: rejects inherited print type properties
     ok 2 - rejects inherited print type properties
       ---
-      duration_ms: 0.6782
+      duration_ms: 7.0667
       type: 'test'
       ...
     # Subtest: rejects inherited binding properties
     ok 3 - rejects inherited binding properties
       ---
-      duration_ms: 0.8492
+      duration_ms: 9.3996
       type: 'test'
       ...
     # Subtest: accepts minimum pages and copies
     ok 4 - accepts minimum pages and copies
       ---
-      duration_ms: 1.0854
+      duration_ms: 2.6792
       type: 'test'
       ...
     # Subtest: accepts maximum supported copies
     ok 5 - accepts maximum supported copies
       ---
-      duration_ms: 0.9948
+      duration_ms: 1.0822
       type: 'test'
       ...
     # Subtest: calculates maximum supported order
     ok 6 - calculates maximum supported order
       ---
-      duration_ms: 0.338
+      duration_ms: 0.9549
       type: 'test'
       ...
     1..6
-ok 79 - Pricing validation and boundaries
+ok 91 - Pricing validation and boundaries
   ---
-  duration_ms: 6.3343
+  duration_ms: 41.8958
   type: 'suite'
   ...
 # Subtest: Sales summary boundaries
     # Subtest: returns zero totals for empty records
     ok 1 - returns zero totals for empty records
       ---
-      duration_ms: 0.2987
+      duration_ms: 2.2641
       type: 'test'
       ...
     # Subtest: counts repeated order statuses correctly
     ok 2 - counts repeated order statuses correctly
       ---
-      duration_ms: 0.2829
+      duration_ms: 0.5027
       type: 'test'
       ...
     1..2
-ok 80 - Sales summary boundaries
+ok 92 - Sales summary boundaries
   ---
-  duration_ms: 0.8222
+  duration_ms: 3.2154
   type: 'suite'
   ...
 # Subtest: QR service returns image bytes when provider responds
-ok 81 - QR service returns image bytes when provider responds
+ok 93 - QR service returns image bytes when provider responds
   ---
-  duration_ms: 56.1605
+  duration_ms: 293.0155
   type: 'test'
   ...
 # Subtest: QR service rejects non-success response
-ok 82 - QR service rejects non-success response
+ok 94 - QR service rejects non-success response
   ---
-  duration_ms: 2.7267
+  duration_ms: 4.4908
   type: 'test'
   ...
-1..82
-# tests 100
+1..94
+# tests 112
 # suites 4
-# pass 100
+# pass 112
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2186.7915
+# duration_ms 34782.8764

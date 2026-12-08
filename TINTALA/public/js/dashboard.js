@@ -2186,13 +2186,13 @@ async function showForm() {
                   type="file"
                   name="printFile"
                   id="printFile"
-                  accept=".pdf,.jpg,.jpeg,.png"
+                  accept=".pdf,.docx,.jpg,.jpeg,.png"
                   required
                   aria-describedby="fileRequirements fileFeedback"
                 >
 
                 <small id="fileRequirements">
-                  Accepted formats: PDF, JPG, JPEG, PNG.
+                  Accepted formats: PDF, DOCX, JPG, JPEG, PNG.
                   Maximum file size: 20 MB.
                 </small>
 
@@ -2616,6 +2616,7 @@ async function showForm() {
 
     const allowedExtensions = [
       '.pdf',
+      '.docx',
       '.jpg',
       '.jpeg',
       '.png'
@@ -2626,7 +2627,7 @@ async function showForm() {
       .toLowerCase();
 
     if (!allowedExtensions.includes(extension)) {
-      return 'Only PDF, JPG, JPEG, and PNG files are allowed.';
+      return 'Only PDF, DOCX, JPG, JPEG, and PNG files are allowed.';
     }
 
     return '';

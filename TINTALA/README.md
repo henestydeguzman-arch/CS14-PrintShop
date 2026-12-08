@@ -150,7 +150,9 @@ Permissions are enforced through server-side authentication and authorization. I
 
 - Unique job code generation.
 - Document upload and authorized download.
-- Supported formats: PDF, JPG, JPEG, and PNG.
+- Supported formats: PDF, DOCX, JPG, JPEG, and PNG.
+- Original uploaded filenames and file extensions are preserved during downloads.
+- Existing records with missing or incorrect filename extensions are handled using the stored file extension.
 - Maximum upload size: 20 MB.
 - Automatic pricing calculation.
 - Paper size and print type selection.
@@ -1486,11 +1488,12 @@ Testing conducted on December 8, 2026.
 | Payment webhook tests | 8 | 0 |
 | Sales analytics tests | 14 | 0 |
 | Demo Login and Authentication | 10 | 0 |
-| **Total** | **100** | **0** |
+| Document Upload and Download | 12 | 0 |
+| **Total** | **112** | **0** |
 
 **Recorded passing rate: 100%.**
 
-Latest full local run: 100 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo (December 8, 2026).
+Latest full local run: 112 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo (December 8, 2026).
 
 ### Coverage Categories
 
@@ -1715,7 +1718,7 @@ The HTTPS email integration was introduced to resolve SMTP connection timeouts e
 | Disabled demo access rejection | Manually verified before enabling demonstration access |
 | Actual email inbox delivery | Not independently confirmed |
 | Public demo data isolation | Not independently verified |
-| Automated regression tests | 100 passed, 0 failed (local) |
+| Automated regression tests | 112 passed, 0 failed (local) |
 
 The live Brevo API integration was verified through successful message ID responses recorded in the Render application logs on December 8, 2026.
 
@@ -1849,7 +1852,7 @@ Comparison viewport targets:
 | Sales Reporting | Daily sales summary | Historical and descriptive sales analytics |
 | Error Handling | Existing error responses | Expanded validation and interface feedback |
 | Responsiveness | Original layouts | Improved responsive components |
-| Testing | Original and comparative tests | Expanded current suite of 100 tests, including demo authentication |
+| Testing | Original and comparative tests | Expanded current suite of 112 tests, including demo authentication and document upload/download verification |
 | Documentation | Original project documentation | Architecture, ERD, APIs, and verification records |
 
 ### Pricing Integrity
