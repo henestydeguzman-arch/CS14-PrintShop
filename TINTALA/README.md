@@ -122,6 +122,7 @@ Permissions are enforced through server-side authentication and authorization. I
 - Role-based access control.
 - Login and registration rate limiting.
 - Secure logout and session destruction.
+- Configurable one-click demonstration login for isolated academic environments, with server-side credential verification.
 
 ### 5.2 Job Order Management
 
@@ -368,6 +369,27 @@ flowchart TD
     A --> B --> C --> D --> E --> F --> G --> H
 ```
 
+### One-Click Demonstration Login Flow
+
+```mermaid
+flowchart TD
+    A[Select sample account]
+    B[POST /api/auth/demo-login]
+    C{Demo access and seeding enabled?}
+    D[Validate allowed role and fixed demo account]
+    E[Verify configured password using existing login logic]
+    F[Regenerate and save authenticated session]
+    G[Open role-based workspace]
+    H[Reject request]
+    A --> B --> C
+    C -->|Yes| D --> E --> F --> G
+    C -->|No| H
+    D -->|Invalid or unavailable account| H
+    E -->|Invalid credentials| H
+```
+
+The browser sends the selected role only. Existing authentication and rate-limiting controls remain in use. The configuration is not a data-isolation mechanism: enabling public Owner or Staff access grants visitors the permissions of those demonstration roles.
+
 Additional architecture documentation:
 
 - [System Architecture](docs/architecture.html)
@@ -398,6 +420,7 @@ TINTALA/
 |   |   |-- cmyk-sales.css
 |   |   |-- other interface styles
 |   |-- js/
+|   |   |-- app.js
 |   |   |-- dashboard.js
 |   |   |-- navigation.js
 |   |   |-- sales.js
@@ -443,6 +466,7 @@ TINTALA/
 |   |-- qr.test.js
 |   |-- claim.test.js
 |   |-- payment.test.js
+|   |-- demo-login.test.js
 |   |-- comparison.test.js
 |   |-- before-comparison.test.js
 |
@@ -694,6 +718,7 @@ Authenticated requests use a session cookie.
 |---|---|---|---|---|---|
 | POST | /api/auth/register | Register a customer | name, email, password | Customer account created | Public |
 | POST | /api/auth/login | Authenticate user | email, password | User session | Public |
+| POST | /api/auth/demo-login | Authenticate a configured demonstration account | role | User session | Public, when explicitly enabled |
 | POST | /api/auth/logout | End session | None | Logout confirmation | Public |
 | GET | /api/auth/me | Retrieve current session | None | {"user":null} | Public |
 
@@ -755,6 +780,20 @@ GET /api/reports/sales?period=monthly&date=2026-11-01
   "password": "YOUR_DEMO_PASSWORD"
 }
 ```
+
+### Example Demo Login Request
+
+Endpoint: `POST /api/auth/demo-login`
+
+```json
+{
+  "role": "customer"
+}
+```
+
+Allowed roles are `owner`, `staff`, and `customer`. The server selects the matching demonstration account; the request does not contain its email or password.
+
+A successful response returns HTTP 200 and the authenticated user session. Invalid or missing roles return 400, disabled demo configuration returns 403, unavailable demo accounts return 404, incorrect configured credentials return 401, and missing production demo credentials return 503. Existing login rate limits apply (429).
 
 ### Example Status Update Request
 
@@ -969,6 +1008,7 @@ For local development using the .env file, use `npm run dev`.
 | npm run seed | Initialize demonstration records |
 | npm test | Run current automated test suite |
 | npm run test:claim | Run claim and related integration tests |
+| npm run test:demo | Run isolated demonstration login tests |
 | npm run test:before | Run original baseline tests |
 | npm run test:compare | Run comparative pricing tests |
 | npm run test:email | Test configured email delivery |
@@ -1004,6 +1044,7 @@ The `.env.example` file documents the supported configuration variables.
 | DB_FILE | SQLite database filename |
 | UPLOAD_DIR | Uploaded document directory |
 | ALLOW_DEMO_SEED | Enable automatic demo initialization when appropriate |
+| ALLOW_PUBLIC_DEMO_LOGIN | Enable one-click demonstration login in an isolated academic environment; disabled by default |
 | DEMO_PASSWORD | Configurable demonstration account password |
 | XENDIT_SECRET_KEY | Private test-mode Xendit API key |
 | XENDIT_WEBHOOK_TOKEN | Private webhook verification token |
@@ -1029,6 +1070,8 @@ The `.env.example` file documents the supported configuration variables.
 - Do not commit databases containing personal information.
 - Do not publish customer-uploaded files.
 - Configure reverse proxy trust according to the hosting environment.
+- Keep `ALLOW_PUBLIC_DEMO_LOGIN=false` by default. Enable public privileged demo access only on an isolated demonstration instance containing fictional records and non-confidential files.
+- Do not accept real customer information or confidential uploads on a public privileged demo instance.
 
 ---
 
@@ -1083,9 +1126,31 @@ Default local demonstration password:
 
 `TintalaDemo123!`
 
-The actual password may be overridden by the DEMO_PASSWORD configuration.
+The demonstration account password is configured through the server-side DEMO_PASSWORD environment variable.
+
+### One-Click Demonstration Login
+
+The login page provides three sample account buttons:
+
+- Sample Owner
+- Sample Staff
+- Sample Customer
+
+Selecting a sample account automatically authenticates the corresponding demonstration user and opens the appropriate role-based workspace.
+
+The frontend sends only the selected role to POST /api/auth/demo-login. The backend validates the configured demonstration account, verifies its password, regenerates the authenticated session, and applies existing login rate limits.
+
+One-click demonstration access requires both ALLOW_DEMO_SEED and ALLOW_PUBLIC_DEMO_LOGIN to be enabled.
+
+This feature is intended exclusively for isolated academic demonstration environments containing fictional records and non-confidential files. Public Owner and Staff demonstration access must remain disabled in environments containing real customer data.
+
+No private demonstration passwords are embedded in the updated frontend JavaScript. The one-click feature has been verified locally; live deployment verification remains pending.
 
 Public demonstration deployments should contain fictional data only and use controlled access to privileged accounts.
+
+For isolated local testing, set `ALLOW_DEMO_SEED=true` and `ALLOW_PUBLIC_DEMO_LOGIN=true` in `.env`, and ensure `DEMO_PASSWORD` matches the password used when the sample accounts were seeded. Changing the environment variable does not update existing password hashes. Restart the development server after configuration changes.
+
+Keep public privileged demo access disabled on the shared live deployment unless data isolation and the absence of private records are verified. Manual login remains available independently of the one-click feature.
 
 ---
 
@@ -1187,7 +1252,7 @@ Comparison viewport targets:
 | Sales Reporting | Daily sales summary | Historical and descriptive sales analytics |
 | Error Handling | Existing error responses | Expanded validation and interface feedback |
 | Responsiveness | Original layouts | Improved responsive components |
-| Testing | Original and comparative tests | Expanded current suite of 90 tests |
+| Testing | Original and comparative tests | Expanded current suite of 100 tests, including demo authentication |
 | Documentation | Original project documentation | Architecture, ERD, APIs, and verification records |
 
 ### Pricing Integrity
@@ -1208,7 +1273,7 @@ No unmeasured performance improvement, complete security certification, or forma
 
 TINTALA uses the Node.js built-in test runner and strict assertions.
 
-Tests cover business logic, REST API behavior, external API mocking, payment verification, QR claim restrictions, and descriptive sales analytics.
+Tests cover business logic, REST API behavior, external API mocking, payment verification, QR claim restrictions, descriptive sales analytics, and demonstration account authentication.
 
 ### Final Recorded Test Results
 
@@ -1222,9 +1287,12 @@ Testing conducted on December 8, 2026.
 | Business logic integration tests | 12 | 0 |
 | Payment webhook tests | 8 | 0 |
 | Sales analytics tests | 14 | 0 |
-| Total | 90 | 0 |
+| Demo Login and Authentication | 10 | 0 |
+| **Total** | **100** | **0** |
 
 **Recorded passing rate: 100%.**
+
+Latest full local run: 100 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo (December 8, 2026).
 
 ### Coverage Categories
 
@@ -1243,6 +1311,7 @@ Testing conducted on December 8, 2026.
 - Historical sales calculations.
 - Philippine timezone conversion.
 - Invalid reporting period and date validation.
+- Demonstration login role validation, configuration restrictions, credential verification, and authenticated session creation.
 
 ### Sales Analytics Verification
 
@@ -1262,6 +1331,27 @@ Testing conducted on December 8, 2026.
 | Staff access restriction | PASS |
 | Customer access restriction | PASS |
 | Unauthenticated access restriction | PASS |
+
+### Demo Login Verification
+
+| Test ID | Test Case | Expected HTTP Status | Recorded Result |
+|---|---|---:|---|
+| DL-01 | Sample Owner login | 200 | PASS |
+| DL-02 | Sample Staff login | 200 | PASS |
+| DL-03 | Sample Customer login | 200 | PASS |
+| DL-04 | Invalid role | 400 | PASS |
+| DL-05 | Missing role | 400 | PASS |
+| DL-06 | Disabled public demo access | 403 | PASS |
+| DL-07 | Disabled demo seeding configuration | 403 | PASS |
+| DL-08 | Unavailable demo account | 404 | PASS |
+| DL-09 | Incorrect configured password | 401 | PASS |
+| DL-10 | Authenticated session verification | 200 | PASS |
+
+The dedicated test file uses a temporary SQLite database and removes its test data after execution. These tests verify selected authentication behavior, not isolation of a public deployment from actual customer data.
+
+```bash
+npm run test:demo
+```
 
 ### Run Current Tests
 
@@ -1407,7 +1497,8 @@ The HTTPS email integration was introduced to resolve SMTP connection timeouts e
 | Sales analytics | Manually tested |
 | Local Brevo HTTPS API | Successful |
 | Live Brevo HTTPS API submission | Successful |
-| Automated regression tests | 90 passed, 0 failed |
+| One-click demonstration login | Locally verified; live verification pending |
+| Automated regression tests | 100 passed, 0 failed (local) |
 
 The live Brevo API integration was verified through successful message ID responses recorded in the Render application logs on December 8, 2026.
 
@@ -1444,6 +1535,7 @@ https://cs14-printshop.onrender.com
 - Secure session cookies in production.
 - Helmet security headers.
 - Authentication rate limiting.
+- Server-side demonstration account selection and password verification, with explicit configuration checks.
 - Parameterized SQL queries.
 - File type and size restrictions.
 - Authorized document downloads.
@@ -1472,6 +1564,8 @@ https://cs14-printshop.onrender.com
 - Full payment reconciliation and refund management are outside the current scope.
 - Automated testing does not cover every possible concurrent payment or recovery scenario.
 - A full security audit and formal accessibility evaluation have not been conducted.
+- Public one-click Owner and Staff access grants privileged permissions to visitors when enabled; configuration flags and rate limits do not isolate customer data. Keep this feature disabled on deployments containing real customer records or confidential files.
+- Live one-click demonstration login is pending deployment and verification.
 
 The current application is intended as an academic case study, not a certified production financial platform.
 

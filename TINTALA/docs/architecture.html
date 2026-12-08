@@ -1287,7 +1287,7 @@
                         </p>
 <h3>CMYK Web Interface</h3>
 <p>
-                            Responsive login interface,
+                            Responsive login interface with optional one-click demonstration access,
                             role-based dashboard modules,
                             print job form, price estimation,
                             payment receipts, dedicated QR claim verification, Owner Sales Reports, and documentation.
@@ -1330,7 +1330,7 @@
                                     Authentication
                                 </strong>
 <p>
-                                    bcryptjs password verification, session regeneration on login, and session destruction on logout.
+                                    bcryptjs password verification, session regeneration on login, and session destruction on logout. One-click demo login reuses the same authentication logic with server-side credentials and explicit demo configuration.
                                 </p>
 </div>
 <div class="backend-component">
@@ -1903,6 +1903,19 @@
 </article>
 <article class="flow-card"><h3>QR claim verification</h3><ol class="flow-list"><li><strong>Customer retrieves QR</strong>Only the owning customer with a completed payment and Ready order can request the claim image.</li><li><strong>Owner or staff verifies code</strong>Scan using camera or image upload, or enter the code manually in Claim Verification.</li><li><strong>Check eligibility</strong>GET /api/claims/:code returns claim information and eligibility.</li><li><strong>Release order</strong>PUT /api/orders/:id/status validates paid and Ready status and records release.</li><li><strong>Prevent repeat release</strong>Released and cancelled orders cannot be reopened.</li></ol></article>
 <article class="flow-card"><h3>Historical sales analytics</h3><ol class="flow-list"><li><strong>Select period and date</strong>Owner selects Daily, Weekly, Monthly, Yearly or All-Time.</li><li><strong>Authorize request</strong>GET /api/reports/sales checks Owner permissions and validates the query.</li><li><strong>Aggregate payments</strong>SQLite filters completed PHP payments with nonempty payment IDs and valid paid_at dates.</li><li><strong>Group by time</strong>Hourly for daily, daily for weekly/monthly, monthly for yearly/all-time; Philippine time.</li><li><strong>Render report</strong>Custom JavaScript charts and transaction history; demo revenue is not net profit.</li></ol></article>
+<!-- DEMO LOGIN FLOW -->
+<article class="flow-card">
+<h3>One-click demonstration login</h3>
+<ol class="flow-list">
+<li><strong>Select sample account</strong>The user chooses Sample Owner, Sample Staff or Sample Customer.</li>
+<li><strong>Submit selected role</strong>The browser sends only the selected role to <code>POST /api/auth/demo-login</code>. No private password is included in frontend JavaScript.</li>
+<li><strong>Check configuration</strong>The server requires <code>ALLOW_DEMO_SEED=true</code> and <code>ALLOW_PUBLIC_DEMO_LOGIN=true</code>, validates the role and applies login rate limiting.</li>
+<li><strong>Verify fixed account</strong>The controller looks up the designated demo email and matching role, then uses the server-side <code>DEMO_PASSWORD</code> with the existing bcrypt verification logic.</li>
+<li><strong>Create session</strong>Successful authentication regenerates and saves the session. Invalid requests are rejected.</li>
+<li><strong>Open workspace</strong>The browser redirects to <code>/dashboard.html</code>, which displays the authenticated user's role-based workspace.</li>
+</ol>
+<p><span class="status implemented">Locally Verified</span></p>
+</article>
 </div>
 </section>
 <section id="database">
@@ -1945,16 +1958,39 @@
 </ol></article></div></section><section id="verification">
 <div class="section-heading"><span class="section-number">07 / VERIFICATION</span><h2>Testing and database integrity</h2><p>Recorded local results on December 8, 2026.</p></div>
 <div class="stack-grid">
-<article class="stack-card"><h3>90 / 90 passed</h3><p>Automated tests covering pricing, API behavior, QR, payment mocks, webhook processing and sales reports. Zero failures.</p></article>
+<article class="stack-card"><h3>100 / 100 passed</h3><p>Automated tests covering pricing, API behavior, QR, payment mocks, webhook processing, sales reports and demo authentication. Zero failures, skipped or cancelled tests.</p></article>
 <article class="stack-card"><h3>Integrity: OK</h3><p>SQLite integrity_check returned ok; foreign_key_check returned no violations.</p></article>
 <article class="stack-card"><h3>126 records retained</h3><p>Record counts matched before and after local server restart: 65 users, 34 orders, 8 payments and 19 status logs.</p></article>
 </div>
-<p class="diagram-caption">Run npm test to reproduce the automated suite. Evidence: docs/test-results.txt and docs/screenshots/test-results.png. Separate manual checks covered the deployed application,
+<div class="panel" style="margin-top:20px">
+<h3>Demo authentication verification</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Test case</th><th>Expected HTTP status</th><th>Recorded result</th></tr></thead>
+<tbody>
+<tr><td>DL-01: Owner login</td><td>200</td><td class="permission-yes">PASS</td></tr>
+<tr><td>DL-02: Staff login</td><td>200</td><td class="permission-yes">PASS</td></tr>
+<tr><td>DL-03: Customer login</td><td>200</td><td class="permission-yes">PASS</td></tr>
+<tr><td>DL-04: Invalid role</td><td>400</td><td class="permission-yes">PASS</td></tr>
+<tr><td>DL-05: Missing role</td><td>400</td><td class="permission-yes">PASS</td></tr>
+<tr><td>DL-06: Public demo access disabled</td><td>403</td><td class="permission-yes">PASS</td></tr>
+<tr><td>DL-07: Demo seeding disabled</td><td>403</td><td class="permission-yes">PASS</td></tr>
+<tr><td>DL-08: Demo account unavailable</td><td>404</td><td class="permission-yes">PASS</td></tr>
+<tr><td>DL-09: Incorrect configured password</td><td>401</td><td class="permission-yes">PASS</td></tr>
+<tr><td>DL-10: Authenticated session</td><td>200</td><td class="permission-yes">PASS</td></tr>
+</tbody>
+</table>
+</div>
+<p class="diagram-caption">All 10 tests passed using a temporary SQLite database. These tests verify authentication and configuration checks, not isolation of customer data in a public deployment.</p>
+</div>
+<p class="diagram-caption">Run npm test to reproduce all 100 automated tests or npm run test:demo for the 10 dedicated demonstration authentication tests. Evidence: docs/test-results.txt and docs/screenshots/test-results.png. Separate manual checks covered the deployed application,
 Xendit test-mode integration, QR claim verification,
 and Brevo HTTPS API submission.
 Actual inbox delivery and durable hosted storage
 are not established by the automated test suite.</p>
 </section>
+<!-- DEMO LOGIN VERIFICATION -->
+<!-- Deployment status below describes the existing live application; demo login is locally verified only. -->
 <!-- DEPLOYMENT -->
 <section id="deployment">
 <div class="section-heading">
@@ -2008,7 +2044,7 @@ The free hosting plan uses ephemeral storage and may reset database records and 
     <p>
         Public HTTPS access, configured Xendit
         test-mode payment callbacks, and successful
-        Brevo HTTPS API submission.
+        Brevo HTTPS API submission. One-click demo login has been verified locally; live verification remains pending.
         <br><br>
         <a href="https://cs14-printshop.onrender.com"
            target="_blank"
@@ -2099,6 +2135,7 @@ are required for commercial production use.
 <li>Automatic demo seeding can recreate fictional records on an empty database, but does not recover lost data. Durable storage and backups are needed for production.</li>
 <li>Full payment reconciliation, refund management and concurrent payment recovery are outside the verified scope.</li>
 <li>Automated tests do not constitute a full security audit or guarantee external service availability.</li>
+<li>One-click demo login is disabled by default in the environment template and requires explicit activation. It grants the normal permissions of the selected account; it does not isolate data or create a separate sandbox. Keep public demo access disabled on any deployment containing real customer records or confidential uploads. Use an isolated, fictional-data environment with controlled access for privileged demonstrations.</li>
 </ul>
 </div>
 </section>

@@ -262,6 +262,78 @@ return res.json({
 
 }
 
+
+// ==========================================
+// DEMONSTRATION ACCOUNT LOGIN
+// ==========================================
+
+export async function demoLogin(req, res, next) {
+    try {
+        // Demo access must be explicitly enabled.
+        if (
+            process.env.ALLOW_PUBLIC_DEMO_LOGIN !== 'true' ||
+            process.env.ALLOW_DEMO_SEED !== 'true'
+        ) {
+            return res.status(403).json({
+                error: 'Demo account access is disabled.'
+            });
+        }
+
+        const role = req.body?.role;
+
+        const demoAccounts = {
+            owner: 'owner01@tintala.demo',
+            staff: 'staff01@tintala.demo',
+            customer: 'customer01@tintala.demo'
+        };
+
+        if (!['owner', 'staff', 'customer'].includes(role)) {
+            return res.status(400).json({
+                error: 'Invalid demo account.'
+            });
+        }
+
+        const email = demoAccounts[role];
+
+        const password = process.env.DEMO_PASSWORD ||
+            (process.env.NODE_ENV !== 'production'
+                ? 'TintalaDemo123!'
+                : '');
+
+        if (!password) {
+            return res.status(503).json({
+                error: 'Demo accounts are not configured.'
+            });
+        }
+
+        const user = db.prepare(`
+            SELECT id, email, role
+            FROM users
+            WHERE email = ? AND role = ?
+        `).get(email, role);
+
+        if (!user) {
+            return res.status(404).json({
+                error: 'Demo account is unavailable.'
+            });
+        }
+
+        // Reuse the existing authentication function.
+        // Password verification and session regeneration
+        // remain part of the normal login process.
+        req.body = {
+            email,
+            password
+        };
+
+        return await login(req, res, next);
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+
 /* ==========================================
    EXISTING LOGOUT
 ========================================== */
