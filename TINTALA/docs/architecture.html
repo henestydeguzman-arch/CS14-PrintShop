@@ -1956,16 +1956,29 @@
 <li><strong>Test delivery</strong>Run <code>npm run test:email</code> using the configured test recipient.</li>
 <li><strong>Verification status</strong>Local SMTP sending, local HTTPS API submission, and live Render HTTPS API submission have been successfully tested. The live integration returned successful Brevo message IDs on December 8, 2026. Actual inbox delivery requires separate confirmation.</li>
 </ol></article></div></section><section id="verification">
-<div class="section-heading"><span class="section-number">07 / VERIFICATION</span><h2>Testing and database integrity</h2><p>Recorded local results on December 8, 2026.</p></div>
+<div class="section-heading"><span class="section-number">07 / VERIFICATION</span><h2>Testing and database integrity</h2><p>Latest automated test results recorded on December 10, 2026.</p></div>
 <div class="stack-grid">
 <article class="stack-card">
-    <h3>112 / 112 passed</h3>
+    <h3>122 / 122 passed</h3>
     <p>
         Automated tests covering pricing, API behavior, QR,
         payment mocks, webhook processing, sales reports,
         demo authentication, document upload and download,
-        filename preservation, file integrity, and access control.
-        Zero failures, skipped or cancelled tests.
+        file integrity, dashboard statistics, Philippine
+        midnight boundaries, order history, and role-based
+        access control. Zero failures, skipped or cancelled tests.
+    </p>
+</article>
+<article class="stack-card">
+    <h3>Enhanced Job Management</h3>
+    <p>
+        Role-based overview statistics, active and historical
+        order separation, status counters, Philippine timestamps,
+        search, filters, sorting, pagination, payment indicators,
+        conditional QR visibility, and recorded status history.
+        Overview statistics refresh every 30 seconds, while
+        order queue changes are detected automatically and
+        loaded through manual refresh.
     </p>
 </article>
 <article class="stack-card"><h3>Integrity: OK</h3><p>SQLite integrity_check returned ok; foreign_key_check returned no violations.</p></article>
@@ -1992,10 +2005,10 @@
 </div>
 <p class="diagram-caption">All 10 tests passed using a temporary SQLite database. These tests verify authentication and configuration checks, not isolation of customer data in a public deployment.</p>
 </div>
-<p class="diagram-caption">Run npm test to reproduce all 112 automated tests,
-npm run test:demo for the 10 dedicated demonstration
-authentication tests, or npm run test:document for
-the 12 dedicated document upload and download tests. Evidence: docs/test-results.txt and docs/screenshots/test-results.png. Separate manual checks covered the deployed application,
+<p class="diagram-caption">Run npm test to reproduce all 122 automated tests,
+npm run test:demo for the 10 demonstration authentication tests,
+npm run test:document for the 12 document upload and download tests,
+or npm run test:job-management for the 10 job management regression tests. Evidence: docs/test-results.txt and docs/screenshots/test-results.png. Separate manual checks covered the deployed application,
 Xendit test-mode integration, QR claim verification,
 and Brevo HTTPS API submission.
 Actual inbox delivery and durable hosted storage

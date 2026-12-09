@@ -161,6 +161,21 @@ Permissions are enforced through server-side authentication and authorization. I
 - Production status tracking.
 - Status change logs.
 - Protected order deletion.
+- Expanded Owner and Staff overview with eight operational statistics.
+- Daily order, sales, and release counts based on Philippine time (UTC+8).
+- Automatic overview statistics refresh every 30 seconds.
+- Active order queue separated from released and cancelled order records.
+- Status filters with order counters.
+- Order creation date and time displayed in Philippine time.
+- Search by job code, customer name, document title, or filename.
+- Date and payment status filters.
+- Newest-first and oldest-first sorting.
+- Pagination with 10, 25, or 50 records per page.
+- NEW indicators for active orders created within the last hour.
+- Order age indicators for active orders at least 24 hours old.
+- Conditional claim QR visibility based on printing and payment status.
+- Detailed order information and recorded status history for owners and staff.
+- Automatic order update detection every 30 seconds with manual queue refresh.
 
 Job order statuses:
 
@@ -1477,7 +1492,7 @@ Tests cover business logic, REST API behavior, external API mocking, payment ver
 
 ### Final Recorded Test Results
 
-Testing conducted on December 8, 2026.
+Latest automated testing conducted on December 10, 2026.
 
 | Test Group | Passed | Failed |
 |---|---:|---:|
@@ -1489,11 +1504,12 @@ Testing conducted on December 8, 2026.
 | Sales analytics tests | 14 | 0 |
 | Demo Login and Authentication | 10 | 0 |
 | Document Upload and Download | 12 | 0 |
-| **Total** | **112** | **0** |
+| Job Management and Order History | 10 | 0 |
+| **Total** | **122** | **0** |
 
 **Recorded passing rate: 100%.**
 
-Latest full local run: 112 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo (December 8, 2026).
+Latest full local run: 122 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo (December 10, 2026).
 
 ### Coverage Categories
 
@@ -1718,7 +1734,7 @@ The HTTPS email integration was introduced to resolve SMTP connection timeouts e
 | Disabled demo access rejection | Manually verified before enabling demonstration access |
 | Actual email inbox delivery | Not independently confirmed |
 | Public demo data isolation | Not independently verified |
-| Automated regression tests | 112 passed, 0 failed (local) |
+| Automated regression tests | 122 passed, 0 failed (local) |
 
 The live Brevo API integration was verified through successful message ID responses recorded in the Render application logs on December 8, 2026.
 
@@ -1852,7 +1868,7 @@ Comparison viewport targets:
 | Sales Reporting | Daily sales summary | Historical and descriptive sales analytics |
 | Error Handling | Existing error responses | Expanded validation and interface feedback |
 | Responsiveness | Original layouts | Improved responsive components |
-| Testing | Original and comparative tests | Expanded current suite of 112 tests, including demo authentication and document upload/download verification |
+| Testing | Original and comparative tests | Expanded current suite of 122 tests, including demo authentication, document upload/download, Philippine midnight boundaries, dashboard statistics, order history, and role-based authorization |
 | Documentation | Original project documentation | Architecture, ERD, APIs, and verification records |
 
 ### Pricing Integrity
@@ -1911,7 +1927,7 @@ No additional AI tools or named design skills are claimed without confirmation f
 | Member Name | GitHub Username | Development Role | Actual Contributions |
 |---|---|---|---|
 | Matt Zacarias | [Mattzacarias](https://github.com/Mattzacarias) | Backend and Payment Integration | Xendit payment integration, job order management improvements, pull request merging, and repository integration. |
-| Cyven John J. Pastrana | [cyvenpastrana-sys](https://github.com/cyvenpastrana-sys) | QR Integration and Claim Verification | QR claim verification, camera-based QR scanning, claim eligibility validation, and secure order release. |
+| Cyven John J. Pastrana | [cyvenpastrana-sys](https://github.com/cyvenpastrana-sys) | QR Integration, Job Management, and System Enhancement | QR claim verification, camera-based QR scanning, claim eligibility validation, secure order release, DOCX upload support, document download integrity, dashboard statistics, Philippine time handling, order queue organization, search and filtering, pagination, order activity timeline, automatic update detection, and 22 additional automated regression tests. |
 | Henesty De Guzman | [henestydeguzman-arch](https://github.com/henestydeguzman-arch) | UI/UX, System Enhancement, Testing, and Deployment | Initial system implementation, CMYK interface design, customer registration, responsive layouts, comparative testing, security improvements, sales analytics, QR image scanning improvements, Xendit checkout validation, Brevo email integration, Render deployment, demo account authentication, automated testing, and technical documentation. |
 
 ### Contribution Summary

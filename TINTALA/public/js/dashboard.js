@@ -22,17 +22,20 @@ const esc = (s = '') =>
 function formatDate(value) {
   if (!value) return '—';
 
-  const date = new Date(
-    String(value).replace(' ', 'T') + (
-      String(value).includes('Z') ? '' : 'Z'
-    )
-  );
+  const raw = String(value).trim().replace(' ', 'T');
+
+  const normalized = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw)
+    ? raw
+    : `${raw}Z`;
+
+  const date = new Date(normalized);
 
   if (Number.isNaN(date.getTime())) {
     return String(value);
   }
 
   return new Intl.DateTimeFormat('en-PH', {
+    timeZone: 'Asia/Manila',
     dateStyle: 'medium',
     timeStyle: 'short'
   }).format(date);
@@ -240,6 +243,890 @@ async function init() {
   }
 }
 
+// ==========================================
+// JOB ORDER OVERVIEW
+// ==========================================
+
+function overviewStatValues(report) {
+  const overview = report.overview;
+
+  return [
+    ['allJobs', 'All visible jobs', overview.allJobs],
+    ['activeJobs', 'Active jobs', overview.activeJobs],
+    ['todayOrders', "Today's orders", report.orders],
+    ['todaySales', "Today's sales", money(report.sales)],
+    ['pending', 'Pending jobs', overview.pending],
+    ['processing', 'Processing', overview.processing],
+    ['ready', 'Ready jobs', overview.ready],
+    ['releasedToday', 'Released today', overview.releasedToday]
+  ];
+}
+
+function overviewStatsMarkup(report) {
+  return `
+    <section class="stats" id="jobOverviewStats">
+
+      ${overviewStatValues(report).map(
+        ([key, label, value]) => `
+          <div class="stat">
+            <small>${esc(label)}</small>
+            <strong data-overview-stat="${key}">
+              ${esc(String(value))}
+            </strong>
+          </div>
+        `
+      ).join('')}
+
+      <div style="grid-column:1/-1">
+        <small class="muted" data-overview-meta>
+          Report date: ${esc(report.date)} (PHT)
+          | Updated: ${esc(formatDate(new Date().toISOString()))}
+          | Auto-refresh: 30 seconds
+        </small>
+      </div>
+
+    </section>
+  `;
+}
+
+let overviewRefreshBusy = false;
+
+async function refreshOverviewStats() {
+  const panel = document.getElementById('jobOverviewStats');
+
+  if (
+    !panel ||
+    document.hidden ||
+    panel.getClientRects().length === 0 ||
+    overviewRefreshBusy
+  ) {
+    return;
+  }
+
+  overviewRefreshBusy = true;
+
+  try {
+    const response = await api('/api/reports/daily-sales');
+
+    if (!panel.isConnected) return;
+
+    const report = {
+      ...response.data,
+      date: response.date
+    };
+
+    for (const [key, label, value] of overviewStatValues(report)) {
+      const element = panel.querySelector(
+        `[data-overview-stat="${key}"]`
+      );
+
+      if (element) {
+        element.textContent = String(value);
+      }
+    }
+
+    const meta = panel.querySelector('[data-overview-meta]');
+
+    if (meta) {
+      meta.textContent =
+        `Report date: ${report.date} (PHT) | ` +
+        `Updated: ${formatDate(new Date().toISOString())} | ` +
+        'Auto-refresh: 30 seconds';
+    }
+
+  } catch (error) {
+    const meta = panel.querySelector('[data-overview-meta]');
+
+    if (meta) {
+      meta.textContent =
+        'Unable to refresh. Displaying last loaded totals.';
+    }
+
+  } finally {
+    overviewRefreshBusy = false;
+  }
+}
+
+// Refresh only the overview statistics.
+window.setInterval(refreshOverviewStats, 30000);
+
+window.addEventListener('focus', refreshOverviewStats);
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    refreshOverviewStats();
+  }
+});
+
+
+// ==========================================
+// JOB ORDER MANAGEMENT
+// ==========================================
+
+const jobQueueState = {
+  status: 'Active',
+  search: '',
+  payment: 'All',
+  date: 'All',
+  sort: 'newest',
+  page: 1,
+  pageSize: 10
+};
+
+const activeJobStatuses = [
+  'Pending',
+  'Processing',
+  'Ready'
+];
+
+function queueTimestamp(value) {
+  if (!value) return NaN;
+
+  const raw = String(value).trim().replace(' ', 'T');
+
+  return new Date(
+    /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw)
+      ? raw
+      : `${raw}Z`
+  ).getTime();
+}
+
+function queueDateKey(timestamp) {
+  if (!Number.isFinite(timestamp)) return '';
+
+  const parts = new Intl.DateTimeFormat('en-PH', {
+    timeZone: 'Asia/Manila',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date(timestamp));
+
+  const part = type =>
+    parts.find(item => item.type === type)?.value || '';
+
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+function setupJobQueue(orders) {
+  const panel = document.getElementById('jobQueuePanel');
+
+  if (!panel) return;
+
+  const tableWrap = panel.querySelector('.table-wrap');
+  const tbody = tableWrap?.querySelector('tbody');
+
+  if (!tableWrap || !tbody) return;
+
+  const state = jobQueueState;
+
+  const orderMap = new Map(
+    orders.map(order => [String(order.id), order])
+  );
+
+  const rows = Array.from(
+    tbody.querySelectorAll('tr[data-queue-id]')
+  );
+
+  const statuses = [
+    'Active',
+    'Pending',
+    'Processing',
+    'Ready',
+    'Released',
+    'Cancelled',
+    'All'
+  ];
+
+  const matchesStatus = (order, status) => {
+    if (status === 'All') return true;
+
+    if (status === 'Active') {
+      return activeJobStatuses.includes(order.status);
+    }
+
+    return order.status === status;
+  };
+
+  const toolbar = document.createElement('div');
+
+  toolbar.className = 'job-queue-toolbar';
+
+  toolbar.innerHTML = `
+    <div class="job-queue-tabs">
+      ${statuses.map(status => `
+        <button
+          type="button"
+          class="btn secondary"
+          data-queue-filter="${status}"
+          aria-pressed="false"
+        >
+          ${status}
+        </button>
+      `).join('')}
+    </div>
+
+    <div class="job-queue-filters">
+
+      <label>
+        Search orders
+        <input
+          type="search"
+          id="queueSearch"
+          placeholder="Job code, customer, document..."
+        >
+      </label>
+
+      <label>
+        Order date
+        <select id="queueDate">
+          <option value="All">All dates</option>
+          <option value="Today">Today</option>
+          <option value="Yesterday">Yesterday</option>
+          <option value="Last7">Last 7 days</option>
+        </select>
+      </label>
+
+      <label>
+        Payment
+        <select id="queuePayment">
+          <option value="All">All payments</option>
+          <option value="PAID">Paid</option>
+          <option value="UNPAID">Unpaid</option>
+          <option value="AWAITING_PAYMENT">
+            Awaiting payment
+          </option>
+        </select>
+      </label>
+
+      <label>
+        Sort by
+        <select id="queueSort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+      </label>
+
+      <button
+        type="button"
+        class="btn secondary"
+        id="queueClear"
+      >
+        Clear filters
+      </button>
+
+    </div>
+
+    <div class="job-queue-refresh-bar">
+  <div>
+    <p class="muted"
+       id="queueResultCount"
+       aria-live="polite"></p>
+
+    <small id="queueRefreshMessage"
+           aria-live="polite">
+      Automatically checking for updates.
+    </small>
+  </div>
+
+  <button
+    type="button"
+    class="btn secondary"
+    id="queueRefresh"
+  >
+    Refresh orders
+  </button>
+</div>
+  `;
+
+  panel.insertBefore(toolbar, tableWrap);
+
+  const pagination = document.createElement('div');
+
+  pagination.className = 'job-queue-pagination';
+
+  pagination.innerHTML = `
+    <label>
+      Rows per page
+      <select id="queuePageSize">
+        <option value="10">10</option>
+        <option value="25">25</option>
+        <option value="50">50</option>
+      </select>
+    </label>
+
+    <div class="job-queue-page-controls">
+      <button type="button" class="btn secondary"
+              id="queuePrevious">
+        Previous
+      </button>
+
+      <small id="queuePageInfo"></small>
+
+      <button type="button" class="btn secondary"
+              id="queueNext">
+        Next
+      </button>
+    </div>
+  `;
+
+  tableWrap.after(pagination);
+
+  const emptyRow = document.createElement('tr');
+
+  emptyRow.innerHTML = `
+    <td colspan="9">
+      No orders match the selected filters.
+    </td>
+  `;
+
+  // Replace only the original empty-state row, if present.
+  Array.from(tbody.children).forEach(row => {
+    if (!row.hasAttribute('data-queue-id')) {
+      row.remove();
+    }
+  });
+
+  tbody.appendChild(emptyRow);
+
+  const find = selector => panel.querySelector(selector);
+
+  function syncControls() {
+    find('#queueSearch').value = state.search;
+    find('#queueDate').value = state.date;
+    find('#queuePayment').value = state.payment;
+    find('#queueSort').value = state.sort;
+    find('#queuePageSize').value = String(state.pageSize);
+  }
+
+  function applyFilters() {
+    const now = Date.now();
+
+    const today = queueDateKey(now);
+    const yesterday = queueDateKey(now - 86400000);
+    const weekStart = queueDateKey(now - 6 * 86400000);
+
+    const query = state.search.trim().toLowerCase();
+
+    const filtered = rows.filter(row => {
+      const order = orderMap.get(row.dataset.queueId);
+
+      if (!order) return false;
+
+      const timestamp = queueTimestamp(order.created_at);
+      const day = queueDateKey(timestamp);
+
+      const searchText = [
+        order.job_code,
+        order.customer_name,
+        order.title,
+        order.file_name
+      ].join(' ').toLowerCase();
+
+      const dateMatches =
+        state.date === 'All' ||
+        (state.date === 'Today' && day === today) ||
+        (state.date === 'Yesterday' && day === yesterday) ||
+        (state.date === 'Last7' &&
+          day && day >= weekStart && day <= today);
+
+      const paymentMatches =
+        state.payment === 'All' ||
+        getPaymentStatus(order) === state.payment;
+
+      return matchesStatus(order, state.status) &&
+        searchText.includes(query) &&
+        dateMatches &&
+        paymentMatches;
+    });
+
+    filtered.sort((a, b) => {
+      const first = orderMap.get(a.dataset.queueId);
+      const second = orderMap.get(b.dataset.queueId);
+
+      const timeA = queueTimestamp(first.created_at);
+      const timeB = queueTimestamp(second.created_at);
+
+      if (!Number.isFinite(timeA)) {
+        return Number.isFinite(timeB) ? 1 :
+          Number(second.id) - Number(first.id);
+      }
+
+      if (!Number.isFinite(timeB)) return -1;
+
+      const difference = state.sort === 'oldest'
+        ? timeA - timeB
+        : timeB - timeA;
+
+      return difference || (
+        state.sort === 'oldest'
+          ? Number(first.id) - Number(second.id)
+          : Number(second.id) - Number(first.id)
+      );
+    });
+
+    const totalPages = Math.max(
+      1,
+      Math.ceil(filtered.length / state.pageSize)
+    );
+
+    state.page = Math.min(
+      Math.max(1, state.page),
+      totalPages
+    );
+
+    const start = (state.page - 1) * state.pageSize;
+
+    const visible = filtered.slice(
+      start,
+      start + state.pageSize
+    );
+
+    // Preserve existing rows and their event listeners.
+    rows.forEach(row => {
+      row.style.display = 'none';
+
+      const order = orderMap.get(row.dataset.queueId);
+      const indicator = row.querySelector('[data-queue-age]');
+
+      if (!order || !indicator) return;
+
+      const age = now - queueTimestamp(order.created_at);
+      const isActive = activeJobStatuses.includes(order.status);
+
+      indicator.className = 'muted';
+      indicator.textContent = '';
+
+      if (isActive && age >= 0 && age < 3600000) {
+        indicator.className = 'queue-new';
+        indicator.textContent = 'NEW';
+
+      } else if (isActive && age >= 86400000) {
+        const days = Math.floor(age / 86400000);
+
+        indicator.className = 'queue-waiting';
+        indicator.textContent =
+          `Order age: ${days} day${days === 1 ? '' : 's'}`;
+      }
+    });
+
+    visible.forEach(row => {
+      tbody.appendChild(row);
+      row.style.display = '';
+    });
+
+    emptyRow.style.display =
+      filtered.length === 0 ? '' : 'none';
+
+    tbody.appendChild(emptyRow);
+
+    toolbar.querySelectorAll('[data-queue-filter]')
+      .forEach(button => {
+        const status = button.dataset.queueFilter;
+
+        const count = orders.filter(order =>
+          matchesStatus(order, status)
+        ).length;
+
+        button.textContent = `${status} (${count})`;
+
+        button.classList.toggle(
+          'secondary',
+          status !== state.status
+        );
+
+        button.setAttribute(
+          'aria-pressed',
+          String(status === state.status)
+        );
+      });
+
+    find('#queueResultCount').textContent =
+      `${filtered.length} matching order(s)`;
+
+    find('#queuePageInfo').textContent =
+      `Page ${state.page} of ${totalPages}`;
+
+    find('#queuePrevious').disabled = state.page <= 1;
+    find('#queueNext').disabled = state.page >= totalPages;
+  }
+
+  function updateFilters() {
+    state.page = 1;
+    applyFilters();
+  }
+
+  toolbar.querySelectorAll('[data-queue-filter]')
+    .forEach(button => {
+      button.addEventListener('click', () => {
+        state.status = button.dataset.queueFilter;
+        updateFilters();
+      });
+    });
+
+  find('#queueSearch').addEventListener('input', event => {
+    state.search = event.target.value;
+    updateFilters();
+  });
+
+  find('#queueDate').addEventListener('change', event => {
+    state.date = event.target.value;
+    updateFilters();
+  });
+
+  find('#queuePayment').addEventListener('change', event => {
+    state.payment = event.target.value;
+    updateFilters();
+  });
+
+  find('#queueSort').addEventListener('change', event => {
+    state.sort = event.target.value;
+    updateFilters();
+  });
+
+  find('#queuePageSize').addEventListener('change', event => {
+    state.pageSize = Number(event.target.value);
+    updateFilters();
+  });
+
+  find('#queuePrevious').addEventListener('click', () => {
+    state.page--;
+    applyFilters();
+  });
+
+  find('#queueNext').addEventListener('click', () => {
+    state.page++;
+    applyFilters();
+  });
+
+  find('#queueClear').addEventListener('click', () => {
+    Object.assign(state, {
+      status: 'Active',
+      search: '',
+      payment: 'All',
+      date: 'All',
+      sort: 'newest',
+      page: 1,
+      pageSize: 10
+    });
+
+    syncControls();
+    applyFilters();
+  });
+
+
+  // Initialize the order queue.
+  syncControls();
+  applyFilters();
+
+  const refreshButton = find('#queueRefresh');
+  const refreshMessage = find('#queueRefreshMessage');
+
+  const knownIds = new Set(
+    orders.map(order => String(order.id))
+  );
+
+  function queueSignature(records) {
+    return JSON.stringify(
+      records.map(order => [
+        order.id,
+        order.status,
+        order.payment_status,
+        order.updated_at,
+        order.total_price
+      ]).sort((a, b) => Number(a[0]) - Number(b[0]))
+    );
+  }
+
+  const originalSignature = queueSignature(orders);
+
+  let checkingOrders = false;
+  let refreshingOrders = false;
+
+  async function checkOrderUpdates() {
+    if (
+      !panel.isConnected ||
+      document.hidden ||
+      panel.getClientRects().length === 0 ||
+      checkingOrders ||
+      refreshingOrders
+    ) {
+      return;
+    }
+
+    checkingOrders = true;
+
+    try {
+      const response = await api('/api/orders');
+
+      if (!panel.isConnected) return;
+
+      const latestOrders = response.data;
+
+      const newOrders = latestOrders.filter(
+        order => !knownIds.has(String(order.id))
+      );
+
+      const hasChanges =
+        queueSignature(latestOrders) !== originalSignature;
+
+      refreshMessage.classList.toggle(
+        'queue-update-available',
+        hasChanges
+      );
+
+      if (newOrders.length > 0) {
+        refreshMessage.textContent =
+          `${newOrders.length} new order(s) available. ` +
+          'Refresh to view the latest records.';
+
+      } else if (hasChanges) {
+        refreshMessage.textContent =
+          'Order updates available. Refresh the queue.';
+
+      } else {
+        refreshMessage.textContent =
+          'Queue is up to date. Last checked: ' +
+          formatDate(new Date().toISOString());
+      }
+
+    } catch (error) {
+      refreshMessage.classList.remove(
+        'queue-update-available'
+      );
+
+      refreshMessage.textContent =
+        'Unable to check updates. Try Refresh orders.';
+
+    } finally {
+      checkingOrders = false;
+    }
+  }
+
+  refreshButton.addEventListener('click', async () => {
+    if (refreshingOrders) return;
+
+    refreshingOrders = true;
+    refreshButton.disabled = true;
+    refreshButton.textContent = 'Refreshing...';
+
+    try {
+      await render();
+
+    } catch (error) {
+      refreshMessage.textContent =
+        'Unable to refresh orders. Please try again.';
+
+    } finally {
+      refreshingOrders = false;
+      refreshButton.disabled = false;
+      refreshButton.textContent = 'Refresh orders';
+    }
+  });
+
+  const queueMonitor = window.setInterval(() => {
+    if (!panel.isConnected) {
+      window.clearInterval(queueMonitor);
+      return;
+    }
+
+    checkOrderUpdates();
+  }, 30000);
+}
+
+
+
+// ==========================================
+// JOB ORDER DETAILS AND STATUS HISTORY
+// ==========================================
+
+async function showJobOrderDetails(orderId) {
+  if (!['owner', 'staff'].includes(currentUser.role)) {
+    return;
+  }
+
+  if (document.getElementById('jobDetailsDialog')) {
+    return;
+  }
+
+  const dialog = document.createElement('dialog');
+
+  dialog.id = 'jobDetailsDialog';
+  dialog.className = 'job-details-dialog';
+
+  dialog.setAttribute(
+    'aria-labelledby',
+    'jobDetailsTitle'
+  );
+
+  dialog.innerHTML = `
+    <div class="job-details-accent"></div>
+
+    <div class="job-details-header">
+      <div>
+        <p class="eyebrow">ORDER INFORMATION</p>
+        <h2 id="jobDetailsTitle">Job order details</h2>
+      </div>
+
+      <button
+        type="button"
+        class="btn secondary"
+        data-close-details
+      >
+        Close
+      </button>
+    </div>
+
+    <div class="job-details-content"
+         aria-live="polite">
+      Loading order information...
+    </div>
+  `;
+
+  document.body.appendChild(dialog);
+
+  const content = dialog.querySelector(
+    '.job-details-content'
+  );
+
+  dialog.querySelector('[data-close-details]')
+    .addEventListener('click', () => {
+      dialog.close();
+    });
+
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+  });
+
+  dialog.showModal();
+
+  try {
+    const response = await api(
+      `/api/orders/${Number(orderId)}`
+    );
+
+    if (!dialog.isConnected) return;
+
+    const order = response.data;
+
+    const history = Array.isArray(response.history)
+      ? response.history
+      : [];
+
+    const paymentStatus = getPaymentStatus(order);
+
+    dialog.querySelector('#jobDetailsTitle')
+      .textContent = order.title || 'Job order details';
+
+    const fields = [
+      ['Job code', order.job_code],
+      ['Customer', order.customer_name],
+      ['Date submitted (PHT)', formatDate(order.created_at)],
+      ['Last updated (PHT)', formatDate(order.updated_at)],
+      ['Document', order.file_name],
+      ['Paper size', order.paper_size],
+      [
+        'Print type',
+        order.color_type === 'colored'
+          ? 'Colored'
+          : 'Black & white'
+      ],
+      ['Pages', order.pages],
+      ['Copies', order.copies],
+      ['Binding', order.binding],
+      ['Total amount', money(order.total_price)],
+      ['Payment', getPaymentStatusLabel(paymentStatus)]
+    ];
+
+    content.innerHTML = `
+      <div class="job-details-status">
+        <span class="status ${esc(order.status)}">
+          ${esc(order.status)}
+        </span>
+
+        <span class="status payment-${esc(
+          paymentStatus.toLowerCase()
+        )}">
+          ${esc(getPaymentStatusLabel(paymentStatus))}
+        </span>
+      </div>
+
+      <div class="job-details-grid">
+        ${fields.map(([label, value]) => `
+          <div class="job-detail-item">
+            <small>${esc(label)}</small>
+            <strong>
+              ${esc(String(value ?? '—'))}
+            </strong>
+          </div>
+        `).join('')}
+      </div>
+
+      ${order.file_path ? `
+        <a
+          class="btn secondary"
+          href="/api/orders/${Number(order.id)}/file"
+        >
+          Download print file
+        </a>
+      ` : ''}
+
+      <div class="job-timeline-section">
+
+        <h3>Order activity</h3>
+
+        <p class="muted">
+          Recorded printing status changes.
+          All timestamps use Philippine time.
+        </p>
+
+        ${history.length ? `
+          <ol class="job-status-timeline">
+            ${history.map(log => `
+              <li>
+
+                <span class="status ${esc(log.new_status)}">
+                  ${esc(log.new_status)}
+                </span>
+
+                <strong>
+                  ${log.old_status
+                    ? esc(log.old_status) +
+                      ' → ' +
+                      esc(log.new_status)
+                    : 'Initial recorded status'}
+                </strong>
+
+                <small>
+                  ${esc(formatDate(log.created_at))}
+                </small>
+
+                <small>
+                  Updated by:
+                  ${esc(log.changed_by_name || 'Unknown')}
+                </small>
+
+              </li>
+            `).join('')}
+          </ol>
+
+        ` : `
+          <p class="muted">
+            No recorded status history available.
+          </p>
+        `}
+
+      </div>
+    `;
+
+  } catch (error) {
+    if (!dialog.isConnected) return;
+
+    content.textContent =
+      error.message || 'Unable to load order details.';
+  }
+}
+
+
 async function render() {
   const { data: orders } = await api('/api/orders');
 
@@ -260,7 +1147,12 @@ async function render() {
   let report = null;
 
   if (!isCustomer) {
-    report = (await api('/api/reports/daily-sales')).data;
+    const dailyReport = await api('/api/reports/daily-sales');
+
+    report = {
+      ...dailyReport.data,
+      date: dailyReport.date
+    };
   }
 
   const paymentReturnMessage = isCustomer
@@ -288,29 +1180,7 @@ async function render() {
         : ''}
     </div>
 
-    ${!isCustomer ? `
-      <section class="stats">
-        <div class="stat">
-          <small>All visible jobs</small>
-          <strong>${orders.length}</strong>
-        </div>
-
-        <div class="stat">
-          <small>Today's orders</small>
-          <strong>${report.orders}</strong>
-        </div>
-
-        <div class="stat">
-          <small>Today's sales</small>
-          <strong>${money(report.sales)}</strong>
-        </div>
-
-        <div class="stat">
-          <small>Pending jobs</small>
-          <strong>${orders.filter(o => o.status === 'Pending').length}</strong>
-        </div>
-      </section>
-    ` : ''}
+    ${!isCustomer ? overviewStatsMarkup(report) : ''}
 
     ${isCustomer
       ? '<section class="panel" id="formPanel" hidden></section>'
@@ -506,7 +1376,7 @@ ${!isCustomer ? `
 
 
     <!-- Unpaid and active job orders -->
-    <section class="panel">
+    <section class="panel" id="jobQueuePanel">
       <div class="page-heading">
         <div>
           <h2 style="font-size:18px;margin:0">
@@ -529,12 +1399,13 @@ ${!isCustomer ? `
           <thead>
             <tr>
               <th>Job code</th>
+              ${!isCustomer ? '<th>Date & Time (PHT)</th>' : ''}
               <th>Customer</th>
               <th>Job details</th>
               <th>Copies</th>
               <th>Total</th>
               <th>Status</th>
-              ${isCustomer ? '<th>Payment</th>' : ''}
+              <th>Payment</th>
               ${!isCustomer ? '<th>Action</th>' : ''}
             </tr>
           </thead>
@@ -549,11 +1420,21 @@ ${!isCustomer ? `
                 paymentStatus !== 'PAID';
 
               return `
-                <tr>
-                  <td><b>${esc(o.job_code)}</b></td>
+                <tr data-queue-id="${Number(o.id)}">
+                    <td>
+                      <b>${esc(o.job_code)}</b>
+                    </td>
 
-                  <td>${esc(o.customer_name || currentUser.name)}</td>
+                    ${!isCustomer ? `
+                      <td>
+                        ${esc(formatDate(o.created_at))}
+                        <div>
+                          <small class="muted" data-queue-age></small>
+                        </div>
+                      </td>
+                    ` : ''}
 
+                    <td>${esc(o.customer_name || currentUser.name)}</td>
                   <td>
                     ${esc(o.title)}
                     <br>
@@ -600,6 +1481,13 @@ ${!isCustomer ? `
                     </td>
                   ` : ''}
 
+${!isCustomer ? `
+  <td>
+    <span class="status payment-${esc(paymentStatus.toLowerCase())}">
+      ${esc(getPaymentStatusLabel(paymentStatus))}
+    </span>
+  </td>
+` : ''}
 
 ${!isCustomer ? `
   <td>
@@ -633,14 +1521,50 @@ ${!isCustomer ? `
         </span>
       `}
 
-      <button
-        class="btn secondary"
-        data-qr="${Number(o.id)}"
-        data-job-code="${esc(o.job_code)}"
-        type="button"
-      >
-        View QR
-      </button>
+      ${o.status === 'Ready' && paymentStatus === 'PAID' ? `
+
+  <button
+    class="btn secondary"
+    data-qr="${Number(o.id)}"
+    data-job-code="${esc(o.job_code)}"
+    type="button"
+  >
+    View Claim QR
+  </button>
+
+` : o.status === 'Released' ? `
+
+  <span class="claim-message claimed">
+    Already claimed
+  </span>
+
+` : o.status === 'Cancelled' ? `
+
+  <span class="muted">
+    Order cancelled
+  </span>
+
+` : paymentStatus !== 'PAID' ? `
+
+  <span class="muted">
+    Awaiting payment
+  </span>
+
+` : `
+
+  <span class="muted">
+    Not ready for pickup
+  </span>
+
+`}
+
+<button
+  class="btn secondary"
+  data-order-details="${Number(o.id)}"
+  type="button"
+>
+  View Details
+</button>
 
       ${(
         isOwner &&
@@ -667,7 +1591,7 @@ ${!isCustomer ? `
               `;
             }).join('') || `
               <tr>
-                <td colspan="7">
+                <td colspan="${isCustomer ? 7 : 9}">
                   ${isCustomer
                     ? 'No unpaid job orders. Your paid orders appear below.'
                     : 'No job orders yet.'}
@@ -980,6 +1904,19 @@ ${!isCustomer ? `
   // Available to customers and authorized owners
   // ==========================================
 
+    // Initialize job order filters for management roles.
+  if (!isCustomer) {
+  setupJobQueue(orders);
+
+  document.querySelectorAll('[data-order-details]')
+    .forEach(button => {
+      button.addEventListener('click', () => {
+        showJobOrderDetails(
+          Number(button.dataset.orderDetails)
+        );
+      });
+    });
+}
   document.querySelectorAll('[data-qr]').forEach(button => {
 
     button.addEventListener('click', () => {

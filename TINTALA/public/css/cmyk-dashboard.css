@@ -949,3 +949,20 @@
         transition: none !important;
     }
 }
+
+/* Extended overview status cards */
+#jobOverviewStats .stat:nth-child(5) {
+    border-top: 4px solid #FFD32A;
+}
+
+#jobOverviewStats .stat:nth-child(6) {
+    border-top: 4px solid #00B4D8;
+}
+
+#jobOverviewStats .stat:nth-child(7) {
+    border-top: 4px solid #EC328B;
+}
+
+#jobOverviewStats .stat:nth-child(8) {
+    border-top: 4px solid #16A34A;
+}
