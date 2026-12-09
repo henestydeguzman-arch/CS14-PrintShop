@@ -299,6 +299,7 @@ export function listOrders(req, res) {
   }
 }
 
+
 export function getOrderById(req, res) {
   const order = visibleOrder(req, Number(req.params.id));
 
@@ -308,8 +309,34 @@ export function getOrderById(req, res) {
     });
   }
 
-  res.json({ data: order });
+  const role = req.session.user.role;
+
+  // Preserve the existing customer response.
+  if (!['owner', 'staff'].includes(role)) {
+    return res.json({ data: order });
+  }
+
+  // Retrieve recorded status changes for management roles.
+  const history = db.prepare(`
+    SELECT
+      sl.id,
+      sl.old_status,
+      sl.new_status,
+      sl.created_at,
+      u.name AS changed_by_name
+    FROM status_logs sl
+    LEFT JOIN users u
+      ON u.id = sl.changed_by
+    WHERE sl.job_order_id = ?
+    ORDER BY sl.created_at ASC, sl.id ASC
+  `).all(order.id);
+
+  return res.json({
+    data: order,
+    history
+  });
 }
+
 
 
 // ==========================================
@@ -923,10 +950,43 @@ export function salesReport(req, res) {
         AND date(paid_at, '+8 hours') = ?
     `).get(reportDate);
 
+        // Current printing workload and daily release count.
+    const overview = db.prepare(`
+      SELECT
+        COUNT(*) AS allJobs,
+
+        COUNT(CASE
+          WHEN status IN ('Pending', 'Processing', 'Ready')
+          THEN 1
+        END) AS activeJobs,
+
+        COUNT(CASE
+          WHEN status = 'Pending' THEN 1
+        END) AS pending,
+
+        COUNT(CASE
+          WHEN status = 'Processing' THEN 1
+        END) AS processing,
+
+        COUNT(CASE
+          WHEN status = 'Ready' THEN 1
+        END) AS ready,
+
+        (
+          SELECT COUNT(DISTINCT job_order_id)
+          FROM status_logs
+          WHERE new_status = 'Released'
+            AND date(created_at, '+8 hours') = ?
+        ) AS releasedToday
+
+      FROM job_orders
+    `).get(reportDate);
+
     // Preserve existing response fields for the dashboard.
     return res.json({
       data: {
         ...summary,
+        overview,
 
         sales: Number(
           paymentSummary.total_sales.toFixed(2)

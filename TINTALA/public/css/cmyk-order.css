@@ -468,3 +468,330 @@
         animation: none !important;
     }
 }
+
+
+/* ==========================================
+   TINTALA — JOB ORDER MANAGEMENT
+========================================== */
+
+.job-queue-toolbar {
+    margin: 20px 0;
+}
+
+.job-queue-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.job-queue-tabs .btn {
+    font-size: 12px;
+    min-height: 36px;
+    padding: 8px 14px;
+    white-space: nowrap;
+}
+
+.job-queue-tabs .btn[aria-pressed="true"] {
+    background: #ffda44;
+    border-color: #ffda44;
+    color: #171717;
+    font-weight: 700;
+}
+
+.job-queue-filters {
+    display: grid;
+    grid-template-columns: minmax(200px, 2fr)
+                           repeat(3, minmax(120px, 1fr))
+                           auto;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.job-queue-filters label,
+.job-queue-pagination label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.job-queue-filters input,
+.job-queue-filters select,
+.job-queue-pagination select {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    box-sizing: border-box;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #171717;
+    font: inherit;
+}
+
+.job-queue-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #d1d5db;
+}
+
+.job-queue-page-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.job-queue-page-controls button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.queue-new,
+.queue-waiting {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.queue-new {
+    background: #cff5fc;
+    color: #075985;
+}
+
+.queue-waiting {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+#jobQueuePanel td {
+    vertical-align: middle;
+}
+
+#jobQueuePanel .table-wrap {
+    overflow-x: auto;
+}
+
+@media (max-width: 1100px) {
+    .job-queue-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .job-queue-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .job-queue-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* Improve job queue action layout */
+#jobQueuePanel td:last-child {
+    min-width: 130px;
+    white-space: normal;
+}
+
+#jobQueuePanel td:last-child > select,
+#jobQueuePanel td:last-child > button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 4px 0;
+}
+
+#jobQueuePanel td:last-child > .muted,
+#jobQueuePanel td:last-child > .claim-message {
+    display: block;
+    margin: 6px 0;
+    white-space: normal;
+    font-size: 11px;
+}
+
+
+/* ==========================================
+   TINTALA — ORDER DETAILS AND TIMELINE
+========================================== */
+
+.job-details-dialog {
+    width: min(720px, 92vw);
+    max-height: 88vh;
+    padding: 0;
+    margin: auto;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    background: #fff;
+    color: #171717;
+    overflow: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+}
+
+.job-details-dialog::backdrop {
+    background: rgba(15, 15, 20, 0.65);
+}
+
+.job-details-accent {
+    height: 5px;
+    background: linear-gradient(
+        to right,
+        #00b4d8 0% 25%,
+        #ec328b 25% 50%,
+        #ffd32a 50% 75%,
+        #171717 75% 100%
+    );
+}
+
+.job-details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 24px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.job-details-header h2 {
+    margin: 6px 0 0;
+    font-size: 24px;
+    overflow-wrap: anywhere;
+}
+
+.job-details-content {
+    padding: 24px;
+}
+
+.job-details-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.job-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.job-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background: #fafafa;
+    overflow-wrap: anywhere;
+}
+
+.job-detail-item small {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.job-detail-item strong {
+    font-size: 13px;
+}
+
+.job-timeline-section {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.job-status-timeline {
+    list-style: none;
+    padding-left: 20px;
+    margin: 20px 0 0;
+    border-left: 2px solid #d1d5db;
+}
+
+.job-status-timeline li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 0 0 24px;
+}
+
+.job-status-timeline li::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: -27px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #00b4d8;
+    border: 2px solid #fff;
+}
+
+.job-status-timeline li:last-child {
+    padding-bottom: 0;
+}
+
+.job-status-timeline strong {
+    font-size: 13px;
+}
+
+.job-status-timeline small {
+    color: #64748b;
+    font-size: 11px;
+}
+
+@media (max-width: 600px) {
+    .job-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .job-details-header,
+    .job-details-content {
+        padding: 16px;
+    }
+}
+
+/* Job order refresh and update notifications */
+
+.job-queue-refresh-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.job-queue-refresh-bar p {
+    margin: 0 0 5px;
+}
+
+#queueRefreshMessage {
+    font-size: 11px;
+    color: #64748b;
+}
+
+#queueRefreshMessage.queue-update-available {
+    display: inline-block;
+    color: #166534;
+    background: #dcfce7;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-weight: 600;
+}
