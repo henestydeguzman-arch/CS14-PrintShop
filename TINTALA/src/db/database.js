@@ -119,4 +119,53 @@ ON payment_transactions(job_order_id);
 CREATE INDEX IF NOT EXISTS idx_payment_transactions_status
 ON payment_transactions(status);
 `);
+
+// ==========================================
+// AUTOMATIC PRINTING HISTORY
+// ==========================================
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS print_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+  job_order_id INTEGER NOT NULL
+    REFERENCES job_orders(id) ON DELETE CASCADE,
+
+  requested_by INTEGER NOT NULL
+    REFERENCES users(id),
+
+  printer_name TEXT NOT NULL,
+
+  paper_size TEXT NOT NULL,
+  color_type TEXT NOT NULL,
+
+  pages INTEGER NOT NULL CHECK(pages > 0),
+  copies INTEGER NOT NULL CHECK(copies > 0),
+
+  status TEXT NOT NULL DEFAULT 'RESERVED'
+    CHECK(status IN (
+      'RESERVED',
+      'SUBMITTED',
+      'UNKNOWN',
+      'CANCELLED',
+      'CLEARED'
+    )),
+
+  reprint_reason TEXT DEFAULT '',
+  error_message TEXT DEFAULT '',
+
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  submitted_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_print_attempts_order
+ON print_attempts(job_order_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_print_attempts_active
+ON print_attempts(job_order_id)
+WHERE status IN ('RESERVED', 'UNKNOWN');
+`);
+
 export default db;

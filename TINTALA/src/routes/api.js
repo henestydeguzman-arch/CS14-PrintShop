@@ -1,4 +1,4 @@
-
+import { rateLimit as paymentRateLimit } from 'express-rate-limit';
 import { Router } from 'express';
 import multer from 'multer';
 import crypto from 'node:crypto';
@@ -30,7 +30,8 @@ import {
   createPaymentSession,
   getPaymentHistory,
   getPaymentReceipt,
-  handlePaymentSessionWebhook
+  handlePaymentSessionWebhook,
+  reconcilePayment
 } from '../controllers/paymentController.js';
 
 import {
@@ -41,11 +42,33 @@ import {
 import { getQrImage } from '../services/qr.js';
 
 import {
+  getPrintHistory,
+  reservePrintAttempt,
+  updatePrintAttempt,
+  clearPrintAttempt
+} from '../controllers/printController.js';
+
+import {
   loginLimiter,
   registrationLimiter
 } from '../middleware/rateLimiter.js';
 
 const router = Router();
+
+const paymentReconciliationLimiter = paymentRateLimit({
+  windowMs: 60 * 1000,
+  limit: 5,
+
+  standardHeaders: true,
+  legacyHeaders: false,
+
+  keyGenerator: (req) =>
+    `payment-reconciliation:${req.session?.user?.id ?? 'unknown'}`,
+
+  message: {
+    error: 'Too many payment verification requests. Please try again in a minute.'
+  }
+});
 
 // Xendit Payment Session webhook.
 // Public route: Xendit authenticates using x-callback-token
@@ -182,6 +205,14 @@ router.post(
   createPaymentSession
 );
 
+// Secure payment verification fallback.
+router.post(
+  '/orders/:id/payment-reconciliation',
+  requireLogin,
+  paymentReconciliationLimiter,
+  reconcilePayment
+);
+
 // Payment history.
 // Customers see only their own payments.
 // Staff and owners can view payments for all job orders.
@@ -197,6 +228,38 @@ router.get(
   '/payments/:id/receipt',
   requireLogin,
   getPaymentReceipt
+);
+
+// ==========================================
+// AUTOMATIC PRINTING SECURITY
+// ==========================================
+
+// Retrieve printing history.
+router.get(
+  '/orders/:id/print-attempts',
+  requireRole('owner', 'staff'),
+  getPrintHistory
+);
+
+// Authorize and reserve a printing attempt.
+router.post(
+  '/orders/:id/print-attempts',
+  requireRole('owner', 'staff'),
+  reservePrintAttempt
+);
+
+// Record the printing submission result.
+router.put(
+  '/orders/:id/print-attempts/:attemptId',
+  requireRole('owner', 'staff'),
+  updatePrintAttempt
+);
+
+// Owner manually clears an unresolved attempt.
+router.post(
+  '/orders/:id/print-attempts/:attemptId/clear',
+  requireRole('owner'),
+  clearPrintAttempt
 );
 
 // Secure file download.

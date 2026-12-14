@@ -40,7 +40,7 @@ The system provides separate workspaces for owners, staff, and customers. Its in
 - **Repository:** https://github.com/henestydeguzman-arch/CS14-PrintShop
 - **Deployment Platform:** Render
 - **Public Deployment URL:** [https://cs14-printshop.onrender.com](https://cs14-printshop.onrender.com)
-- **Deployment Status:** Live (Render Free)
+- **Deployment Status:** Existing Render Free deployment; professor-requested revisions are local to `feature/professor-revisions` and have not been deployed.
 
 This project is intended for academic demonstration. Payment transactions use test-mode services and simulated demonstration records.
 
@@ -103,7 +103,7 @@ The system aims to:
 - Upload printing documents.
 - Configure printing and binding preferences.
 - View automatic price estimates.
-- Complete test-mode digital payments.
+- Complete test-mode digital payments and verify existing checkout sessions through the automatic return flow or Verify Payment button.
 - Track personal job orders.
 - Access payment history and receipts.
 - Generate claim QR codes for paid and ready orders.
@@ -121,6 +121,7 @@ The system aims to:
 | Cancel orders | Yes | No | No |
 | Delete eligible orders | Yes | No | No |
 | Create payment checkout | No | No | Yes |
+| Verify existing test-mode payment | No | No | Own order only |
 | View all payment records | Yes | Yes | No |
 | View personal payment records | Yes | Yes | Yes |
 | Verify claim codes | Yes | Yes | No |
@@ -128,6 +129,10 @@ The system aims to:
 | Access daily sales | Yes | Yes | No |
 | Access advanced sales reports | Yes | No | No |
 | List customer records | Yes | Yes | No |
+| Automatic printing of eligible orders | Yes | Yes | No |
+| View printing history | Yes | Yes | No |
+| Request reprint with a reason | Yes | Yes | No |
+| Clear unresolved printing attempts | Yes | No | No |
 
 Permissions are enforced through server-side authentication and authorization. Interface visibility is not the sole security mechanism.
 
@@ -189,6 +194,20 @@ Released and cancelled orders cannot be reopened through the status update endpo
 
 An order must have a verified completed payment and be ready for pickup before it can be released.
 
+#### Automatic Document Printing
+
+- Integrated Epson L3210 printing through QZ Tray.
+- Automatically applies the requested paper size, copies, and print color.
+- Supports A4, Letter, and Legal paper sizes.
+- Validates PDF files and document page counts using PDF-lib.
+- Supports Actual Size and Fit to Paper printing modes.
+- Requires operator confirmation before printing.
+- Restricts automatic printing to authorized owners and staff handling paid Processing orders.
+- Stores printing attempts, submission results, and reprint reasons in SQLite.
+- Requires owner review before clearing unresolved printing attempts.
+
+Printer submission does not independently confirm successful physical output.
+
 ### 3.3 Digital Payment Processing
 
 TINTALA integrates Xendit Payment Sessions for hosted checkout.
@@ -205,6 +224,7 @@ Features include:
 - Duplicate completed webhook protection.
 - Payment history.
 - Printable payment receipts.
+- Test-mode payment reconciliation after checkout return or through the Verify Payment button.
 
 Payment transaction statuses:
 
@@ -216,6 +236,19 @@ Payment transaction statuses:
 The payment status is stored separately from the production status.
 
 Payment integration is intended for academic test-mode transactions only.
+
+#### Secure Payment Reconciliation
+
+The authenticated Xendit webhook remains the primary payment notification mechanism. The local revision adds an independent server-side verification path when a completed checkout has not yet been reflected in TINTALA.
+
+- The customer dashboard automatically requests verification on checkout return and provides a manual Verify Payment button for an awaiting-payment order.
+- `POST /api/orders/:id/payment-reconciliation` requires an authenticated customer who owns the order and is limited to five requests per minute per user in the current server process.
+- The server retrieves the saved Xendit session and its associated payment using private test-mode credentials. It validates session, payment and payment-request identifiers, reference, currency, amount, successful payment status, captured amount and capture timestamps.
+- An active or unverified checkout is not marked paid. A provider error leaves the payment unchanged.
+- A conditional SQLite update records verified completion and the capture time; overlapping webhook and reconciliation requests do not repeat the completion update or receipt trigger.
+- The dashboard refreshes its payment records after successful verification. Production status remains independent of payment status.
+
+This fallback is limited to test-mode payments and does not implement refund management or a general settlement reconciliation system.
 
 ### 3.4 QR Claim Verification
 
@@ -248,6 +281,29 @@ The EMAIL_PROVIDER configuration determines which transport is used. Email funct
 
 The Brevo HTTPS API integration was successfully tested locally and on the live Render deployment on December 8, 2026.
 Successful external email delivery must be verified separately from automated tests.
+
+#### Unified CMYK Email Notifications
+
+`src/services/emailTemplates.js` provides a shared HTML layout for the application-generated email notifications and payment receipts. The CMYK stripe, branding, information sections and footer are consistent across the email types; headings and content reflect the actual event.
+
+- Customer job order confirmation and optional owner new-order notification.
+- Customer production status updates, including Processing, Ready for Pickup, Released and Cancelled (and Pending when a status update is permitted).
+- Payment receipts for newly verified completed test-mode payments.
+- Dynamic values are HTML-escaped. Plain-text content is retained for email clients that need it.
+- Order confirmations and status updates do not claim that an unpaid order has been paid. Existing event triggers, authorized recipients and business rules are retained.
+
+#### Automated Payment Receipt Email
+
+The revised local implementation generates a CMYK-themed HTML payment receipt using the same shared layout, consistent with the existing receipt interface.
+
+- Includes customer, job order, payment reference, date, and amount details.
+- Uses verified completed test-mode payment transactions.
+- Attempts email delivery when a payment is newly recorded as completed through an authenticated Xendit webhook or successful server-side reconciliation.
+- Prevents repeated receipt triggering from duplicate completion notifications or overlapping reconciliation requests.
+- Uses the existing configurable email service and Brevo integration.
+- Requires EMAIL_ENABLED=true and EMAIL_RECEIPTS_ENABLED=true.
+
+Email submission and actual inbox delivery are verified separately. Failed receipt emails do not currently have a persistent retry queue.
 
 ### 3.6 Sales Analytics
 
@@ -315,6 +371,20 @@ Reported revenue includes completed demonstration and test-mode payments. It doe
 - Owner-only Sales Reports module.
 - Responsive desktop and mobile layouts.
 
+
+#### Transaction Table Pagination
+
+Client-side pagination is implemented in the following interfaces:
+
+- Customer Job Orders.
+- Owner and Staff Job Queue.
+- Paid Orders.
+- Payment History.
+- Sales Reports - Completed Transactions.
+
+Pagination supports 10, 25, or 50 records per page and navigation controls. Sales totals remain independent of the currently displayed page.
+
+Sales transaction pagination operates on records returned by the existing reporting API and does not remove its 100-transaction limit.
 
 ### 3.8 System Interface Evidence
 
@@ -514,6 +584,9 @@ The earlier receipt and eWallet test screen in Section 3.9 are supplementary cap
 | Local Email Transport | Nodemailer (SMTP) |
 | Cloud Email Transport | Brevo Transactional Email API (HTTPS) |
 | Sales Analytics | SQL aggregation and descriptive analytics |
+| Local Printing Integration | QZ Tray 2.3.0 |
+| PDF Validation | PDF-lib 1.17.1 |
+| Printer Driver | EPSON L3210 Series |
 | Testing | node:test and node:assert/strict |
 | Version Control | Git and GitHub |
 | Deployment Platform | Render |
@@ -596,6 +669,8 @@ flowchart TD
     XP[Xendit Payment API]
     QR[goQR API]
     EM["Brevo Email Service (SMTP / HTTPS API)"]
+    QZ[QZ Tray on operator workstation]
+    PR[Epson L3210 printer]
 
     U --> UI
     UI --> API
@@ -608,6 +683,8 @@ flowchart TD
     SV --> QR
     SV --> EM
     XP -->|Verified webhook| API
+    UI -->|Confirmed PDF print| QZ
+    QZ --> PR
 ```
 
 ### Architecture Components
@@ -618,7 +695,8 @@ flowchart TD
 | Routes | HTTP endpoint definitions and access restrictions |
 | Middleware | Authentication, authorization, request logging, rate limiting, and error handling |
 | Controllers | Job orders, users, payment transactions, and reports |
-| Services | Pricing calculations, external QR generation, payment sessions, and email |
+| Services | Pricing calculations, external QR generation, payment sessions and verification, shared CMYK templates, and email transport |
+| Local Printing | PDF-lib validation, QZ Tray submission, workstation printer driver, and server-side print attempt history |
 | Database | Persistent application records and relationships |
 | File Storage | Uploaded printing documents |
 
@@ -647,6 +725,24 @@ flowchart TD
 ```
 
 Payment status and production status are independent. Release requires both completed payment and Ready status; the diagram does not imply that payment must precede every production update. Email notification failure does not prevent authorized order operations.
+
+### Automatic Printing and Receipt Workflow
+
+1. Owner or staff opens an eligible paid Processing order.
+2. The browser validates the PDF and prepares the requested printing configuration.
+3. The operator reviews and confirms the printing settings.
+4. Express validates the order and reserves a printing attempt in SQLite.
+5. QZ Tray communicates with the installed workstation printer driver.
+6. The browser reports the submission result to the server.
+7. Staff verifies the physical output before marking the order Ready.
+
+The receipt email follows a separate server-side flow:
+
+Verified Xendit webhook or server-side reconciliation -> Newly completed payment -> Shared CMYK receipt template -> Email service -> Brevo HTTPS API or SMTP.
+
+Order creation and permitted production status updates use the same CMYK email layout with notification-specific content. Email submission failures do not reverse completed payments or authorized job operations.
+
+The printer runs on the operator workstation, not on the Render server.
 
 ### Sales Analytics Flow
 
@@ -717,8 +813,11 @@ TINTALA/
 |   |   |-- dashboard.js
 |   |   |-- navigation.js
 |   |   |-- sales.js
+|   |   |-- print-service.js
 |   |   |-- empty-state.js
 |   |   |-- vendor/
+|   |   |   |-- qz-tray.js
+|   |   |   |-- pdf-lib.min.js
 |   |-- images/
 |   |   |-- comparison/
 |   |-- index.html
@@ -733,6 +832,7 @@ TINTALA/
 |   |   |-- authController.js
 |   |   |-- jobController.js
 |   |   |-- paymentController.js
+|   |   |-- printController.js
 |   |-- db/
 |   |   |-- database.js
 |   |   |-- seed.js
@@ -745,6 +845,7 @@ TINTALA/
 |   |   |-- api.js
 |   |-- services/
 |   |   |-- emailService.js
+|   |   |-- emailTemplates.js
 |   |   |-- pricing.js
 |   |   |-- qr.js
 |   |   |-- xenditService.js
@@ -760,6 +861,12 @@ TINTALA/
 |   |-- claim.test.js
 |   |-- payment.test.js
 |   |-- demo-login.test.js
+|   |-- document.test.js
+|   |-- job-management.test.js
+|   |-- printing.test.js
+|   |-- receipt-email.test.js
+|   |-- payment-reconciliation.test.js
+|   |-- email-notifications.test.js
 |   |-- comparison.test.js
 |   |-- before-comparison.test.js
 |
@@ -847,11 +954,21 @@ Customer access is restricted to authorized personal records.
 
 Staff cannot cancel or delete orders. Release and deletion operations are subject to additional business rules.
 
+### Printing Security Endpoints
+
+| Method | Endpoint | Authorized Role |
+|---|---|---|
+| GET | /api/orders/:id/print-attempts | Owner, Staff |
+| POST | /api/orders/:id/print-attempts | Owner, Staff |
+| PUT | /api/orders/:id/print-attempts/:attemptId | Owner, Staff (requesting user) |
+| POST | /api/orders/:id/print-attempts/:attemptId/clear | Owner |
+
 ### Payment Endpoints
 
 | Method | Endpoint | Description | Request Body | Example Result | Access |
 |---|---|---|---|---|---|
 | POST | /api/orders/:id/payment-session | Create or reuse checkout | None required for amount | Payment URL and session ID | Owning customer |
+| POST | /api/orders/:id/payment-reconciliation | Verify an existing test-mode payment | None | Verification result and payment status | Owning customer; 5 requests/minute per user |
 | GET | /api/payments | Retrieve payment history | None | Payment collection | Authorized user |
 | GET | /api/payments/:id/receipt | Retrieve completed payment receipt | None | Receipt record | Authorized user |
 | POST | /api/webhooks/xendit/payment-session | Process payment event | Xendit event payload | Processing acknowledgement | Verified callback token |
@@ -1083,7 +1200,7 @@ Controller:
 
 The application creates hosted checkout sessions using server-calculated amounts and retrieves existing payment session information when applicable.
 
-Verified webhook events update stored payment records.
+Verified webhook events update stored payment records. The local reconciliation endpoint (`POST /api/orders/:id/payment-reconciliation`) also retrieves the saved session and associated payment through authenticated Xendit API requests before recording completion. It does not rely on the browser return URL as proof of payment.
 
 Webhook endpoint:
 
@@ -1113,7 +1230,7 @@ Backend service:
 
 `src/services/emailService.js`
 
-Used to support transactional email notifications through configurable SMTP and HTTPS API transports.
+Used to support transactional email notifications through configurable SMTP and HTTPS API transports. Shared CMYK HTML templates are implemented in `src/services/emailTemplates.js`.
 
 - Local development uses Nodemailer with Brevo SMTP.
 - Cloud deployment uses the Brevo Transactional Email API over HTTPS.
@@ -1212,7 +1329,10 @@ For local development using the .env file, use `npm run dev`.
 | npm run test:demo | Run isolated demonstration login tests |
 | npm run test:before | Run original baseline tests |
 | npm run test:compare | Run comparative pricing tests |
-| npm run test:email | Test configured email delivery |
+| npm run test:email | Run five unified CMYK notification template tests (no actual email delivery) |
+| npm run test:printing | Run printing security tests |
+| npm run test:receipt | Run payment receipt email tests |
+| npm run test:reconciliation | Run payment reconciliation and HTTP rate limiting tests |
 
 ### Application Pages
 
@@ -1260,6 +1380,7 @@ The `.env.example` file documents the supported configuration variables.
 | EMAIL_TEST_TO | Recipient used for email testing |
 | EMAIL_PROVIDER | Email transport selector: smtp or brevo-api |
 | BREVO_API_KEY | Private Brevo API credential for HTTPS email requests |
+| EMAIL_RECEIPTS_ENABLED | Enables automatic test-mode payment receipt emails when email notifications are also enabled |
 
 ### Security Precautions
 
@@ -1299,6 +1420,8 @@ erDiagram
     USERS ||--o{ STATUS_LOGS : changes
     JOB_ORDERS ||--o{ STATUS_LOGS : records
     JOB_ORDERS ||--o{ PAYMENT_TRANSACTIONS : receives
+    JOB_ORDERS ||--o{ PRINT_ATTEMPTS : records
+    USERS ||--o{ PRINT_ATTEMPTS : requests
 
     USERS {
         INTEGER id PK
@@ -1340,6 +1463,23 @@ erDiagram
         TEXT created_at
     }
 
+    PRINT_ATTEMPTS {
+        INTEGER id PK
+        INTEGER job_order_id FK
+        INTEGER requested_by FK
+        TEXT printer_name
+        TEXT paper_size
+        TEXT color_type
+        INTEGER pages
+        INTEGER copies
+        TEXT status
+        TEXT reprint_reason
+        TEXT error_message
+        TEXT created_at
+        TEXT updated_at
+        TEXT submitted_at
+    }
+
     PAYMENT_TRANSACTIONS {
         INTEGER id PK
         INTEGER job_order_id FK
@@ -1364,10 +1504,30 @@ erDiagram
 | job_orders | Printing requests, pricing, documents, and production status |
 | status_logs | Records of production status changes |
 | payment_transactions | Checkout sessions, payment identifiers, amounts, and payment status |
+| print_attempts | Printing authorization, submission history, reprint reasons, and recovery records |
 
-A job order may have multiple payment attempts and status logs.
+A job order may have multiple payment attempts, status logs, and printing attempts.
 
 Sales analytics is derived from existing payment records without requiring a separate reporting table.
+
+#### Printing History Table
+
+The revised implementation adds a fifth application table named `print_attempts`.
+
+| Field | Purpose |
+|---|---|
+| id | Primary key |
+| job_order_id | Foreign key referencing job_orders.id |
+| requested_by | Foreign key referencing users.id |
+| printer_name | Selected printer |
+| paper_size, color_type | Printing configuration |
+| pages, copies | Requested printing quantity |
+| status | RESERVED, SUBMITTED, UNKNOWN, CANCELLED, or CLEARED |
+| reprint_reason | Reason for repeating a printing attempt |
+| error_message | Failure details or recovery remarks |
+| created_at, updated_at, submitted_at | Printing activity timestamps |
+
+A partial unique index prevents multiple RESERVED or UNKNOWN attempts for the same job order.
 
 ### Database Integrity Verification
 
@@ -1492,7 +1652,7 @@ Tests cover business logic, REST API behavior, external API mocking, payment ver
 
 ### Final Recorded Test Results
 
-Latest automated testing conducted on December 10, 2026.
+Latest automated testing conducted on December 14, 2026.
 
 | Test Group | Passed | Failed |
 |---|---:|---:|
@@ -1505,11 +1665,49 @@ Latest automated testing conducted on December 10, 2026.
 | Demo Login and Authentication | 10 | 0 |
 | Document Upload and Download | 12 | 0 |
 | Job Management and Order History | 10 | 0 |
-| **Total** | **122** | **0** |
+| Printing Security (including parent test) | 16 | 0 |
+| Receipt Email | 8 | 0 |
+| Payment Reconciliation (including HTTP rate limiting) | 17 | 0 |
+| Unified CMYK Email Notifications | 5 | 0 |
+| **Total** | **168** | **0** |
 
 **Recorded passing rate: 100%.**
 
-Latest full local run: 122 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo (December 10, 2026).
+Latest full local run: 168 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; four suites; duration 3,045.7372 ms (December 14, 2026).
+
+#### Professor Revision Test Results
+
+| Metric | Recorded Result |
+|---|---:|
+| Existing automated tests | 122 |
+| Printing security tests including parent test | 16 |
+| Receipt email tests | 8 |
+| Payment reconciliation tests | 17 |
+| Unified CMYK email notification tests | 5 |
+| Total tests | 168 |
+| Passed | 168 |
+| Failed | 0 |
+| Passing rate | 100% |
+
+The printing security suite contains 15 individual test cases covering role permissions, payment validation, duplicate attempts, reprint requirements, persistent history, and owner recovery.
+
+The automated tests simulate API requests and database operations; they do not independently verify physical printer output.
+
+#### Receipt Email Verification
+
+All eight receipt email tests passed, covering CMYK receipt generation, invalid payment rejection, HTML escaping, webhook authentication, payment amount validation, automatic receipt triggering, duplicate prevention, and disabled receipt configuration.
+
+The tests use mocked Brevo requests and isolated SQLite records. They do not establish actual inbox delivery.
+
+#### Payment Reconciliation Verification
+
+All 17 reconciliation tests passed, covering authenticated ownership, session and payment matching, amount and currency validation, captured amount and timestamp validation, incomplete and failed payments, unavailable provider responses, repeat verification, overlapping webhook completion, test-mode restriction, and the HTTP rate limit (sixth request rejected with HTTP 429).
+
+#### Unified CMYK Email Notification Verification
+
+All five template tests passed, covering customer confirmation, optional owner notification, all job statuses, HTML escaping, and payment-only receipt compatibility.
+
+Run `npm run test:printing`, `npm run test:receipt`, `npm run test:reconciliation`, or `npm run test:email` to execute the individual test suites. Run `npm test` for the combined suite. These tests use isolated records and mocked external services where applicable; they do not send real payment requests or prove actual email inbox delivery.
 
 ### Coverage Categories
 
@@ -1521,6 +1719,9 @@ Latest full local run: 122 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo (Dec
 - Mocked external QR requests.
 - Mocked external payment requests.
 - Payment webhook verification.
+- Test-mode payment reconciliation, duplicate completion prevention and HTTP rate limiting.
+- Unified CMYK email generation and HTML escaping.
+- Printing eligibility, attempt history and recovery rules.
 - Role-based access restrictions.
 - Order deletion protection.
 - Production status restrictions.
@@ -1732,9 +1933,9 @@ The HTTPS email integration was introduced to resolve SMTP connection timeouts e
 | Sample Owner, Staff, and Customer one-click login | Manually verified on the live deployment (team-reported) |
 | Role-based dashboards, normal login and logout | Manually verified on the live deployment (team-reported) |
 | Disabled demo access rejection | Manually verified before enabling demonstration access |
-| Actual email inbox delivery | Not independently confirmed |
+| Actual email inbox delivery (existing deployment) | Not independently confirmed |
 | Public demo data isolation | Not independently verified |
-| Automated regression tests | 122 passed, 0 failed (local) |
+| Automated regression tests | 168 passed, 0 failed (local revision branch) |
 
 The live Brevo API integration was verified through successful message ID responses recorded in the Render application logs on December 8, 2026.
 
@@ -1797,7 +1998,7 @@ https://cs14-printshop.onrender.com
 - The default session store is memory-based.
 - Dedicated CSRF protection is not implemented.
 - Content Security Policy is not enabled in the current Helmet configuration.
-- Full payment reconciliation and refund management are outside the current scope.
+- The local reconciliation fallback verifies existing test-mode checkout payments only. Refund management, full settlement reconciliation and production financial processing remain outside the current scope.
 - Automated testing does not cover every possible concurrent payment or recovery scenario.
 - A full security audit and formal accessibility evaluation have not been conducted.
 - Public one-click Owner and Staff access grants privileged permissions to visitors when enabled; configuration flags and rate limits do not isolate customer data. Keep this feature disabled on deployments containing real customer records or confidential files.
@@ -1807,6 +2008,18 @@ https://cs14-printshop.onrender.com
 The current application is intended as an academic case study, not a certified production financial platform.
 
 ---
+
+### Professor Revisions - Local Implementation Status
+
+The automatic printing integration, printing security and history, extended pagination, secure test-mode payment reconciliation, automatic receipt emails and unified CMYK notification layout are implemented in the `feature/professor-revisions` development branch.
+
+These revisions have not yet been verified on the public deployment. Local checkout-return payment verification and updated email testing were reported successful by the team. The final combined automated run recorded 168 passed and zero failed. Actual delivery of every notification type and physical output after the latest printing security changes are not independently established by the automated tests. The existing Render deployment and shared webhook configuration were not changed as part of this local revision.
+
+Automatic printing requires an installed and running QZ Tray application, the Epson printer driver, and access to the supported local printer. Automatic printing currently requires a valid unlocked PDF.
+
+Unsigned QZ Tray requests may require operator approval. A submitted print attempt does not guarantee successful physical output.
+
+Printing history persists only while the underlying database is retained. The system does not prevent manual printing outside TINTALA.
 
 ## 14. AI Slop vs. Engineered Comparison
 
@@ -1863,12 +2076,12 @@ Comparison viewport targets:
 | Readability | Original modular implementation | Expanded separation of interface modules and service responsibilities; no formal readability score measured |
 | Accessibility | Original interface; no formal audit recorded | Responsive interface and feedback improvements; keyboard, contrast and screen-reader compliance not formally certified |
 | Performance | No controlled benchmark recorded | No controlled benchmark recorded; no quantitative speed improvement claimed |
-| Payments | Baseline implementation | Expanded checkout and webhook verification |
+| Payments | Baseline implementation | Expanded checkout and webhook verification; secure test-mode reconciliation and automatic receipt triggering |
 | QR Collection | Original QR generation | Dedicated claim verification and release protection |
 | Sales Reporting | Daily sales summary | Historical and descriptive sales analytics |
 | Error Handling | Existing error responses | Expanded validation and interface feedback |
 | Responsiveness | Original layouts | Improved responsive components |
-| Testing | Original and comparative tests | Expanded current suite of 122 tests, including demo authentication, document upload/download, Philippine midnight boundaries, dashboard statistics, order history, and role-based authorization |
+| Testing | Original and comparative tests | Expanded current suite of 168 tests, including printing security, payment reconciliation, CMYK receipt and notification templates, demo authentication, document upload/download, Philippine midnight boundaries, dashboard statistics, order history, and role-based authorization |
 | Documentation | Original project documentation | Architecture, ERD, APIs, and verification records |
 
 ### Pricing Integrity

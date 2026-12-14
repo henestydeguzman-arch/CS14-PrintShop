@@ -795,3 +795,694 @@
     border-radius: 5px;
     font-weight: 600;
 }
+
+/* ==========================================
+   TINTALA — PRINT CONFIGURATION & DRIVERS
+========================================== */
+
+.print-config-panel {
+    margin: 24px 0;
+    padding: 20px;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-top: 4px solid #00A9D6;
+    border-radius: 12px;
+    background: rgba(0, 169, 214, 0.035);
+}
+
+.print-config-heading {
+    margin-bottom: 18px;
+}
+
+.print-config-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #0086AA;
+}
+
+.print-config-heading h3 {
+    margin: 6px 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.print-config-heading p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    opacity: 0.8;
+}
+
+.print-config-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.print-config-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid rgba(128, 128, 128, 0.22);
+    border-radius: 8px;
+}
+
+.print-config-item span {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0.75;
+}
+
+.print-config-item strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.print-driver-guide {
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 8px;
+    margin-top: 12px;
+    padding: 14px;
+}
+
+.print-driver-guide summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.print-driver-guide p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.printer-driver-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.printer-driver-grid a {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 16px;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-left: 4px solid #00A9D6;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.printer-driver-grid a:nth-child(2) {
+    border-left-color: #E83E8C;
+}
+
+.printer-driver-grid a:nth-child(3) {
+    border-left-color: #FFD43B;
+}
+
+.printer-driver-grid a:nth-child(4) {
+    border-left-color: #808080;
+}
+
+.printer-driver-grid a:hover {
+    background: rgba(0, 169, 214, 0.08);
+    border-color: #00A9D6;
+}
+
+.printer-driver-grid a strong {
+    font-size: 16px;
+}
+
+.printer-driver-grid a small {
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+.printer-driver-grid a span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #0086AA;
+}
+
+.print-checklist {
+    padding-left: 22px;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.print-checklist li {
+    margin-bottom: 5px;
+}
+
+.print-config-note {
+    margin: 15px 0 0;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    border-left: 3px solid #FFD43B;
+    border-radius: 4px;
+    background: rgba(255, 212, 59, 0.08);
+}
+
+[data-theme="dark"] .print-config-kicker,
+[data-theme="dark"] .printer-driver-grid a span {
+    color: #38C9F0;
+}
+
+@media (max-width: 768px) {
+    .print-config-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .print-config-panel {
+        padding: 14px;
+    }
+
+    .print-config-grid,
+    .printer-driver-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================
+   TINTALA - AUTOMATIC PRINTING INTERFACE
+========================================== */
+
+.automatic-print-actions {
+    margin: 20px 0;
+    padding: 20px;
+    border: 1px solid rgba(0, 169, 214, 0.3);
+    border-left: 4px solid #00A9D6;
+    border-radius: 10px;
+    background: rgba(0, 169, 214, 0.045);
+}
+
+.automatic-print-actions h3 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.automatic-print-actions p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.automatic-print-actions [data-print-document] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 16px;
+    background: #00A9D6;
+    color: #171717;
+    border: 1px solid #00A9D6;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.automatic-print-actions [data-print-document]:hover:not(:disabled) {
+    background: #38C9F0;
+}
+
+.automatic-print-actions [data-print-document]:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.printer-setup-info {
+    padding: 16px 0 4px;
+}
+
+.printer-setup-info > strong {
+    font-size: 16px;
+}
+
+.printer-setup-requirements {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.printer-setup-requirements span {
+    padding: 10px 12px;
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.printer-setup-info .btn {
+    width: 100%;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .automatic-print-actions {
+        padding: 14px;
+    }
+}
+
+/* ==========================================
+   TINTALA - PRINT CONFIRMATION MODAL
+========================================== */
+
+.print-confirm-dialog {
+    width: min(500px, calc(100% - 24px));
+    max-height: 90vh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 14px;
+    background: #ffffff;
+    color: #18181b;
+    overflow: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.print-confirm-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(3px);
+}
+
+.print-modal-stripe {
+    height: 6px;
+    background: linear-gradient(
+        to right,
+        #00A9D6 0% 25%,
+        #E83E8C 25% 50%,
+        #FFD43B 50% 75%,
+        #18181B 75% 100%
+    );
+}
+
+.print-modal-content {
+    padding: 24px;
+}
+
+.print-modal-heading h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.print-modal-heading p {
+    margin: 0 0 20px;
+    font-size: 13px;
+    opacity: 0.75;
+}
+
+.print-modal-printer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-left: 4px solid #00A9D6;
+    border-radius: 8px;
+}
+
+.print-modal-printer small {
+    font-size: 10px;
+    letter-spacing: 1px;
+    opacity: 0.75;
+}
+
+.print-confirm-dialog .print-config-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.print-modal-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+    border-top: 1px solid rgba(128, 128, 128, 0.25);
+    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.print-modal-total strong {
+    color: #0086AA;
+    font-size: 26px;
+}
+
+.print-modal-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 20px 0;
+    font-size: 13px;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.print-modal-checkbox input {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    accent-color: #00A9D6;
+}
+
+.print-modal-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.print-modal-actions button {
+    flex: 1;
+    min-height: 44px;
+}
+
+.print-modal-actions [data-print-submit] {
+    background: #00A9D6;
+    color: #18181B;
+    border-color: #00A9D6;
+    font-weight: 700;
+}
+
+.print-modal-actions button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+[data-theme="dark"] .print-confirm-dialog {
+    background: #18181b;
+    color: #f4f4f5;
+}
+
+[data-theme="dark"] .print-modal-total strong {
+    color: #38C9F0;
+}
+
+@media (max-width: 480px) {
+    .print-modal-content {
+        padding: 16px;
+    }
+}
+
+/* ==========================================
+   TINTALA - AUTOMATIC PAPER SIZE SCALING
+========================================== */
+
+.print-scaling-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    margin: 16px 0;
+    border: 1px solid rgba(0, 169, 214, 0.25);
+    border-left: 4px solid #00A9D6;
+    border-radius: 8px;
+    background: rgba(0, 169, 214, 0.05);
+}
+
+.print-scaling-info span {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #64748b;
+}
+
+.print-scaling-info strong {
+    font-size: 15px;
+    color: #0086AA;
+}
+
+.print-size-warning {
+    margin: 16px 0;
+    padding: 14px;
+    border: 1px solid #F5D678;
+    border-left: 4px solid #FFD43B;
+    border-radius: 8px;
+    background: #FFFBEB;
+    color: #854D0E;
+}
+
+.print-size-warning strong {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.print-size-warning p {
+    margin: 8px 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.print-size-warning small {
+    display: block;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   TINTALA - SHARED TABLE PAGINATION
+========================================== */
+
+.shared-table-pagination {
+    padding: 16px 0;
+    margin-top: 12px;
+    border-top: 1px solid #E4E4E7;
+}
+
+.shared-table-pagination select {
+    min-width: 76px;
+}
+
+.shared-record-count {
+    color: #62626B;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.shared-page-numbers {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.shared-page-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 6px 9px;
+    border: 1px solid #E4E4E7;
+    border-radius: 5px;
+    background: #FFFFFF;
+    color: #18181B;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .15s ease;
+}
+
+.shared-page-button:hover {
+    border-color: #00A9D6;
+    background: #F0FAFD;
+}
+
+.shared-page-button.active {
+    background: #00A9D6;
+    border-color: #00A9D6;
+    color: #18181B;
+    font-weight: 700;
+}
+
+.shared-page-button:focus-visible {
+    outline: 2px solid #0086AA;
+    outline-offset: 2px;
+}
+
+.shared-page-ellipsis {
+    color: #62626B;
+    padding: 0 4px;
+}
+
+.shared-table-pagination button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+
+    .shared-table-pagination {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .shared-table-pagination
+    .job-queue-page-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .shared-record-count {
+        text-align: center;
+    }
+}
+
+/* ==========================================
+   TINTALA - SALES TRANSACTION PAGINATION
+========================================== */
+
+.sales-transaction-pagination {
+    margin-top: 20px;
+    padding: 18px 0 4px;
+    border-top: 1px solid #E4E4E7;
+}
+
+.sales-transaction-pagination select {
+    min-width: 80px;
+}
+
+.sales-transaction-pagination
+.job-queue-page-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sales-transaction-pagination
+.shared-record-count {
+    font-size: 12px;
+    color: #62626B;
+}
+
+@media (max-width: 600px) {
+
+    .sales-transaction-pagination {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    .sales-transaction-pagination
+    .job-queue-page-controls {
+        justify-content: center;
+    }
+
+    .sales-transaction-pagination
+    .shared-record-count {
+        text-align: center;
+    }
+}
+
+/* ==========================================
+   TINTALA - PRINTING HISTORY
+========================================== */
+
+.print-history-actions {
+    margin: 14px 0;
+}
+
+.print-history-card {
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid #E4E4E7;
+    border-radius: 8px;
+    background: #FFFFFF;
+}
+
+.print-history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #E4E4E7;
+}
+
+.print-history-status {
+    padding: 5px 9px;
+    border-radius: 4px;
+    background: #F4F4F5;
+    color: #62626B;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.print-history-status[data-status="SUBMITTED"] {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.print-history-status[data-status="RESERVED"],
+.print-history-status[data-status="UNKNOWN"] {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.print-history-details {
+    display: grid;
+    gap: 12px;
+    padding: 15px 0;
+}
+
+.print-history-details > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 12px;
+}
+
+.print-history-details span {
+    color: #62626B;
+}
+
+.print-history-details strong {
+    max-width: 65%;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.print-history-note {
+    padding: 12px;
+    background: #F5F3EE;
+    border-left: 3px solid #00A9D6;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.print-history-empty {
+    text-align: center;
+    padding: 24px 12px;
+    margin-bottom: 16px;
+    color: #62626B;
+    border: 1px dashed #E4E4E7;
+    border-radius: 8px;
+}
+
+.print-history-card
+[data-clear-print-attempt] {
+    width: 100%;
+    margin-top: 12px;
+    border-color: #D97706;
+    color: #92400E;
+}

@@ -1,4 +1,3 @@
-
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,6 +5,7 @@ import path from 'node:path';
 import db, { dataDir, uploadDir } from '../db/database.js';
 import { calculatePrice, summarizeSales } from '../services/pricing.js';
 import { sendEmail } from '../services/emailService.js';
+import { buildJobOrderEmail } from '../services/emailTemplates.js';
 
 // Retrieve a job order together with its customer information
 // and its derived payment status.
@@ -52,24 +52,6 @@ const visibleOrder = (req, id) => {
   return order;
 };
 
-// Escape HTML values before including them in email templates.
-function escapeHtml(value = '') {
-  return String(value).replace(/[&<>"']/g, character => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  })[character]);
-}
-
-function formatMoney(amount) {
-  return new Intl.NumberFormat('en-PH', {
-    style: 'currency',
-    currency: 'PHP'
-  }).format(Number(amount) || 0);
-}
-
 // Send emails in the background.
 // Email failures will not interrupt job order operations.
 function queueEmail(options) {
@@ -90,78 +72,31 @@ function queueEmail(options) {
     });
 }
 
+// Build and queue notifications without interrupting job order operations.
+function queueJobOrderEmail(order, options) {
+  try {
+    queueEmail(buildJobOrderEmail(order, options));
+  } catch (error) {
+    console.error('TINTALA notification template error:', error.message);
+  }
+}
+
 // Notify the customer and owner when a new order is created.
 function notifyNewOrder(order) {
   if (!order) return;
 
-  const details = `
-Job Order: ${order.job_code}
-Title: ${order.title}
-File: ${order.file_name}
-Paper Size: ${order.paper_size}
-Color Type: ${order.color_type}
-Pages: ${order.pages}
-Copies: ${order.copies}
-Binding: ${order.binding}
-Total Price: ${formatMoney(order.total_price)}
-Status: ${order.status}
-  `.trim();
-
-  const safeDetails = escapeHtml(details);
-
-  // Customer confirmation.
   if (order.customer_email) {
-    queueEmail({
-      to: order.customer_email,
-      subject: `TINTALA: Job Order ${order.job_code} Received`,
-      text: `
-Hello ${order.customer_name},
-
-Your print job order has been successfully submitted.
-
-${details}
-
-Thank you for choosing TINTALA!
-      `.trim(),
-      html: `
-        <div style="font-family:Arial,sans-serif;padding:20px;color:#333;">
-          <h2>TINTALA</h2>
-          <h3>Job Order Received!</h3>
-          <p>Hello ${escapeHtml(order.customer_name)},</p>
-          <p>Your print job order has been successfully submitted.</p>
-          <pre style="white-space:pre-wrap;background:#f5f5f5;padding:15px;border-radius:8px;">${safeDetails}</pre>
-          <p>Thank you for choosing TINTALA!</p>
-        </div>
-      `
+    queueJobOrderEmail(order, {
+      type: 'customer-created',
+      to: order.customer_email
     });
   }
 
-  // Optional owner notification.
   const ownerEmail = process.env.OWNER_NOTIFICATION_EMAIL;
-
   if (ownerEmail) {
-    queueEmail({
-      to: ownerEmail,
-      subject: `TINTALA: New Job Order ${order.job_code}`,
-      text: `
-A new print job order has been submitted.
-
-Customer: ${order.customer_name}
-Email: ${order.customer_email || 'Not provided'}
-
-${details}
-      `.trim(),
-      html: `
-        <div style="font-family:Arial,sans-serif;padding:20px;color:#333;">
-          <h2>TINTALA - New Job Order</h2>
-          <p>A new print job order has been submitted.</p>
-          <p><strong>Customer:</strong> ${escapeHtml(order.customer_name)}</p>
-          <p><strong>Email:</strong> ${escapeHtml(order.customer_email || 'Not provided')}</p>
-          <p><strong>Job Code:</strong> ${escapeHtml(order.job_code)}</p>
-          <p><strong>Title:</strong> ${escapeHtml(order.title)}</p>
-          <pre style="white-space:pre-wrap;background:#f5f5f5;padding:15px;border-radius:8px;">${safeDetails}</pre>
-        </div>
-      `
+    queueJobOrderEmail(order, {
+      type: 'owner-created',
+      to: ownerEmail
     });
   }
 }
@@ -169,47 +104,11 @@ ${details}
 // Notify the customer whenever the job status changes.
 function notifyStatusChange(order, newStatus, note = '') {
   if (!order || !order.customer_email) return;
-
-  const isReady = newStatus === 'Ready';
-
-  const message = isReady
-    ? 'Good news! Your printed order is now ready for pickup. Please contact the print shop if you need assistance.'
-    : `Your job order status has been changed to ${newStatus}.`;
-
-  const subject = isReady
-    ? `TINTALA: Your Order ${order.job_code} Is Ready for Pickup!`
-    : `TINTALA: Job Order ${order.job_code} Status Updated`;
-
-  const text = `
-Hello ${order.customer_name},
-
-${message}
-
-Job Order: ${order.job_code}
-Title: ${order.title}
-New Status: ${newStatus}
-${note ? `Note: ${note}` : ''}
-
-Thank you for choosing TINTALA!
-  `.trim();
-
-  queueEmail({
+  queueJobOrderEmail(order, {
+    type: 'status',
     to: order.customer_email,
-    subject,
-    text,
-    html: `
-      <div style="font-family:Arial,sans-serif;padding:20px;color:#333;">
-        <h2>TINTALA</h2>
-        <h3>${isReady ? 'Your Order Is Ready for Pickup!' : 'Job Order Status Updated'}</h3>
-        <p>Hello ${escapeHtml(order.customer_name)},</p>
-        <p>${escapeHtml(message)}</p>
-        <p><strong>Job Order:</strong> ${escapeHtml(order.job_code)}</p>
-        <p><strong>Title:</strong> ${escapeHtml(order.title)}</p>
-        <p><strong>New Status:</strong> ${escapeHtml(newStatus)}</p>
-        ${note ? `<p><strong>Note:</strong> ${escapeHtml(note)}</p>` : ''}
-        <p>Thank you for choosing TINTALA!</p>
-      </div>
-    `
+    newStatus,
+    note
   });
 }
 

@@ -8,7 +8,7 @@
     "prestart": "npm install",
     "start": "node src/server.js",
     "dev": "node --watch --env-file=.env src/server.js",
-    "test": "node --test test/api.test.js test/pricing.test.js test/qr.test.js test/comparison.test.js test/claim.test.js test/payment.test.js test/demo-login.test.js test/document.test.js test/job-management.test.js",
+    "test": "node --test test/api.test.js test/pricing.test.js test/qr.test.js test/comparison.test.js test/claim.test.js test/payment.test.js test/demo-login.test.js test/document.test.js test/job-management.test.js test/printing.test.js test/receipt-email.test.js test/payment-reconciliation.test.js test/email-notifications.test.js",
     "test:job-management": "node --test test/job-management.test.js",
     "test:document": "node --test test/document.test.js",
     "test:demo": "node --test test/demo-login.test.js",
@@ -16,7 +16,10 @@
     "test:before": "node --test ai-slop/test/api.test.js ai-slop/test/pricing.test.js ai-slop/test/qr.test.js test/before-comparison.test.js",
     "test:compare": "node --test test/comparison.test.js test/before-comparison.test.js",
     "seed": "node src/db/seed.js",
-    "test:email": "node --env-file=.env scripts/test-email.js"
+    "test:email": "node --test test/email-notifications.test.js",
+    "test:printing": "node --test test/printing.test.js",
+    "test:receipt": "node --test test/receipt-email.test.js",
+    "test:reconciliation": "node --test test/payment-reconciliation.test.js"
   },
   "engines": {
     "node": ">=22"
@@ -30,6 +33,8 @@
     "helmet": "^8.0.0",
     "html5-qrcode": "^2.3.8",
     "multer": "^2.5.0",
-    "nodemailer": "^10.6.3"
+    "nodemailer": "^10.6.3",
+    "pdf-lib": "1.17.1",
+    "qz-tray": "2.3.0"
   }
 }

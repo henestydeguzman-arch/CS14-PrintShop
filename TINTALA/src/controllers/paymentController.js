@@ -2,9 +2,12 @@
 import crypto from 'node:crypto';
 
 import db from '../db/database.js';
+import { sendEmail } from '../services/emailService.js';
+import { buildPaymentReceiptEmail } from '../services/emailTemplates.js';
 import {
   createHostedSession,
-  getHostedSession
+  getHostedSession,
+  getVerifiedPayment
 } from '../services/xenditService.js';
 
 // Retrieve a job order together with its customer information.
@@ -571,6 +574,104 @@ export function getPaymentReceipt(req, res) {
   }
 }
 
+// ==========================================
+// AUTOMATIC PAYMENT RECEIPT EMAIL
+// ==========================================
+
+async function sendPaymentReceiptEmail(transactionId) {
+
+  if (
+    process.env.EMAIL_ENABLED !== 'true' ||
+    process.env.EMAIL_RECEIPTS_ENABLED !== 'true'
+  ) {
+    return;
+  }
+
+  try {
+
+    // Retrieve verified payment and customer information.
+    const payment = db.prepare(`
+      SELECT
+        pt.id AS payment_transaction_id,
+        pt.reference_id,
+        pt.session_id,
+        pt.payment_id,
+        pt.amount,
+        pt.currency,
+        pt.status AS payment_status,
+        pt.paid_at,
+
+        j.job_code,
+        j.status AS job_status,
+        j.created_at AS job_created_at,
+
+        u.name AS customer_name,
+        u.email AS customer_email
+
+      FROM payment_transactions pt
+
+      JOIN job_orders j
+        ON j.id = pt.job_order_id
+
+      JOIN users u
+        ON u.id = j.customer_id
+
+      WHERE pt.id = ?
+        AND pt.status = 'COMPLETED'
+
+    `).get(transactionId);
+
+    if (!payment || !payment.customer_email) {
+      return;
+    }
+
+    // Initial implementation supports test payments only.
+    if (!process.env.XENDIT_SECRET_KEY?.startsWith(
+      'xnd_development_'
+    )) {
+      console.warn(
+        'Receipt email skipped: test payment mode required.'
+      );
+      return;
+    }
+
+    const receipt = buildPaymentReceiptEmail({
+      ...payment,
+      receipt_number:
+        `TINTALA-R-${payment.payment_transaction_id}`
+    }, {
+      testMode: true
+    });
+
+    const result = await sendEmail(receipt);
+
+    if (result.sent) {
+
+      console.log(
+        'TINTALA payment receipt email sent:',
+        receipt.subject
+      );
+
+    } else {
+
+      console.error(
+        'TINTALA receipt email not sent:',
+        result.reason
+      );
+
+    }
+
+  } catch (error) {
+
+    console.error(
+      'TINTALA receipt email error:',
+      error.message
+    );
+
+  }
+
+}
+
 // Receive Xendit Payment Session webhook notifications.
 export function handlePaymentSessionWebhook(req, res) {
   const callbackToken = req.get('x-callback-token');
@@ -692,11 +793,14 @@ export function handlePaymentSessionWebhook(req, res) {
         transaction.id
       );
 
-      if (result.changes > 0) {
+            if (result.changes > 0) {
         console.log(
           'TINTALA payment completed:',
           transaction.reference_id
         );
+
+        // Send receipt without delaying webhook response.
+        void sendPaymentReceiptEmail(transaction.id);
       }
 
       return res.status(200).json({
@@ -746,4 +850,327 @@ export function handlePaymentSessionWebhook(req, res) {
       error: 'Unable to process payment notification.'
     });
   }
+}
+
+// ==========================================
+// SECURE PAYMENT RECONCILIATION
+// ==========================================
+
+const activePaymentReconciliations = new Set();
+
+export async function reconcilePayment(req, res) {
+
+  const user = req.session?.user;
+
+  if (!user) {
+    return res.status(401).json({
+      error: 'Authentication required.'
+    });
+  }
+
+  if (user.role !== 'customer') {
+    return res.status(403).json({
+      error: 'Only customers can verify their own payments.'
+    });
+  }
+
+  const orderId = Number(req.params.id);
+
+  if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+    return res.status(400).json({
+      error: 'Invalid job order ID.'
+    });
+  }
+
+  // Limit this initial implementation to test-mode payments.
+  if (!process.env.XENDIT_SECRET_KEY?.startsWith(
+    'xnd_development_'
+  )) {
+    return res.status(503).json({
+      error: 'Test-mode payment verification is unavailable.'
+    });
+  }
+
+  const order = getOrderForPayment.get(orderId);
+
+  // Verify order ownership.
+  if (!order || Number(order.customer_id) !== Number(user.id)) {
+    return res.status(404).json({
+      error: 'Job order not found.'
+    });
+  }
+
+  // Prevent simultaneous verification for the same order.
+  if (activePaymentReconciliations.has(orderId)) {
+    return res.status(409).json({
+      error: 'Payment verification is already in progress.'
+    });
+  }
+
+  activePaymentReconciliations.add(orderId);
+
+  try {
+
+    // Check whether the webhook already completed the payment.
+    const completed = db.prepare(`
+      SELECT id
+      FROM payment_transactions
+      WHERE job_order_id = ?
+        AND status = 'COMPLETED'
+        AND payment_id IS NOT NULL
+        AND TRIM(payment_id) <> ''
+      LIMIT 1
+    `).get(orderId);
+
+    if (completed) {
+      return res.json({
+        verified: true,
+        status: 'COMPLETED',
+        alreadyProcessed: true,
+        message: 'Payment is already verified.'
+      });
+    }
+
+    // Use the stored session, not a session ID supplied
+    // by the customer.
+    const transaction = db.prepare(`
+      SELECT *
+      FROM payment_transactions
+      WHERE job_order_id = ?
+        AND status = 'PENDING'
+        AND session_id IS NOT NULL
+        AND TRIM(session_id) <> ''
+      ORDER BY id DESC
+      LIMIT 1
+    `).get(orderId);
+
+    if (!transaction) {
+      return res.status(404).json({
+        error: 'No pending payment session found.'
+      });
+    }
+
+    const expectedCents = Math.round(
+      Number(transaction.amount) * 100
+    );
+
+    if (
+      !Number.isSafeInteger(expectedCents) ||
+      expectedCents <= 0
+    ) {
+      return res.status(409).json({
+        error: 'Invalid stored payment amount.'
+      });
+    }
+
+    // STEP 1: Verify the checkout session with Xendit.
+    const session = await getHostedSession(
+      transaction.session_id
+    );
+
+    if (
+      session.payment_session_id !== transaction.session_id ||
+      session.reference_id !== transaction.reference_id ||
+      session.currency !== transaction.currency ||
+      session.session_type !== 'PAY' ||
+      Math.round(Number(session.amount) * 100) !== expectedCents
+    ) {
+      return res.status(409).json({
+        error: 'Payment session details do not match.'
+      });
+    }
+
+    if (session.status !== 'COMPLETED') {
+      return res.json({
+        verified: false,
+        status: 'PENDING',
+        message: 'Payment has not been completed.'
+      });
+    }
+
+    if (
+      !session.payment_id ||
+      !session.payment_request_id
+    ) {
+      return res.status(409).json({
+        error: 'Payment identifiers are incomplete.'
+      });
+    }
+
+    // STEP 2: Verify the actual payment transaction.
+    const payment = await getVerifiedPayment(
+      session.payment_id
+    );
+
+    if (
+      payment.payment_id !== session.payment_id ||
+      payment.payment_request_id !== session.payment_request_id ||
+      payment.reference_id !== transaction.reference_id ||
+      payment.currency !== transaction.currency ||
+      Math.round(Number(payment.request_amount) * 100) !== expectedCents
+    ) {
+      return res.status(409).json({
+        error: 'Payment transaction details do not match.'
+      });
+    }
+
+    if (payment.status !== 'SUCCEEDED') {
+      return res.status(409).json({
+        error: 'Payment has not been successfully captured.'
+      });
+    }
+
+    // STEP 3: Verify the complete captured amount.
+    const captures = Array.isArray(payment.captures)
+      ? payment.captures
+      : [];
+
+    const captureAmounts = captures.map(capture =>
+      Math.round(Number(capture.capture_amount) * 100)
+    );
+
+    if (
+      !captureAmounts.length ||
+      captureAmounts.some(amount =>
+        !Number.isSafeInteger(amount) || amount <= 0
+      )
+    ) {
+      return res.status(409).json({
+        error: 'Invalid payment capture information.'
+      });
+    }
+
+    const capturedCents = captureAmounts.reduce(
+      (sum, amount) => sum + amount,
+      0
+    );
+
+    if (capturedCents !== expectedCents) {
+      return res.status(409).json({
+        error: 'Captured payment amount does not match.'
+      });
+    }
+
+    // Preserve the actual payment capture date for sales reports.
+    const captureTimes = captures.map(capture =>
+      Date.parse(capture.capture_timestamp)
+    );
+
+    if (captureTimes.some(time => !Number.isFinite(time))) {
+      return res.status(409).json({
+        error: 'Payment capture timestamp is unavailable.'
+      });
+    }
+
+    const paidAt = new Date(
+      Math.max(...captureTimes)
+    ).toISOString().slice(0, 19).replace('T', ' ');
+
+    // STEP 4: Atomically record the verified payment.
+    const completePayment = db.transaction(() => {
+
+      const duplicatePayment = db.prepare(`
+        SELECT id
+        FROM payment_transactions
+        WHERE payment_id = ?
+          AND id <> ?
+        LIMIT 1
+      `).get(payment.payment_id, transaction.id);
+
+      if (duplicatePayment) {
+        return { conflict: true };
+      }
+
+      const result = db.prepare(`
+        UPDATE payment_transactions
+        SET
+          status = 'COMPLETED',
+          payment_id = ?,
+          paid_at = ?,
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+          AND job_order_id = ?
+          AND reference_id = ?
+          AND session_id = ?
+          AND amount = ?
+          AND currency = ?
+          AND status = 'PENDING'
+      `).run(
+        payment.payment_id,
+        paidAt,
+        transaction.id,
+        orderId,
+        transaction.reference_id,
+        transaction.session_id,
+        transaction.amount,
+        transaction.currency
+      );
+
+      const current = db.prepare(`
+        SELECT status, payment_id
+        FROM payment_transactions
+        WHERE id = ?
+      `).get(transaction.id);
+
+      return {
+        changes: result.changes,
+        current
+      };
+
+    });
+
+    const result = completePayment.immediate();
+
+    if (result.conflict) {
+      return res.status(409).json({
+        error: 'Payment is associated with another transaction.'
+      });
+    }
+
+    if (
+      result.current?.status !== 'COMPLETED' ||
+      result.current?.payment_id !== payment.payment_id
+    ) {
+      return res.status(409).json({
+        error: 'Payment state changed during verification.'
+      });
+    }
+
+    // Only a newly completed payment triggers an email.
+    // If the webhook completed it first, do not send again.
+    if (result.changes > 0) {
+
+      console.log(
+        'TINTALA payment reconciled:',
+        transaction.reference_id
+      );
+
+      void sendPaymentReceiptEmail(transaction.id);
+
+    }
+
+    return res.json({
+      verified: true,
+      status: 'COMPLETED',
+      alreadyProcessed: result.changes === 0,
+      message: 'Payment successfully verified with Xendit.'
+    });
+
+  } catch (error) {
+
+    console.error(
+      'TINTALA payment reconciliation error:',
+      error.message
+    );
+
+    return res.status(503).json({
+      error: 'Unable to verify payment. Please try again later.'
+    });
+
+  } finally {
+
+    activePaymentReconciliations.delete(orderId);
+
+  }
+
 }
