@@ -341,7 +341,239 @@
 
     }
 
-    function renderTransactions(container, report) {
+    // ==========================================
+// SALES TRANSACTION PAGINATION
+// ==========================================
+
+let salesTransactionPageSize = 10;
+
+function renderTransactions(container, report) {
+
+    const transactions = report.transactions;
+
+    // Preserve the existing empty state.
+    if (!transactions.length) {
+        renderTransactionRows(container, report);
+        return;
+    }
+
+    let currentPage = 1;
+
+    container.innerHTML = `
+        <div data-sales-transaction-rows></div>
+
+        <nav class="job-queue-pagination
+                    shared-table-pagination
+                    sales-transaction-pagination"
+             aria-label="Sales transaction pagination">
+
+            <label>
+                Rows per page
+
+                <select data-sales-page-size>
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+            </label>
+
+            <small class="shared-record-count"
+                   data-sales-record-count
+                   aria-live="polite">
+            </small>
+
+            <div class="job-queue-page-controls">
+
+                <button type="button"
+                        class="btn secondary"
+                        data-sales-previous>
+                    Previous
+                </button>
+
+                <div class="shared-page-numbers"
+                     data-sales-page-numbers>
+                </div>
+
+                <button type="button"
+                        class="btn secondary"
+                        data-sales-next>
+                    Next
+                </button>
+
+            </div>
+
+        </nav>
+    `;
+
+    const find = selector =>
+        container.querySelector(selector);
+
+    const tableContainer = find(
+        '[data-sales-transaction-rows]'
+    );
+
+    const pageSizeInput = find(
+        '[data-sales-page-size]'
+    );
+
+    pageSizeInput.value =
+        String(salesTransactionPageSize);
+
+    function updatePagination() {
+
+        const totalPages = Math.max(
+            1,
+            Math.ceil(
+                transactions.length /
+                salesTransactionPageSize
+            )
+        );
+
+        currentPage = Math.min(
+            Math.max(currentPage, 1),
+            totalPages
+        );
+
+        const start =
+            (currentPage - 1) *
+            salesTransactionPageSize;
+
+        const end = Math.min(
+            start + salesTransactionPageSize,
+            transactions.length
+        );
+
+        const visibleTransactions =
+            transactions.slice(start, end);
+
+        // Paginate only the transaction table.
+        // The original report and totals remain unchanged.
+        renderTransactionRows(tableContainer, {
+            ...report,
+            transactions: visibleTransactions
+        });
+
+        find('[data-sales-record-count]')
+            .textContent =
+            `Showing ${start + 1}-${end} of ` +
+            `${transactions.length} records`;
+
+        find('[data-sales-previous]').disabled =
+            currentPage <= 1;
+
+        find('[data-sales-next]').disabled =
+            currentPage >= totalPages;
+
+        const pageNumbers = new Set([
+            1,
+            currentPage - 1,
+            currentPage,
+            currentPage + 1,
+            totalPages
+        ]);
+
+        const visiblePages = [...pageNumbers]
+            .filter(page =>
+                page >= 1 && page <= totalPages
+            )
+            .sort((a, b) => a - b);
+
+        const buttons = [];
+
+        visiblePages.forEach((page, index) => {
+
+            if (
+                index > 0 &&
+                page - visiblePages[index - 1] > 1
+            ) {
+                buttons.push(`
+                    <span class="shared-page-ellipsis">
+                        ...
+                    </span>
+                `);
+            }
+
+            buttons.push(`
+                <button
+                    type="button"
+                    class="shared-page-button ${
+                        page === currentPage
+                            ? 'active'
+                            : ''
+                    }"
+                    data-sales-page-number="${page}"
+                    aria-label="Page ${page}"
+                    ${page === currentPage
+                        ? 'aria-current="page"'
+                        : ''}
+                >
+                    ${page}
+                </button>
+            `);
+
+        });
+
+        find('[data-sales-page-numbers]')
+            .innerHTML = buttons.join('');
+
+    }
+
+    pageSizeInput.addEventListener(
+        'change',
+        event => {
+
+            salesTransactionPageSize =
+                Number(event.target.value);
+
+            currentPage = 1;
+
+            updatePagination();
+
+        }
+    );
+
+    find('[data-sales-previous]')
+        .addEventListener('click', () => {
+
+            currentPage--;
+            updatePagination();
+
+        });
+
+    find('[data-sales-next]')
+        .addEventListener('click', () => {
+
+            currentPage++;
+            updatePagination();
+
+        });
+
+    find('[data-sales-page-numbers]')
+        .addEventListener('click', event => {
+
+            const button = event.target.closest(
+                '[data-sales-page-number]'
+            );
+
+            if (!button) return;
+
+            currentPage = Number(
+                button.dataset.salesPageNumber
+            );
+
+            updatePagination();
+
+            find(
+                `[data-sales-page-number="${currentPage}"]`
+            )?.focus();
+
+        });
+
+    updatePagination();
+
+}
+
+   function renderTransactionRows(container, report) {
 
         if (!report.transactions.length) {
 

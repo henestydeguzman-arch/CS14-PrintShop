@@ -1374,21 +1374,21 @@
                                     Payment Controller
                                 </strong>
 <p>
-                                    Hosted checkout creation and reuse, callback token and payment validation, transaction history and receipts.
+                                    Hosted checkout creation and reuse, callback token validation, test-mode payment reconciliation, transaction history and receipts.
                                 </p>
 </div>
 <div class="backend-component">
 <strong>
                                     Email Service
                                 </strong>
-<p>The configurable email service sends order and status-change notifications through Nodemailer SMTP for local development or the Brevo HTTPS API for cloud deployment.</p>
+<p>Shared CMYK email templates generate order confirmations, owner alerts, status updates and verified test-mode payment receipts. The configurable email service uses Nodemailer SMTP or the Brevo HTTPS API.</p>
 </div>
 <div class="backend-component">
 <strong>
                                     System Middleware
                                 </strong>
 <p>
-                                    Request logging, Helmet headers, login and registration rate limiting, and error handling.
+                                    Request logging, Helmet headers, login and registration rate limiting, payment reconciliation rate limiting, and error handling.
                                 </p>
 </div>
 <div class="backend-component">
@@ -1602,6 +1602,10 @@
 <tr><td>Release paid and Ready orders</td><td>Yes</td><td>Yes</td><td>No</td></tr>
 <tr><td>Advanced sales reports</td><td>Yes</td><td>No</td><td>No</td></tr>
 <tr><td>View payment receipts</td><td>All completed</td><td>All completed</td><td>Own completed</td></tr>
+<tr><td>Verify existing test-mode payment</td><td>No</td><td>No</td><td>Own order only</td></tr>
+<tr><td>Automatic printing of eligible orders</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>View printing history / request reprint</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>Clear unresolved printing attempts</td><td>Yes</td><td>No</td><td>No</td></tr>
 </tbody>
 </table>
 </div>
@@ -1677,7 +1681,7 @@
                         file type and size validation.
                     </p>
 </article>
-<article class="stack-card"><h3>Xendit</h3><p>Hosted checkout, test-mode payment sessions, and webhook verification.</p></article><article class="stack-card"><h3>goQR API</h3><p>External QR image generation for customer claim codes and order collection.</p></article>
+<article class="stack-card"><h3>Xendit</h3><p>Hosted checkout, test-mode payment sessions, webhook verification and local server-side payment reconciliation.</p></article><article class="stack-card"><h3>goQR API</h3><p>External QR image generation for customer claim codes and order collection.</p></article>
 <article class="stack-card">
 <h3>Nodemailer</h3>
 <p>Node.js email library that supports configured order and production status notifications through SMTP during local development.</p>
@@ -1686,6 +1690,22 @@
 <article class="stack-card"><h3>Helmet &amp; express-rate-limit</h3><p>Security headers and rate limits for login and registration.</p></article>
 <article class="stack-card"><h3>html5-qrcode</h3><p>Browser-based QR scanning and image decoding, with manual claim entry available.</p></article>
 <article class="stack-card"><h3>SQL Descriptive Analytics</h3><p>SUM, COUNT, GROUP BY and Philippine-time date filtering; custom HTML/CSS/JavaScript charts.</p></article>
+
+<article class="stack-card">
+  <h3>QZ Tray</h3>
+  <p>Local WebSocket integration that submits documents to the installed workstation printer driver.</p>
+</article>
+
+<article class="stack-card">
+  <h3>PDF-lib</h3>
+  <p>Validates PDF documents, page counts and paper dimensions before automatic printing.</p>
+</article>
+
+<article class="stack-card">
+  <h3>Epson L3210 Printer Driver</h3>
+  <p>Handles local physical printing using the requested supported paper size, number of copies and print color.</p>
+</article>
+
 <article class="stack-card"><h3>node:test</h3><p>Built-in test runner, strict assertions and mocked external API requests.</p></article>
 </div>
 </section>
@@ -1790,7 +1810,7 @@
 <li>
 <strong>Transaction update</strong>
 
-                            Verified completion updates payment_transactions. Duplicate completed events do not overwrite payment records; expiry is recorded separately.
+                            Verified completion through the webhook or server-side reconciliation updates payment_transactions. Duplicate completion requests do not overwrite payment records; expiry is recorded separately.
 
                         </li>
 <li>
@@ -1903,6 +1923,50 @@
 </article>
 <article class="flow-card"><h3>QR claim verification</h3><ol class="flow-list"><li><strong>Customer retrieves QR</strong>Only the owning customer with a completed payment and Ready order can request the claim image.</li><li><strong>Owner or staff verifies code</strong>Scan using camera or image upload, or enter the code manually in Claim Verification.</li><li><strong>Check eligibility</strong>GET /api/claims/:code returns claim information and eligibility.</li><li><strong>Release order</strong>PUT /api/orders/:id/status validates paid and Ready status and records release.</li><li><strong>Prevent repeat release</strong>Released and cancelled orders cannot be reopened.</li></ol></article>
 <article class="flow-card"><h3>Historical sales analytics</h3><ol class="flow-list"><li><strong>Select period and date</strong>Owner selects Daily, Weekly, Monthly, Yearly or All-Time.</li><li><strong>Authorize request</strong>GET /api/reports/sales checks Owner permissions and validates the query.</li><li><strong>Aggregate payments</strong>SQLite filters completed PHP payments with nonempty payment IDs and valid paid_at dates.</li><li><strong>Group by time</strong>Hourly for daily, daily for weekly/monthly, monthly for yearly/all-time; Philippine time.</li><li><strong>Render report</strong>Custom JavaScript charts and transaction history; demo revenue is not net profit.</li></ol></article>
+
+<article class="flow-card">
+  <h3>Secure payment reconciliation</h3>
+  <ol class="flow-list">
+    <li><strong>Checkout return or manual verification</strong>The owning customer requests <code>POST /api/orders/:id/payment-reconciliation</code> automatically after checkout return or using Verify Payment.</li>
+    <li><strong>Authorize and rate limit</strong>Require an authenticated owning customer and test-mode credentials. Allow five requests per minute per user in the server process.</li>
+    <li><strong>Verify with Xendit</strong>Retrieve the saved session and associated payment. Validate references, identifiers, currency, amount, successful payment status, capture amounts and timestamps.</li>
+    <li><strong>Record verified completion</strong>A conditional SQLite update records completion and capture time. Unverified payments remain unchanged; overlapping webhook requests do not duplicate completion or receipt triggering.</li>
+    <li><strong>Refresh customer records</strong>The dashboard displays the verified payment status without changing production status. Newly completed payments can trigger a CMYK receipt email.</li>
+  </ol>
+</article>
+
+<article class="flow-card">
+  <h3>Automatic document printing</h3>
+  <ol class="flow-list">
+    <li><strong>Select eligible order</strong>Owner or staff opens a paid Processing job order.</li>
+    <li><strong>Validate document</strong>PDF-lib checks the PDF page count and paper dimensions.</li>
+    <li><strong>Confirm configuration</strong>The operator verifies paper size, print color, copies and scaling.</li>
+    <li><strong>Authorize printing</strong>The Express printing controller validates eligibility and reserves an attempt in SQLite.</li>
+    <li><strong>Submit locally</strong>QZ Tray sends the PDF to the Epson L3210 printer driver.</li>
+    <li><strong>Record result</strong>The browser reports the submission outcome to the printing API.</li>
+    <li><strong>Verify physical output</strong>Staff checks the printed document before updating the order to Ready.</li>
+  </ol>
+</article>
+
+<article class="flow-card">
+  <h3>Printing security and recovery</h3>
+  <ol class="flow-list">
+    <li><strong>Persistent history</strong>SQLite records printing attempts and their responsible users.</li>
+    <li><strong>Duplicate prevention</strong>A unique partial index prevents multiple unresolved attempts for the same order.</li>
+    <li><strong>Reprint authorization</strong>Previous submissions require a reprint reason.</li>
+    <li><strong>Owner recovery</strong>Only an owner can clear an unresolved attempt after checking the printer queue and previous output.</li>
+  </ol>
+</article>
+
+<article class="flow-card">
+  <h3>Transaction table pagination</h3>
+  <ol class="flow-list">
+    <li><strong>Retrieve records</strong>The existing REST endpoints return authorized transaction records.</li>
+    <li><strong>Display selected page</strong>JavaScript presents 10, 25 or 50 records per page.</li>
+    <li><strong>Navigate records</strong>Users move between pages without changing sales totals or payment data.</li>
+  </ol>
+</article>
+
 <!-- DEMO LOGIN FLOW -->
 <article class="flow-card">
 <h3>One-click demonstration login</h3>
@@ -1919,15 +1983,27 @@
 </div>
 </section>
 <section id="database">
-<div class="section-heading"><span class="section-number">05 / RELATIONAL DATA</span><h2>Database relationships</h2><p>Four application tables with primary and foreign keys.</p></div>
+<div class="section-heading"><span class="section-number">05 / RELATIONAL DATA</span><h2>Database relationships</h2><p>Five application tables with primary and foreign keys.</p></div>
 <div class="blueprint">
 <div class="backend-grid">
 <div class="layer layer-cyan"><h3>users</h3><p><b>PK:</b> id</p><p>name, email (unique), password_hash, role, created_at</p></div>
 <div class="layer layer-magenta"><h3>job_orders</h3><p><b>PK:</b> id</p><p><b>FK:</b> customer_id, created_by → users.id</p><p>job_code (unique), title, file_name, file_path, paper_size, color_type, pages, copies, binding, unit_price, total_price, status, notes, created_at, updated_at</p></div>
 <div class="layer layer-yellow"><h3>status_logs</h3><p><b>PK:</b> id</p><p><b>FK:</b> job_order_id → job_orders.id; changed_by → users.id</p><p>old_status, new_status, note, created_at</p></div>
+
+<div class="layer layer-cyan">
+  <h3>print_attempts</h3>
+  <p><b>PK:</b> id</p>
+  <p><b>FK:</b> job_order_id references job_orders.id; requested_by references users.id</p>
+  <p>printer_name, paper_size, color_type, pages, copies, status, reprint_reason, error_message, created_at, updated_at, submitted_at</p>
+</div>
+
 <div class="layer"><h3>payment_transactions</h3><p><b>PK:</b> id</p><p><b>FK:</b> job_order_id → job_orders.id (ON DELETE CASCADE)</p><p>reference_id (unique), session_id (unique), payment_id, payment_link_url, amount, currency, status, created_at, updated_at, paid_at</p></div>
 </div>
 <div class="table-wrap" style="margin-top:24px"><table><thead><tr><th>Parent</th><th>Relationship</th><th>Child</th></tr></thead><tbody>
+
+<tr><td>users</td><td>1 to many (requests)</td><td>print_attempts.requested_by</td></tr>
+<tr><td>job_orders</td><td>1 to many (printing history)</td><td>print_attempts.job_order_id</td></tr>
+
 <tr><td>users</td><td>1 to many (owns)</td><td>job_orders.customer_id</td></tr>
 <tr><td>users</td><td>1 to many (creates)</td><td>job_orders.created_by</td></tr>
 <tr><td>users</td><td>1 to many (changes)</td><td>status_logs.changed_by</td></tr>
@@ -1942,31 +2018,45 @@
 <div class="flow-grid">
 <article class="flow-card"><h3>Email notification workflow</h3><ol class="flow-list">
 <li><strong>System event</strong>A new order or relevant production status update triggers the notification logic.</li>
-<li><strong>Email service</strong><code>src/services/emailService.js</code> prepares the configured message and recipient.</li>
+<li><strong>Shared CMYK layout</strong><code>src/services/emailTemplates.js</code> builds branded HTML and plain-text content for customer confirmations, optional owner alerts and production status updates. Unpaid orders are not described as paid.</li>
+<li><strong>Email service</strong><code>src/services/emailService.js</code> submits the generated message to the configured recipient.</li>
 <li><strong>Email provider selection</strong>The EMAIL_PROVIDER setting selects Nodemailer SMTP or the Brevo HTTPS API.</li>
 <li><strong>Local SMTP transport</strong>Nodemailer connects to the configured Brevo SMTP relay during local development.</li>
 <li><strong>Cloud HTTPS transport</strong>The deployed application submits authenticated email requests to the Brevo Transactional Email API over HTTPS.</li>
 <li><strong>Brevo email processing</strong>The external provider accepts outgoing email requests and returns a message ID for verification.</li>
 <li><strong>Recipient inbox</strong>Delivery must be confirmed separately by checking the inbox.</li>
 </ol></article>
+
+<article class="flow-card">
+  <h3>Automatic CMYK payment receipt</h3>
+  <ol class="flow-list">
+    <li><strong>Verify payment event</strong>The server verifies the authenticated Xendit webhook or retrieves and validates the associated payment through test-mode reconciliation.</li>
+    <li><strong>Complete transaction</strong>The payment status is updated to COMPLETED.</li>
+    <li><strong>Generate receipt</strong>emailTemplates.js prepares the payment-only HTML receipt using the shared CMYK layout and stored transaction records.</li>
+    <li><strong>Check email configuration</strong>Receipt emails require EMAIL_ENABLED=true, EMAIL_RECEIPTS_ENABLED=true and test-mode payment credentials.</li>
+    <li><strong>Submit email</strong>The existing email service sends the receipt through its configured transport.</li>
+    <li><strong>Prevent duplicate triggering</strong>Repeated completion notifications and overlapping reconciliation requests do not initiate another receipt email.</li>
+  </ol>
+</article>
+
 <article class="flow-card"><h3>Configuration and verification</h3><ol class="flow-list">
 <li><strong>Enable notifications</strong>Configure <code>EMAIL_ENABLED</code> and the verified sender address.</li>
 <li><strong>SMTP settings</strong>Configure <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code> and <code>SMTP_KEY</code> privately for local development.</li>
 <li><strong>HTTPS API settings</strong>Configure <code>EMAIL_PROVIDER=brevo-api</code> and a secure <code>BREVO_API_KEY</code> with transactional email permissions for cloud deployment.</li>
-<li><strong>Test delivery</strong>Run <code>npm run test:email</code> using the configured test recipient.</li>
+<li><strong>Test templates and delivery separately</strong>Run <code>npm run test:email</code> for five automated template tests, not actual email delivery. Use a controlled local test order and inbox to verify real delivery separately.</li>
 <li><strong>Verification status</strong>Local SMTP sending, local HTTPS API submission, and live Render HTTPS API submission have been successfully tested. The live integration returned successful Brevo message IDs on December 8, 2026. Actual inbox delivery requires separate confirmation.</li>
 </ol></article></div></section><section id="verification">
-<div class="section-heading"><span class="section-number">07 / VERIFICATION</span><h2>Testing and database integrity</h2><p>Latest automated test results recorded on December 10, 2026.</p></div>
+<div class="section-heading"><span class="section-number">07 / VERIFICATION</span><h2>Testing and database integrity</h2><p>Latest local automated test results recorded on December 14, 2026.</p></div>
 <div class="stack-grid">
 <article class="stack-card">
-    <h3>122 / 122 passed</h3>
+    <h3>168 / 168 passed</h3>
     <p>
         Automated tests covering pricing, API behavior, QR,
         payment mocks, webhook processing, sales reports,
         demo authentication, document upload and download,
         file integrity, dashboard statistics, Philippine
         midnight boundaries, order history, and role-based
-        access control. Zero failures, skipped or cancelled tests.
+        access control, printing security, payment reconciliation, and unified CMYK email templates. Zero failures, skipped or cancelled tests. Latest run: 3,045.7372 ms.
     </p>
 </article>
 <article class="stack-card">
@@ -2005,7 +2095,7 @@
 </div>
 <p class="diagram-caption">All 10 tests passed using a temporary SQLite database. These tests verify authentication and configuration checks, not isolation of customer data in a public deployment.</p>
 </div>
-<p class="diagram-caption">Run npm test to reproduce all 122 automated tests,
+<p class="diagram-caption">Run npm test to reproduce all 168 automated tests, including the printing security, receipt email, payment reconciliation and unified CMYK email notification suites,
 npm run test:demo for the 10 demonstration authentication tests,
 npm run test:document for the 12 document upload and download tests,
 or npm run test:job-management for the 10 job management regression tests. Evidence: docs/test-results.txt and docs/screenshots/test-results.png. Separate manual checks covered the deployed application,
@@ -2014,6 +2104,44 @@ and Brevo HTTPS API submission.
 Actual inbox delivery and durable hosted storage
 are not established by the automated test suite.</p>
 </section>
+
+<section id="professor-revisions">
+  <div class="section-heading">
+    <span class="section-number">LOCAL REVISION</span>
+    <h2>Professor-requested enhancements</h2>
+    <p>Implemented on the feature/professor-revisions development branch. Public deployment verification remains pending.</p>
+  </div>
+
+  <div class="stack-grid">
+    <article class="stack-card">
+      <h3>16 / 16 printing test results passed</h3>
+      <p>Fifteen individual API security cases and their parent test passed.</p>
+    </article>
+
+    <article class="stack-card">
+      <h3>Local printing requirements</h3>
+      <p>Automatic printing requires QZ Tray, a supported workstation printer driver, and a valid unlocked PDF. Printer submission is not proof of physical completion.</p>
+    </article>
+
+    <article class="stack-card">
+      <h3>CMYK receipt email - 8 / 8 tests passed</h3>
+      <p>Receipt delivery depends on provider configuration and availability. Persistent email retry processing is not currently implemented.</p>
+    </article>
+    <article class="stack-card">
+      <h3>Payment reconciliation - 17 / 17 passed</h3>
+      <p>Verifies ownership, identifiers, amount, currency, capture data, duplicate completion protection and HTTP rate limiting using isolated test records and mocked provider requests.</p>
+    </article>
+    <article class="stack-card">
+      <h3>Unified CMYK emails - 5 / 5 passed</h3>
+      <p>Shared layout covers customer confirmation, optional owner alerts, all production statuses and payment-only receipts, including HTML escaping.</p>
+    </article>
+    <article class="stack-card">
+      <h3>Local functional verification</h3>
+      <p>Checkout-return payment verification and updated email testing were reported successful by the team. Individual inbox delivery and final physical printer output are not independently established by automated tests. The existing Render deployment remains unchanged.</p>
+    </article>
+  </div>
+</section>
+
 <!-- DEMO LOGIN VERIFICATION -->
 <!-- Deployment status below describes the existing live application; demo login is locally verified only. -->
 <!-- DEPLOYMENT -->
@@ -2158,7 +2286,9 @@ are required for commercial production use.
                     </li>
 <li>The default session store and rate limits are memory-based. Dedicated CSRF protection and Content Security Policy are not enabled in the current implementation.</li>
 <li>Automatic demo seeding can recreate fictional records on an empty database, but does not recover lost data. Durable storage and backups are needed for production.</li>
-<li>Full payment reconciliation, refund management and concurrent payment recovery are outside the verified scope.</li>
+<li>The local reconciliation fallback verifies existing test-mode payments only. Refund management, full settlement reconciliation and untested concurrent recovery scenarios remain outside the verified scope.</li>
+<li>Automatic printing requires a valid unlocked PDF, installed QZ Tray and a supported workstation printer. Unsigned requests may require approval; a submitted attempt is not proof of physical output. Manual printing outside TINTALA is not prevented.</li>
+<li>The revised printing, pagination, payment reconciliation and shared CMYK email features are local branch changes and have not been verified on the public deployment.</li>
 <li>Automated tests do not constitute a full security audit or guarantee external service availability.</li>
 <li>One-click demo login is disabled by default in the environment template and requires explicit activation. It grants the normal permissions of the selected account; it does not isolate data or create a separate sandbox. Keep public demo access disabled on any deployment containing real customer records or confidential uploads. Use an isolated, fictional-data environment with controlled access for privileged demonstrations.</li>
 </ul>

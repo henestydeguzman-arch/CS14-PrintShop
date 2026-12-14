@@ -132,6 +132,148 @@ function getValidPaymentUrl(value) {
   return url.toString();
 }
 
+// ==========================================
+// PAYMENT RECONCILIATION
+// ==========================================
+
+const activePaymentChecks = new Set();
+
+let checkoutReturnVerificationStarted = false;
+
+async function verifyCustomerPayment(
+  orderId,
+  button = null,
+  automatic = false
+) {
+
+  orderId = Number(orderId);
+
+  if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+    return;
+  }
+
+  if (activePaymentChecks.has(orderId)) {
+    return;
+  }
+
+  activePaymentChecks.add(orderId);
+
+  const originalText = button?.textContent;
+
+  const notice = document.getElementById(
+    'paymentVerificationNotice'
+  );
+
+  function showMessage(message) {
+
+    if (automatic && notice) {
+      notice.textContent = message;
+    } else {
+      alert(message);
+    }
+
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Verifying payment...';
+  }
+
+  try {
+
+    const result = await api(
+      `/api/orders/${orderId}/payment-reconciliation`,
+      {
+        method: 'POST'
+      }
+    );
+
+    if (
+      result.verified === true &&
+      result.status === 'COMPLETED'
+    ) {
+
+      showMessage(
+        'Payment successfully verified with Xendit.'
+      );
+
+      // Remove checkout return parameters to avoid
+      // repeated automatic verification after refresh.
+      const url = new URL(window.location.href);
+
+      if (url.searchParams.get('job') === String(orderId)) {
+        url.searchParams.delete('payment');
+        url.searchParams.delete('job');
+
+        window.history.replaceState(
+          null,
+          '',
+          url.toString()
+        );
+      }
+
+      window.location.reload();
+
+      return;
+
+    }
+
+    showMessage(
+      result.message ||
+      'Payment is still awaiting confirmation.'
+    );
+
+  } catch (error) {
+
+    showMessage(
+      error.message ||
+      'Unable to verify payment. Please try again.'
+    );
+
+  } finally {
+
+    activePaymentChecks.delete(orderId);
+
+    if (button) {
+      button.disabled = false;
+      button.textContent =
+        originalText || 'Verify Payment';
+    }
+
+  }
+
+}
+
+function verifyReturnedPayment() {
+
+  if (checkoutReturnVerificationStarted) {
+    return;
+  }
+
+  const params = new URLSearchParams(
+    window.location.search
+  );
+
+  if (params.get('payment') !== 'return') {
+    return;
+  }
+
+  const orderId = Number(params.get('job'));
+
+  if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+    return;
+  }
+
+  checkoutReturnVerificationStarted = true;
+
+  void verifyCustomerPayment(
+    orderId,
+    null,
+    true
+  );
+
+}
+
 // Display the message returned by Xendit.
 function getPaymentReturnMessage() {
   const params = new URLSearchParams(location.search);
@@ -140,13 +282,21 @@ function getPaymentReturnMessage() {
 
   if (payment === 'return') {
     return `
-      <div class="notice">
-        <b>Returned from checkout.</b>
-        Your payment status is being checked. The order will only be
-        marked as paid after TINTALA receives and verifies confirmation
-        from Xendit.
-        ${jobId ? `<br>Job order ID: ${esc(jobId)}` : ''}
-      </div>
+  <div class="notice">
+    <b>Returned from checkout.</b>
+
+    <div id="paymentVerificationNotice"
+         role="status"
+         aria-live="polite">
+      Verifying your payment securely with Xendit.
+      Please do not submit another payment while
+      verification is in progress.
+    </div>
+
+    ${jobId
+      ? `<br>Job order ID: ${esc(jobId)}`
+      : ''}
+  </div>
     `;
   }
 
@@ -405,6 +555,233 @@ function queueDateKey(timestamp) {
     parts.find(item => item.type === type)?.value || '';
 
   return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+
+// ==========================================
+// SHARED TABLE PAGINATION
+// ==========================================
+
+const tablePaginationState = new Map();
+
+function setupSharedPagination() {
+
+  document.querySelectorAll(
+    'tbody[data-simple-pagination]'
+  ).forEach(tbody => {
+
+    const tableKey = tbody.dataset.simplePagination;
+    const tableWrap = tbody.closest('.table-wrap');
+
+    if (!tableWrap) return;
+
+    // Prevent duplicate pagination controls.
+    if (
+      tableWrap.nextElementSibling?.classList.contains(
+        'shared-table-pagination'
+      )
+    ) {
+      return;
+    }
+
+    // Preserve existing empty-state rows.
+    const rows = Array.from(tbody.rows).filter(
+      row => row.cells.length > 1
+    );
+
+    if (!tablePaginationState.has(tableKey)) {
+
+      tablePaginationState.set(tableKey, {
+        page: 1,
+        pageSize: 10
+      });
+
+    }
+
+    const state = tablePaginationState.get(tableKey);
+
+    const pagination = document.createElement('div');
+
+    pagination.className =
+      'job-queue-pagination shared-table-pagination';
+
+    pagination.innerHTML = `
+      <label>
+        Rows per page
+
+        <select data-page-size>
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+
+      <small class="shared-record-count"
+             data-page-count
+             aria-live="polite">
+      </small>
+
+      <div class="job-queue-page-controls">
+
+        <button type="button"
+                class="btn secondary"
+                data-page-previous>
+          Previous
+        </button>
+
+        <div class="shared-page-numbers"
+             data-page-numbers>
+        </div>
+
+        <button type="button"
+                class="btn secondary"
+                data-page-next>
+          Next
+        </button>
+
+      </div>
+    `;
+
+    tableWrap.after(pagination);
+
+    const find = selector =>
+      pagination.querySelector(selector);
+
+    find('[data-page-size]').value =
+      String(state.pageSize);
+
+    function applyPagination() {
+
+      const totalPages = Math.max(
+        1,
+        Math.ceil(rows.length / state.pageSize)
+      );
+
+      state.page = Math.min(
+        Math.max(state.page, 1),
+        totalPages
+      );
+
+      const start =
+        (state.page - 1) * state.pageSize;
+
+      const end = Math.min(
+        start + state.pageSize,
+        rows.length
+      );
+
+      rows.forEach((row, index) => {
+
+        row.style.display =
+          index >= start && index < end
+            ? ''
+            : 'none';
+
+      });
+
+      find('[data-page-count]').textContent =
+        rows.length === 0
+          ? 'Showing 0 records'
+          : `Showing ${start + 1}-${end} of ${rows.length} records`;
+
+      find('[data-page-previous]').disabled =
+        state.page <= 1;
+
+      find('[data-page-next]').disabled =
+        state.page >= totalPages;
+
+      const pageNumbers = new Set([
+        1,
+        state.page - 1,
+        state.page,
+        state.page + 1,
+        totalPages
+      ]);
+
+      const visiblePages = [...pageNumbers]
+        .filter(page => page >= 1 && page <= totalPages)
+        .sort((a, b) => a - b);
+
+      const buttons = [];
+
+      visiblePages.forEach((page, index) => {
+
+        if (
+          index > 0 &&
+          page - visiblePages[index - 1] > 1
+        ) {
+          buttons.push(`
+            <span class="shared-page-ellipsis">
+              ...
+            </span>
+          `);
+        }
+
+        buttons.push(`
+          <button
+            type="button"
+            class="shared-page-button ${
+              page === state.page ? 'active' : ''
+            }"
+            data-page-number="${page}"
+            aria-label="Page ${page}"
+            ${page === state.page
+              ? 'aria-current="page"'
+              : ''}
+          >
+            ${page}
+          </button>
+        `);
+
+      });
+
+      find('[data-page-numbers]').innerHTML =
+        buttons.join('');
+    }
+
+    find('[data-page-size]')
+      .addEventListener('change', event => {
+
+        state.pageSize = Number(event.target.value);
+        state.page = 1;
+
+        applyPagination();
+      });
+
+    find('[data-page-previous]')
+      .addEventListener('click', () => {
+
+        state.page--;
+        applyPagination();
+      });
+
+    find('[data-page-next]')
+      .addEventListener('click', () => {
+
+        state.page++;
+        applyPagination();
+      });
+
+    find('[data-page-numbers]')
+      .addEventListener('click', event => {
+
+        const button = event.target.closest(
+          '[data-page-number]'
+        );
+
+        if (!button) return;
+
+        state.page = Number(
+          button.dataset.pageNumber
+        );
+
+        applyPagination();
+      });
+
+    applyPagination();
+
+  });
+
 }
 
 function setupJobQueue(orders) {
@@ -1070,6 +1447,184 @@ async function showJobOrderDetails(orderId) {
         </a>
       ` : ''}
 
+      ${['owner', 'staff'].includes(currentUser.role) ? `
+  <section class="print-config-panel">
+
+    <div class="print-config-heading">
+      <span class="print-config-kicker">
+        PRINTING REQUIREMENTS
+      </span>
+      <h3>Print Configuration</h3>
+      <p>
+        Follow the customer's requested printing settings
+        before processing this order.
+      </p>
+    </div>
+
+    <div class="print-config-grid">
+
+      <div class="print-config-item">
+        <span>Paper Size</span>
+        <strong>${esc(order.paper_size || 'Not specified')}</strong>
+      </div>
+
+      <div class="print-config-item">
+        <span>Paper Dimensions</span>
+        <strong>${esc(({
+          A4: '210 × 297 mm',
+          A3: '297 × 420 mm',
+          Letter: '8.5 × 11 inches',
+          Legal: '8.5 × 14 inches'
+        })[order.paper_size] || 'Verify paper size')}</strong>
+      </div>
+
+      <div class="print-config-item">
+        <span>Print Color</span>
+        <strong>
+          ${order.color_type === 'colored'
+            ? 'Full Color'
+            : 'Black and White'}
+        </strong>
+      </div>
+
+      <div class="print-config-item">
+        <span>Number of Pages</span>
+        <strong>${esc(String(order.pages ?? '—'))}</strong>
+      </div>
+
+      <div class="print-config-item">
+        <span>Number of Copies</span>
+        <strong>${esc(String(order.copies ?? '—'))}</strong>
+      </div>
+
+      <div class="print-config-item">
+        <span>Binding</span>
+        <strong>${esc(String(order.binding ?? 'Not specified'))}</strong>
+      </div>
+
+    </div>
+
+    <div class="automatic-print-actions">
+
+  <h3>Automatic Printing</h3>
+
+  <p class="muted">
+    Printer: EPSON L3210 Series
+  </p>
+
+  <p class="muted">
+    Printing settings are automatically retrieved
+    from the customer's job order.
+  </p>
+
+  ${!order.file_path ? `
+    <p class="print-config-note">
+      No uploaded document available.
+    </p>
+  ` : getPaymentStatus(order) !== 'PAID' ? `
+    <p class="print-config-note">
+      Payment must be completed before printing.
+    </p>
+  ` : order.status !== 'Processing' ? `
+    <p class="print-config-note">
+      The order must be in Processing status
+      before printing.
+    </p>
+  ` : !['A4', 'Letter', 'Legal'].includes(order.paper_size) ? `
+    <p class="print-config-note">
+      Selected paper size is not supported
+      by Epson L3210.
+    </p>
+  ` : `
+    <button
+      type="button"
+      class="btn primary"
+      data-print-document="${Number(order.id)}"
+    >
+      Print Document
+    </button>
+  `}
+
+</div>
+
+${['owner', 'staff'].includes(currentUser?.role) ? `
+  <div class="print-history-actions">
+    <button
+      type="button"
+      class="btn secondary"
+      data-print-history="${Number(order.id)}"
+    >
+      View Printing History
+    </button>
+  </div>
+` : ''}
+
+
+<details class="print-driver-guide">
+
+  <summary>Printer Setup & Driver</summary>
+
+  <div class="printer-setup-info">
+
+    <strong>EPSON L3210 Series</strong>
+
+    <p>
+      Recommended printer for TINTALA automatic printing.
+    </p>
+
+    <div class="printer-setup-requirements">
+      <span>Official Epson L3210 Driver</span>
+      <span>QZ Tray Local Printing Service</span>
+      <span>USB Printer Connection</span>
+    </div>
+
+    <a href="https://www.epson.com.ph/Support"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="btn secondary">
+      Epson Driver Support
+    </a>
+
+  </div>
+
+</details>
+
+
+    <details class="print-driver-guide">
+
+      <summary>Document Printing Checklist</summary>
+
+      <ol class="print-checklist">
+        <li>Download and open the customer's document.</li>
+        <li>Verify the document's page size and orientation.</li>
+        <li>Select the correct printer and installed driver.</li>
+        <li>Match the requested paper size and print color.</li>
+        <li>Set the correct number of copies.</li>
+        <li>Use Actual Size (100%) when appropriate.</li>
+        <li>Review the print preview for cropped content.</li>
+        <li>Confirm all settings before printing.</li>
+      </ol>
+
+      <p class="print-config-note">
+        PDF is recommended to preserve document layout.
+        Convert editable documents to PDF only after
+        verifying their original formatting.
+      </p>
+
+    </details>
+
+
+    <p class="print-config-note">
+  TINTALA automatically applies the customer's paper
+  size, print color, and number of copies through
+  QZ Tray and the Epson L3210 printer driver.
+  Verify the physical output before marking the
+  order as Ready for Pickup.
+</p>
+
+  </section>
+` : ''}
+
       <div class="job-timeline-section">
 
         <h3>Order activity</h3>
@@ -1410,8 +1965,10 @@ ${!isCustomer ? `
             </tr>
           </thead>
 
-          <tbody>
-            ${orders.map(o => {
+          <tbody ${isCustomer
+  ? 'data-simple-pagination="customer-orders"'
+  : ''}>
+  ${orders.map(o => {
               const paymentStatus = getPaymentStatus(o);
 
               const canPay =
@@ -1462,24 +2019,42 @@ ${!isCustomer ? `
                   </td>
 
                   ${isCustomer ? `
-                    <td>
-                      <span class="status payment-${esc(paymentStatus.toLowerCase())}">
-                        ${esc(getPaymentStatusLabel(paymentStatus))}
-                      </span>
+  <td>
+    <span class="status payment-${esc(paymentStatus.toLowerCase())}">
+      ${esc(getPaymentStatusLabel(paymentStatus))}
+    </span>
 
-                      ${canPay ? `
-                        <div style="margin-top:8px">
-                          <button
-                            class="btn"
-                            type="button"
-                            data-payment="${o.id}"
-                          >
-                            Pay Now
-                          </button>
-                        </div>
-                      ` : ''}
-                    </td>
-                  ` : ''}
+    ${canPay ? `
+      <div style="margin-top:8px">
+        <button
+          class="btn"
+          type="button"
+          data-payment="${o.id}"
+        >
+          Pay Now
+        </button>
+      </div>
+    ` : ''}
+
+    ${paymentStatus === 'AWAITING_PAYMENT' ? `
+      <div style="margin-top:8px">
+        <button
+          class="btn secondary"
+          type="button"
+          data-verify-payment="${Number(o.id)}"
+        >
+          Verify Payment
+        </button>
+
+        <small class="muted"
+               style="display:block;margin-top:4px">
+          Already paid? Verify your transaction.
+        </small>
+      </div>
+    ` : ''}
+
+  </td>
+` : ''}
 
 ${!isCustomer ? `
   <td>
@@ -1636,8 +2211,8 @@ ${!isCustomer ? `
             </tr>
           </thead>
 
-          <tbody>
-            ${paidOrders.map(order => `
+          <tbody data-simple-pagination="paid-orders">
+  ${paidOrders.map(order => `
               <tr>
                 <td>
                   <b>${esc(order.job_code)}</b>
@@ -1772,8 +2347,8 @@ ${!isCustomer ? `
               </tr>
             </thead>
 
-            <tbody>
-              ${payments.map(payment => {
+           <tbody data-simple-pagination="payment-history">
+  ${payments.map(payment => {
                 const status = String(
                   payment.status || ''
                 ).toUpperCase();
@@ -1866,6 +2441,28 @@ ${!isCustomer ? `
     showForm
   );
 
+  // Manual and automatic payment verification.
+if (isCustomer) {
+
+  document.querySelectorAll(
+    '[data-verify-payment]'
+  ).forEach(button => {
+
+    button.addEventListener('click', async () => {
+
+      await verifyCustomerPayment(
+        button.dataset.verifyPayment,
+        button
+      );
+
+    });
+
+  });
+
+  verifyReturnedPayment();
+
+}
+
   // Start Xendit checkout.
   document.querySelectorAll('[data-payment]').forEach(button => {
     button.addEventListener('click', async () => {
@@ -1903,6 +2500,9 @@ ${!isCustomer ? `
   // SHARED QR CLAIM CODE HANDLER
   // Available to customers and authorized owners
   // ==========================================
+
+  // Initialize pagination for shared dashboard tables.
+setupSharedPagination();
 
     // Initialize job order filters for management roles.
   if (!isCustomer) {
@@ -3746,3 +4346,564 @@ async function showForm() {
 
 
 init();
+
+
+// ==========================================
+// TINTALA AUTOMATIC DOCUMENT PRINTING
+// ==========================================
+
+let printJobRunning = false;
+
+document.addEventListener('click', async event => {
+
+  const button = event.target.closest(
+    '[data-print-document]'
+  );
+
+  if (!button || printJobRunning) return;
+
+  if (!['owner', 'staff'].includes(currentUser?.role)) {
+    return;
+  }
+
+  const orderId = Number(button.dataset.printDocument);
+
+  const endpoint =
+    `/api/orders/${orderId}/print-attempts`;
+
+  let attempt = null;
+  let submissionStarted = false;
+  let submissionAccepted = false;
+  let previouslySubmitted = false;
+
+  printJobRunning = true;
+
+  const originalText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = 'Checking printing history...';
+
+  async function savePrintResult(status, errorMessage = '') {
+
+    if (!attempt) return;
+
+    return await api(`${endpoint}/${attempt.id}`, {
+      method: 'PUT',
+
+      body: JSON.stringify({
+        status,
+        error_message: errorMessage
+      })
+    });
+
+  }
+
+  try {
+
+    // Retrieve the latest order information.
+    const result = await api(`/api/orders/${orderId}`);
+
+    const order = result.data;
+
+    if (!order || getPaymentStatus(order) !== 'PAID') {
+      throw new Error('Payment has not been verified.');
+    }
+
+    if (order.status !== 'Processing') {
+      throw new Error(
+        'Only processing orders can be printed.'
+      );
+    }
+
+    // Retrieve persistent printing history.
+    const historyResult = await api(endpoint);
+
+    const history = historyResult.data;
+
+    if (!Array.isArray(history)) {
+      throw new Error(
+        'Unable to verify printing history.'
+      );
+    }
+
+    const unresolved = history.find(item =>
+      ['RESERVED', 'UNKNOWN'].includes(item.status)
+    );
+
+    if (unresolved) {
+
+      throw new Error(
+        `Unresolved printing attempt #${unresolved.id}. ` +
+        'Check the printer queue and contact the Owner.'
+      );
+
+    }
+
+    previouslySubmitted = history.some(item =>
+      ['SUBMITTED', 'CLEARED'].includes(item.status)
+    );
+
+    let reprintReason = '';
+
+    // Require explicit confirmation before reprinting.
+    if (previouslySubmitted) {
+
+      const reason = window.prompt(
+        'This order has a previous printing attempt.\n\n' +
+        'Check the previous output and printer queue ' +
+        'before proceeding.\n\n' +
+        'Enter the reason for reprinting:'
+      );
+
+      if (reason === null) return;
+
+      reprintReason = reason.trim();
+
+      if (!reprintReason) {
+        alert('A reprint reason is required.');
+        return;
+      }
+
+      if (reprintReason.length > 500) {
+        alert(
+          'The reprint reason must not exceed 500 characters.'
+        );
+        return;
+      }
+
+    }
+
+    button.textContent = 'Preparing document...';
+
+    // Existing PDF validation and confirmation modal.
+    const printed = await TintalaPrint.printOrder(
+      order,
+
+      async () => {
+
+        button.textContent = 'Authorizing print job...';
+
+        // Reserve the attempt after user confirmation.
+        const reservation = await api(endpoint, {
+          method: 'POST',
+
+          body: JSON.stringify({
+            reprint_reason: reprintReason
+          })
+        });
+
+        attempt = reservation.data;
+
+        if (!attempt?.id) {
+          throw new Error(
+            'Printing authorization was not received.'
+          );
+        }
+
+        // Ensure the authorized settings match the
+        // document configuration reviewed by the user.
+        if (
+          attempt.paper_size !== order.paper_size ||
+          attempt.color_type !== order.color_type ||
+          Number(attempt.pages) !== Number(order.pages) ||
+          Number(attempt.copies) !== Number(order.copies) ||
+          attempt.printer_name !== 'EPSON L3210 Series'
+        ) {
+          throw new Error(
+            'Print configuration has changed. ' +
+            'Please reopen the job order.'
+          );
+        }
+
+        button.textContent = 'Sending to printer...';
+
+        submissionStarted = true;
+
+        return true;
+
+      }
+    );
+
+    if (!printed) {
+
+      // Cancelled before printer submission.
+      return;
+
+    }
+
+    submissionAccepted = true;
+
+    // Store the submission result persistently.
+    await savePrintResult('SUBMITTED');
+
+    previouslySubmitted = true;
+
+    button.textContent = 'Reprint Document';
+
+    alert(
+      'Document submitted to the printer.\n\n' +
+      'Printing history has been saved.\n\n' +
+      'Verify the physical output before marking ' +
+      'the order as Ready.'
+    );
+
+  } catch (error) {
+
+    console.error('Printing error:', error);
+
+    if (submissionAccepted) {
+
+      // Printing may have succeeded even if the
+      // server could not save the submission result.
+      try {
+
+        await savePrintResult('SUBMITTED');
+
+        previouslySubmitted = true;
+
+        alert(
+          'Document submitted to the printer. ' +
+          'Printing history has been saved.'
+        );
+
+      } catch (recordError) {
+
+        console.error(
+          'Unable to record print submission:',
+          recordError
+        );
+
+        alert(
+          'The document was submitted, but the ' +
+          'printing history could not be confirmed.\n\n' +
+          'Do not reprint. Contact the Owner.'
+        );
+
+      }
+
+    } else {
+
+      if (attempt?.id) {
+
+        try {
+
+          await savePrintResult(
+            submissionStarted
+              ? 'UNKNOWN'
+              : 'CANCELLED',
+
+            error.message
+          );
+
+        } catch (recordError) {
+
+          console.error(
+            'Unable to record printing result:',
+            recordError
+          );
+
+        }
+
+      }
+
+      alert(
+        error.message +
+        '\n\nCheck the printer queue and printing ' +
+        'history before retrying.'
+      );
+
+    }
+
+  } finally {
+
+    printJobRunning = false;
+
+    button.disabled = false;
+
+    button.textContent = previouslySubmitted
+      ? 'Reprint Document'
+      : originalText;
+
+  }
+
+});
+
+
+// ==========================================
+// TINTALA - PRINTING HISTORY
+// ==========================================
+
+async function openPrintHistory(orderId) {
+
+  const endpoint =
+    `/api/orders/${orderId}/print-attempts`;
+
+  const dialog = document.createElement('dialog');
+
+  dialog.className = 'print-confirm-dialog';
+
+  dialog.innerHTML = `
+    <div class="print-modal-stripe"></div>
+
+    <div class="print-modal-content">
+
+      <div class="print-modal-heading">
+        <h2>Printing History</h2>
+        <p>Review previous printing attempts.</p>
+      </div>
+
+      <div data-history-content>
+        Loading printing history...
+      </div>
+
+      <div class="print-modal-actions">
+        <button type="button"
+                class="btn secondary"
+                data-history-close>
+          Close
+        </button>
+      </div>
+
+    </div>
+  `;
+
+  const content = dialog.querySelector(
+    '[data-history-content]'
+  );
+
+  dialog.querySelector('[data-history-close]')
+    .addEventListener('click', () => dialog.close());
+
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+  }, { once: true });
+
+  async function loadHistory() {
+
+    const result = await api(endpoint);
+
+    const attempts = result.data;
+
+    if (!Array.isArray(attempts)) {
+      throw new Error('Invalid printing history.');
+    }
+
+    if (!attempts.length) {
+
+      content.innerHTML = `
+        <div class="print-history-empty">
+          <strong>No printing history yet.</strong>
+          <p>New printing attempts will appear here.</p>
+        </div>
+      `;
+
+      return;
+    }
+
+    content.innerHTML = attempts.map(item => `
+
+      <article class="print-history-card">
+
+        <div class="print-history-header">
+
+          <strong>Attempt #${Number(item.id)}</strong>
+
+          <span class="print-history-status"
+                data-status="${esc(item.status)}">
+            ${esc(item.status)}
+          </span>
+
+        </div>
+
+        <div class="print-history-details">
+
+          <div>
+            <span>Printer</span>
+            <strong>${esc(item.printer_name)}</strong>
+          </div>
+
+          <div>
+            <span>Requested by</span>
+            <strong>${esc(item.requested_by_name)}</strong>
+          </div>
+
+          <div>
+            <span>Paper size</span>
+            <strong>${esc(item.paper_size)}</strong>
+          </div>
+
+          <div>
+            <span>Print color</span>
+            <strong>
+              ${item.color_type === 'colored'
+                ? 'Full Color'
+                : 'Black & White'}
+            </strong>
+          </div>
+
+          <div>
+            <span>Pages / Copies</span>
+            <strong>
+              ${Number(item.pages)} /
+              ${Number(item.copies)}
+            </strong>
+          </div>
+
+          <div>
+            <span>Created</span>
+            <strong>
+              ${esc(formatDate(item.created_at))}
+            </strong>
+          </div>
+
+          <div>
+            <span>Submitted at</span>
+            <strong>
+              ${item.submitted_at
+                ? esc(formatDate(item.submitted_at))
+                : '-'}
+            </strong>
+          </div>
+
+        </div>
+
+        ${item.reprint_reason ? `
+          <p class="print-history-note">
+            <strong>Reprint reason:</strong>
+            ${esc(item.reprint_reason)}
+          </p>
+        ` : ''}
+
+        ${item.error_message ? `
+          <p class="print-history-note">
+            <strong>Remarks:</strong>
+            ${esc(item.error_message)}
+          </p>
+        ` : ''}
+
+        ${
+          currentUser?.role === 'owner' &&
+          ['RESERVED', 'UNKNOWN'].includes(item.status)
+
+          ? `
+            <button
+              type="button"
+              class="btn secondary"
+              data-clear-print-attempt="${Number(item.id)}"
+            >
+              Clear Unresolved Attempt
+            </button>
+          ` : ''
+        }
+
+      </article>
+
+    `).join('');
+
+  }
+
+  content.addEventListener('click', async event => {
+
+    const button = event.target.closest(
+      '[data-clear-print-attempt]'
+    );
+
+    if (!button || printJobRunning) return;
+
+    if (currentUser?.role !== 'owner') return;
+
+    const attemptId = Number(
+      button.dataset.clearPrintAttempt
+    );
+
+    const checked = window.confirm(
+      'Before clearing this attempt, confirm that:\n\n' +
+      '- The original printing operation has stopped.\n' +
+      '- You have inspected the printer queue.\n' +
+      '- You have checked the physical output.\n\n' +
+      'Have you completed these checks?'
+    );
+
+    if (!checked) return;
+
+    const reason = window.prompt(
+      'Enter the reason for clearing this attempt:'
+    );
+
+    if (reason === null) return;
+
+    if (!reason.trim() || reason.trim().length > 500) {
+      alert('Enter a valid reason (1-500 characters).');
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+
+      await api(
+        `${endpoint}/${attemptId}/clear`,
+        {
+          method: 'POST',
+
+          body: JSON.stringify({
+            reason: reason.trim(),
+            queue_checked: true
+          })
+        }
+      );
+
+      await loadHistory();
+
+    } catch (error) {
+
+      alert(error.message);
+
+    } finally {
+
+      button.disabled = false;
+
+    }
+
+  });
+
+  document.body.appendChild(dialog);
+
+  dialog.showModal();
+
+  try {
+
+    await loadHistory();
+
+  } catch (error) {
+
+    content.textContent = error.message;
+
+  }
+
+}
+
+document.addEventListener('click', event => {
+
+  const button = event.target.closest(
+    '[data-print-history]'
+  );
+
+  if (!button) return;
+
+  if (!['owner', 'staff'].includes(currentUser?.role)) {
+    return;
+  }
+
+  const orderId = Number(button.dataset.printHistory);
+
+  if (!Number.isSafeInteger(orderId) || orderId < 1) {
+    return;
+  }
+
+  openPrintHistory(orderId).catch(error => {
+    console.error('Printing history error:', error);
+    alert(error.message);
+  });
+
+});

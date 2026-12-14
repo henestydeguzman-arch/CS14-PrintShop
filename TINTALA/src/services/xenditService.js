@@ -99,3 +99,53 @@ export async function getHostedSession(sessionId) {
   return result;
 
 }
+
+// Retrieve the actual payment associated with a session.
+export async function getVerifiedPayment(paymentId) {
+  const secretKey = process.env.XENDIT_SECRET_KEY;
+
+  if (!secretKey) {
+    throw new Error('XENDIT_SECRET_KEY is not configured.');
+  }
+
+  if (
+    typeof paymentId !== 'string' ||
+    !/^py-[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$/.test(paymentId)
+  ) {
+    throw new Error('Invalid payment ID.');
+  }
+
+  const credentials = Buffer
+    .from(`${secretKey}:`)
+    .toString('base64');
+
+  const response = await fetch(
+    `${XENDIT_API_URL}/v3/payments/${encodeURIComponent(paymentId)}`,
+    {
+      method: 'GET',
+
+      headers: {
+        Authorization: `Basic ${credentials}`,
+        Accept: 'application/json',
+        'api-version': '2024-11-11'
+      },
+
+      signal: AbortSignal.timeout(10000)
+    }
+  );
+
+  const result = await response.json()
+    .catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      `Unable to verify payment. HTTP ${response.status}.`
+    );
+  }
+
+  if (result.payment_id !== paymentId) {
+    throw new Error('Payment ID does not match.');
+  }
+
+  return result;
+}
