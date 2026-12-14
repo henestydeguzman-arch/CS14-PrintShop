@@ -577,7 +577,9 @@
 }
 
 #jobQueuePanel td {
-    vertical-align: middle;
+    vertical-align: top;
+    padding-top: 16px;
+    padding-bottom: 16px;
 }
 
 #jobQueuePanel .table-wrap {
