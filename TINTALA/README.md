@@ -208,6 +208,21 @@ An order must have a verified completed payment and be ready for pickup before i
 
 Printer submission does not independently confirm successful physical output.
 
+#### Owner Order Notifications
+
+- Dedicated notification bell for the Owner Dashboard.
+- Automatic detection of newly submitted printing jobs every 30 seconds while the dashboard is visible.
+- Unread notification counter and pop-up alerts.
+- Direct access to job order details through View Order.
+- Mark all as read functionality.
+- Optional notification sound.
+- Duplicate notification prevention.
+- Browser-based persistence of notification read status.
+- Consistent CMYK notification design.
+
+The notification feature uses the existing order API without
+requiring additional database tables or backend endpoints.
+
 ### 3.3 Digital Payment Processing
 
 TINTALA integrates Xendit Payment Sessions for hosted checkout.
