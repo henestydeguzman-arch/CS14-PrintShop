@@ -383,9 +383,18 @@ async function init() {
       <button class="logout-btn" id="logout">Log out</button>
     `;
 
-    document.querySelector('#logout').onclick = logout;
+   document.querySelector('#logout').onclick = logout;
 
-    await render();
+await render();
+
+// Initialize owner-only printing job notifications.
+if (currentUser.role === 'owner') {
+  window.TintalaOwnerNotifications?.start({
+    user: currentUser,
+    loadOrders: () => api('/api/orders'),
+    viewOrder: showJobOrderDetails
+  });
+}
   } catch (e) {
     root.innerHTML = `
       <div class="notice error">${esc(e.message)}</div>
